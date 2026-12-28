@@ -282,6 +282,14 @@ function vergroesserungMassstabDraft(rand: ReturnType<typeof createRandom>): Mas
   };
 }
 
+/** Insekten mit realistischer Körperlänge in mm. */
+const INSEKTEN = [
+  { name: 'Ameise', ein: 'eine Ameise', der: 'die Ameise', min: 3, max: 12 },
+  { name: 'Marienkäfer', ein: 'ein Marienkäfer', der: 'der Marienkäfer', min: 5, max: 8 },
+  { name: 'Stubenfliege', ein: 'eine Stubenfliege', der: 'die Stubenfliege', min: 6, max: 9 },
+  { name: 'Honigbiene', ein: 'eine Honigbiene', der: 'die Honigbiene', min: 11, max: 15 },
+] as const;
+
 function level3(request: GeneratorRequest): MassstabDraft {
   const rand = createRandom(`${GENERATOR_ID}|L3|${request.seed}`);
   const zweig = rand.int(0, 2);
@@ -330,21 +338,16 @@ function level3(request: GeneratorRequest): MassstabDraft {
     };
   }
 
-  const massstab = rand.pick([2, 4, 5, 10] as const);
-  // Bildlänge so begrenzen, dass realistische Kleinteile (maximal 3 cm) entstehen.
-  const kandidaten: number[] = [];
-  for (let x = 2; x <= 3 * massstab; x++) {
-    if ((10 * x) % massstab === 0) {
-      kandidaten.push(x);
-    }
-  }
-  const bild = rand.pick(kandidaten);
+  const tier = rand.pick(INSEKTEN);
+  // Wirkliche Länge in ganzen Millimetern passend zum Tier; die Bildlänge ist eine ganze Zahl von Zentimetern bis 30 cm.
+  const kandidaten = [10, 20, 30, 50].flatMap((m) => Array.from({ length: tier.max - tier.min + 1 }, (_, i) => ({ massstab: m, bild: ((tier.min + i) * m) / 10 }))).filter((k) => k.bild <= 30);
+  const { massstab, bild } = rand.pick(kandidaten);
   const wirklichCm = makeRational(bild, massstab);
   const ergebnis = mul(wirklichCm, fromInteger(10));
   return {
     variant: 'vergroesserung',
-    params: { aufgabe: 'vergroesserung', bild, massstab, form: 'vergroesserung', ziel: 'mm' },
-    prompt: `Ein Bild einer Ameise im Maßstab ${massstab} : 1 ist ${bild} cm lang. Wie lang ist die Ameise in Wirklichkeit? Gib das Ergebnis in Millimetern (mm) an.`,
+    params: { aufgabe: 'vergroesserung', tier: tier.name, bild, massstab, form: 'vergroesserung', ziel: 'mm' },
+    prompt: `Auf einem Bild im Maßstab ${massstab} : 1 ist ${tier.ein} ${bild} cm lang. Wie lang ist ${tier.der} in Wirklichkeit? Gib das Ergebnis in Millimetern (mm) an.`,
     promptFormula: `\\text{Maßstab } ${massstab} : 1`,
     ergebnis,
     hint1: {

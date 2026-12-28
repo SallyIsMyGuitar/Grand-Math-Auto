@@ -237,7 +237,7 @@ function termwertKlammer(rand: RandomSource): Alg1Draft {
 }
 
 function termwertDezimal(rand: RandomSource): Alg1Draft {
-  const halbe = rand.int(1, 9); // 1 → 0,5; 3 → 1,5; …
+  const halbe = 2 * rand.int(0, 5) + 1; // immer eine Dezimalzahl: 0,5; 1,5; … 5,5
   const a = dezimal(halbe);
   let b = 0;
   while (b === 0) {
@@ -282,7 +282,7 @@ function einsetzung(x: number): string {
   return x < 0 ? `(${x})` : String(x);
 }
 
-const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string; readonly je: string; readonly anzahl: string; readonly fest: readonly [number, number] }[] = [
+const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string, b: number, n: number) => string; readonly frage: string; readonly einheit: string; readonly antwort: string; readonly je: string; readonly anzahl: string; readonly fest: readonly [number, number]; readonly preis: readonly [number, number] }[] = [
   {
     name: 'kino',
     text: (a, b, n) => `Eine Kinokarte kostet ${a} €. Dazu kommt einmalig eine Buchungsgebühr von ${b} € für die Bestellung von ${n} Karten.`,
@@ -292,6 +292,7 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string,
     je: 'je Karte',
     anzahl: 'Anzahl der Karten',
     fest: [2, 5],
+    preis: [7, 12],
   },
   {
     name: 'schwimmbad',
@@ -302,6 +303,7 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string,
     je: 'je Person',
     anzahl: 'Anzahl der Personen',
     fest: [5, 15],
+    preis: [2, 6],
   },
   {
     name: 'fahrrad',
@@ -312,6 +314,7 @@ const SACHKONTEXTE: readonly { readonly name: string; readonly text: (a: string,
     je: 'je Stunde',
     anzahl: 'Anzahl der Stunden',
     fest: [2, 5],
+    preis: [2, 6],
   },
 ];
 
@@ -320,7 +323,7 @@ const geldTex = (r: Rational): string => geldText(r).replace(',', '{,}');
 function sachkontext(rand: RandomSource): Alg1Draft {
   const szenario = rand.pick(SACHKONTEXTE);
   // Stückpreis mit 50 ct: Dezimalzahl im Produkt, noch ohne Taschenrechner rechenbar (AN-E5).
-  const a = makeRational(2 * rand.int(3, 9) + 1, 2);
+  const a = makeRational(2 * rand.int(szenario.preis[0], szenario.preis[1]) + 1, 2);
   const b = rand.int(szenario.fest[0], szenario.fest[1]);
   const n = rand.int(3, 9);
   const produkt = mul(a, fromInteger(n));

@@ -65,7 +65,7 @@ function unitFor(variant: L2Variant): string {
 
 /** Plausible Werte je Sachkontext (Start und Ergebnis) und größte Änderung. */
 const L2_BEREICH: Readonly<Record<L2Variant, { readonly min: number; readonly max: number; readonly aenderung: number }>> = {
-  temperatur: { min: -18, max: 16, aenderung: 20 },
+  temperatur: { min: -18, max: 11, aenderung: 12 },
   hoehe: { min: -95, max: -4, aenderung: 60 },
   kontostand: { min: -90, max: 90, aenderung: 95 },
   zahlengerade: { min: -50, max: 50, aenderung: 60 },

@@ -291,7 +291,7 @@ const SCENARIOS: Readonly<Record<QuantityKind, Scenario>> = {
   zeit: {
     gross: 'h',
     klein: 'min',
-    ganz: [1, 4],
+    ganz: [1, 2],
     rest: [6, 12, 15, 24, 30, 36, 42, 45, 48],
     text: (g, r) => `Ein Film dauert ${g} h und ${r} min.`,
     frage: 'Wie viele Stunden sind das?',

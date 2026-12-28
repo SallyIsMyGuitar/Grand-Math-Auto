@@ -24,15 +24,18 @@ interface Kontext {
   readonly einzahl: string; // „Kind“
   /** Vielfaches der Gesamtzahl, damit sie zum Sachverhalt passt (ein Verein hat mehr als 8 Mitglieder). */
   readonly mal: number;
+  /** Kleinste und größte sinnvolle Gesamtzahl (Klasse 16 bis 32 Kinder). */
+  readonly von: number;
+  readonly bis: number;
   readonly kategorien: readonly string[];
   readonly frage: (k: string) => string; // „kommen mit dem Bus“
 }
 
 const KONTEXTE: readonly Kontext[] = [
-  { id: 'schulweg', titel: 'Schulweg der Klasse 7a', gruppe: 'Kinder der Klasse 7a', ding: 'Kinder', einzahl: 'Kind', mal: 1, kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
-  { id: 'obst', titel: 'Lieblingsobst', gruppe: 'befragten Kinder', ding: 'Kinder', einzahl: 'Kind', mal: 1, kategorien: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche'], frage: (k) => `haben ${k === 'Apfel' ? 'den Apfel' : `die ${k}`} als Lieblingsobst genannt` },
-  { id: 'pause', titel: 'Pausenverkauf am Montag', gruppe: 'verkauften Pausenbrote', ding: 'Pausenbrote', einzahl: 'Pausenbrot', mal: 5, kategorien: ['Brezen', 'Käsesemmeln', 'Vollkornbrote', 'Wurstsemmeln'], frage: (k) => `waren ${k}` },
-  { id: 'verein', titel: 'Abteilungen im Sportverein', gruppe: 'Mitglieder', ding: 'Mitglieder', einzahl: 'Mitglied', mal: 10, kategorien: ['Fußball', 'Turnen', 'Tennis', 'Leichtathletik'], frage: (k) => `sind in der Abteilung ${k}` },
+  { id: 'schulweg', titel: 'Schulweg der Klasse 7a', gruppe: 'Kinder der Klasse 7a', ding: 'Kinder', einzahl: 'Kind', mal: 1, von: 16, bis: 32, kategorien: ['Fahrrad', 'Bus', 'zu Fuß', 'Auto'], frage: (k) => (k === 'zu Fuß' ? 'kommen zu Fuß' : `kommen mit dem ${k}`) },
+  { id: 'obst', titel: 'Lieblingsobst', gruppe: 'befragten Kinder', ding: 'Kinder', einzahl: 'Kind', mal: 1, von: 16, bis: 120, kategorien: ['Apfel', 'Banane', 'Erdbeere', 'Kirsche'], frage: (k) => `haben ${k === 'Apfel' ? 'den Apfel' : `die ${k}`} als Lieblingsobst genannt` },
+  { id: 'pause', titel: 'Pausenverkauf am Montag', gruppe: 'verkauften Pausenbrote', ding: 'Pausenbrote', einzahl: 'Pausenbrot', mal: 5, von: 30, bis: 240, kategorien: ['Brezen', 'Käsesemmeln', 'Vollkornbrote', 'Wurstsemmeln'], frage: (k) => `waren ${k}` },
+  { id: 'verein', titel: 'Abteilungen im Sportverein', gruppe: 'Mitglieder', ding: 'Mitglieder', einzahl: 'Mitglied', mal: 10, von: 60, bis: 480, kategorien: ['Fußball', 'Turnen', 'Tennis', 'Leichtathletik'], frage: (k) => `sind in der Abteilung ${k}` },
 ];
 
 interface Daten {
@@ -101,7 +104,8 @@ function anteilAblesen(rand: RandomSource): ZwDraft {
 }
 
 function gesamtzahl(rand: RandomSource, d: Daten): number {
-  return d.k.mal * d.D * rand.int(2, d.D <= 4 ? 8 : d.D <= 8 ? 4 : 3);
+  const je = d.k.mal * d.D;
+  return je * rand.int(Math.max(2, Math.ceil(d.k.von / je)), Math.max(2, Math.floor(d.k.bis / je)));
 }
 
 function anzahl(rand: RandomSource, nenner: readonly number[], variant: string): ZwDraft {

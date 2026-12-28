@@ -590,7 +590,7 @@ const PROZENTSATZ_KONTEXTE: readonly ProzentsatzKontext[] = [
   {
     einheit: '€',
     kopf: 'Ein Fahrrad kostet',
-    satzVor: 'Beim Verkauf werden ',
+    satzVor: 'Im Schlussverkauf werden ',
     satzNach: ' gespart.',
     frage: 'Wie viel Prozent des Preises sind das?',
   },
@@ -925,7 +925,7 @@ function rabatt(rand: RandomSource): Prop3Draft {
 }
 
 function preissteigerung(rand: RandomSource): Prop3Draft {
-  const gegenstand = rand.pick(['Zimmer', 'Abonnement', 'Stellplatz', 'Ferienlager']);
+  const gegenstand = rand.pick(['Smartphone', 'Fahrrad', 'Fernseher', 'Ferienlager']);
   const p = rand.pick([5, 8, 10, 12, 15, 20, 25]);
   const gw = fromInteger(10 * rand.int(15, 60));
   const pw = mul(gw, anteil(p));
@@ -1018,7 +1018,7 @@ function sportstatistik(rand: RandomSource): Prop3Draft {
     return {
       variant: 'sportstatistik',
       params: { art: 'sportstatistik', modus: 'prozent', p, wirfe, treffer, einheit: EINHEIT_PROZENT },
-      prompt: `Eine Handballspielerin wirft ${wirfe}-mal auf das Tor und erzielt ${t} Treffer. Wie viel Prozent ihrer Würfe waren Treffer?`,
+      prompt: `Eine Handballspielerin wirft in mehreren Spielen zusammen ${wirfe}-mal auf das Tor und erzielt ${t} Treffer. Wie viel Prozent ihrer Würfe waren Treffer?`,
       promptFormula: null,
       figure: null,
       answerType: 'number',
@@ -1045,7 +1045,7 @@ function sportstatistik(rand: RandomSource): Prop3Draft {
     return {
       variant: 'sportstatistik',
       params: { art: 'sportstatistik', modus: 'treffer', p, wirfe, treffer, einheit: 'Treffer' },
-      prompt: `Eine Handballspielerin wirft ${wirfe}-mal auf das Tor. ${p} % ihrer Würfe waren Treffer. Wie viele Treffer hat sie erzielt?`,
+      prompt: `Eine Handballspielerin wirft in mehreren Spielen zusammen ${wirfe}-mal auf das Tor. ${p} % ihrer Würfe waren Treffer. Wie viele Treffer hat sie erzielt?`,
       promptFormula: null,
       figure: null,
       answerType: 'number',
@@ -1072,7 +1072,7 @@ function sportstatistik(rand: RandomSource): Prop3Draft {
   return {
     variant: 'sportstatistik',
     params: { art: 'sportstatistik', modus: 'wuerfe', p, wirfe, treffer, einheit: 'Würfe' },
-    prompt: `Eine Handballspielerin erzielt ${t} Treffer; das sind ${p} % ihrer Würfe. Wie oft hat sie geworfen?`,
+    prompt: `Eine Handballspielerin erzielt in mehreren Spielen zusammen ${t} Treffer; das sind ${p} % ihrer Würfe. Wie oft hat sie geworfen?`,
     promptFormula: null,
     figure: null,
     answerType: 'number',
@@ -1092,7 +1092,7 @@ function sportstatistik(rand: RandomSource): Prop3Draft {
       p,
       pw: treffer,
       pwText: `${t} Treffer`,
-      antwort: `Bei diesem Spiel waren es ${wirfe} Würfe.`,
+      antwort: `Zusammen waren es ${wirfe} Würfe.`,
     }),
   };
 }

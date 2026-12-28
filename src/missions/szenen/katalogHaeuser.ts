@@ -49,9 +49,9 @@ const musikstunde: BruchKontext = {
 
 const friseurRabatt: Einkleider = prozent({
   '€': {
-    prozentwert: (gw, p) => `Ein Pflegeset beim Friseur kostet ${gw}. Heute gibt es ${p} % Rabatt. Wie viel Euro spart man?`,
-    grundwert: (pw, p) => `Bei einem Haartrockner spart man ${pw}; das sind ${p} % des Preises. Wie viel Euro kostet der Haartrockner ohne Rabatt?`,
-    prozentzahl: (gw, pw) => `Ein Gutscheinheft beim Friseur kostet ${gw}. Mit der Stammkundenkarte ist es ${pw} günstiger. Wie viel Prozent des Preises spart man?`,
+    prozentwert: (gw, p) => `Eine Bestellung beim Friseur kostet ${gw}. Heute gibt es ${p} % Rabatt. Wie viel Euro spart man?`,
+    grundwert: (pw, p) => `Bei einer Bestellung beim Friseur spart man ${pw}; das sind ${p} % des Preises. Wie viel Euro kostet die Bestellung ohne Rabatt?`,
+    prozentzahl: (gw, pw) => `Eine Bestellung beim Friseur kostet ${gw}. Mit der Stammkundenkarte ist sie ${pw} günstiger. Wie viel Prozent des Preises spart man?`,
     aussage: (gw, pw, p) => `Eine Hochzeitsfrisur mit Zubehör kostet ${gw}. Davon werden ${pw} angezahlt; das sind ${p} % des Preises.`,
   },
 });
@@ -74,7 +74,7 @@ export const SZENEN_HAEUSER: Readonly<Record<string, Szene>> = {
           einheiten: ['g', 'kg', 'mg'],
           bereich: [0.001, 20000, 'g'],
           summe: (a, b) => `Für eine Kräutermischung werden ${a} Kamille und ${b} Minze abgewogen. Wie viel wiegt die Mischung?`,
-          differenz: (a, b) => `In einem Vorratsglas sind ${a} Teekräuter. ${b} werden abgefüllt. Wie viel bleibt im Glas?`,
+          differenz: (a, b) => `In einem Vorratsbehälter sind ${a} Teekräuter. ${b} werden abgefüllt. Wie viel bleibt im Behälter?`,
           vielfaches: (a, f) => `Ein Beutel Kräutertee wiegt ${a}. Wie viel wiegen ${f} gleiche Beutel?`,
           teilung: (a, d) => `${a} Teekräuter werden gleichmäßig auf ${d} Tüten verteilt. Wie viel kommt in jede Tüte?`,
         },
@@ -83,8 +83,8 @@ export const SZENEN_HAEUSER: Readonly<Record<string, Szene>> = {
           bereich: [5, 20000, 'mℓ'],
           summe: (a, b) => `Für einen Hustensaft werden ${a} Kräuterauszug und ${b} Sirup gemischt. Wie viel Saft ergibt das?`,
           differenz: (a, b) => `In einer Vorratsflasche sind ${a} Hustensaft. ${b} werden abgefüllt. Wie viel bleibt in der Vorratsflasche?`,
-          vielfaches: (a, f) => `Ein Fläschchen enthält ${a} Saft. Wie viel Saft enthalten ${f} gleiche Fläschchen?`,
-          teilung: (a, d) => `${a} Saft werden gleichmäßig auf ${d} Fläschchen verteilt. Wie viel Saft kommt in jedes Fläschchen?`,
+          vielfaches: (a, f) => `Eine Flasche enthält ${a} Saft. Wie viel Saft enthalten ${f} gleiche Flaschen?`,
+          teilung: (a, d) => `${a} Saft werden gleichmäßig auf ${d} Flaschen verteilt. Wie viel Saft kommt in jede Flasche?`,
         },
       ]),
     },
@@ -165,15 +165,15 @@ export const SZENEN_HAEUSER: Readonly<Record<string, Szene>> = {
         {
           einheiten: ['g', 'kg'],
           bereich: [20, 60000, 'g'],
-          summe: (a, b) => `Zwei Kaninchenkörbe stehen auf der Waage der Tierarztpraxis: Einer wiegt ${a}, der andere ${b}. Wie viel wiegen beide zusammen?`,
-          differenz: (a, b) => `Ein Hund wiegt mit seiner Transportbox ${a}. Die Box allein wiegt ${b}. Wie viel wiegt der Hund?`,
+          summe: (a, b) => `Zwei Packungen Tierfutter stehen auf der Waage der Tierarztpraxis: Eine wiegt ${a}, die andere ${b}. Wie viel wiegen beide zusammen?`,
+          differenz: (a, b) => `Ein Tier wiegt mit seinem Transportkorb ${a}. Der Korb allein wiegt ${b}. Wie viel wiegt das Tier?`,
           vielfaches: (a, f) => `Ein Tier bekommt jeden Tag ${a} Futter. Wie viel Futter braucht es in ${f} Tagen?`,
           teilung: (a, d) => `${a} Futter reichen genau ${d} Tage. Jeden Tag gibt es gleich viel. Wie viel Futter gibt es an einem Tag?`,
         },
         {
           einheiten: ['min', 'h'],
           bereich: [2, 600, 'min'],
-          summe: (a, b) => `Die Untersuchung einer Katze dauert ${a}, das Verbinden der Pfote ${b}. Wie lange dauert beides zusammen?`,
+          summe: (a, b) => `Die Sprechstunde dauert am Vormittag ${a} und am Nachmittag ${b}. Wie lange dauert sie insgesamt?`,
           differenz: (a, b) => `Die Sprechstunde dauert ${a}. ${b} sind schon vorbei. Wie lange dauert sie noch?`,
           vielfaches: (a, f) => `Eine Impfung mit Untersuchung dauert ${a}. Wie lange dauert das bei ${f} Tieren nacheinander?`,
           teilung: (a, d) => `In ${a} untersucht Frau Pfote ${d} Tiere, jedes gleich lang. Wie lange dauert eine Untersuchung?`,

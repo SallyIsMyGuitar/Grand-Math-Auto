@@ -230,7 +230,7 @@ function umrechnung(rand: RandomSource): GeoDraft {
 
 function fliesen(rand: RandomSource): GeoDraft {
   const s = rand.pick([20, 25, 50] as const);
-  const a = rand.int(2, 4);
+  const a = rand.int(2, 5);
   const b = rand.int(2, 3);
   const [A, B] = [ang(a, 'm'), ang(b, 'm')];
   const fl = flaeche(A, B, 'm');
@@ -242,7 +242,7 @@ function fliesen(rand: RandomSource): GeoDraft {
   return {
     variant: 'sachaufgabe-fliesen',
     params: { aufgabe: 'sachaufgabe-fliesen', a, b, fliese: s, einheit: 'm', ziel: null },
-    prompt: `Der rechteckige Boden eines Badezimmers ist ${qt(A)} lang und ${qt(B)} breit. Er wird lückenlos mit quadratischen Fliesen der Kantenlänge ${s} cm belegt. Wie viele Fliesen werden benötigt?`,
+    prompt: `Der rechteckige Boden eines Badezimmers ist ${qt(A)} lang und ${qt(B)} breit. Er wird mit quadratischen Fliesen der Kantenlänge ${s} cm belegt. Die Fugen werden nicht berücksichtigt. Wie viele Fliesen werden benötigt?`,
     promptFormula: null,
     figure: rechteckFigur(A, B),
     ergebnis: anzahl,

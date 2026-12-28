@@ -64,7 +64,7 @@ test.describe('K01: Auswahlantworten nach Datenvertrag', () => {
       expect(o.formulaError).toBe(0);
       expect(o.text[0]).not.toContain('y =');
     }
-    expect(info.map((o) => o.formulaVisible[0])).toContain('y=2,5⋅x');
+    expect(info.map((o) => o.formulaVisible[0])).toContain('y=6,5⋅x');
   });
 
   test('reine mathematische Optionen: nur die Formel (M06-ALG-01 term-zuordnung)', async ({ page }) => {
@@ -133,9 +133,9 @@ test.describe('K02: mathematische Ausdrücke in Musterlösungen', () => {
     const paragraphs = await sol.locator('li > p').allTextContents();
     for (const t of paragraphs) expect(t, 'kein TeX-Rohtext').not.toMatch(/\\|\{,\}|\{|\}/);
     const rules = await katexVisible(sol);
-    expect(rules).toEqual(expect.arrayContaining(['y=2,5⋅x', 'y=30:x', 'y=2⋅x+5', 'y=120−4⋅x']));
-    expect(paragraphs.some((t) => t.startsWith('Hier ist y stets das 2,5-Fache von x'))).toBe(true);
-    expect(paragraphs.some((t) => t.startsWith('Für x = 0 ergibt sich y = 5'))).toBe(true);
+    expect(rules).toEqual(expect.arrayContaining(['y=6,5⋅x', 'y=30:x', 'y=2⋅x+4', 'y=90−6⋅x']));
+    expect(paragraphs.some((t) => t.startsWith('Hier ist y stets das 6,5-Fache von x'))).toBe(true);
+    expect(paragraphs.some((t) => t.startsWith('Für x = 0 ergibt sich y = 4'))).toBe(true);
   });
 
   test('M06-ALG-02 Stufe 1 review-9: mathematisches Minuszeichen im Klartext', async ({ page }) => {

@@ -27,7 +27,7 @@ interface Kontext2 {
 }
 
 const KONTEXTE2: readonly Kontext2[] = [
-  { id: 'outfit', person: 'Lena', tun: 'sich aus einer Hose und einem T-Shirt anziehen', stufen: [{ name: 'Hose', plural: 'Hosen', dinge: ['Jeans', 'Shorts', 'Jogginghose', 'Stoffhose'] }, { name: 'T-Shirt', plural: 'T-Shirts', dinge: ['rot', 'blau', 'gelb', 'grün', 'weiß'] }] },
+  { id: 'outfit', person: 'Lena', tun: 'eine Hose und ein T-Shirt anziehen', stufen: [{ name: 'Hose', plural: 'Hosen', dinge: ['Jeans', 'Shorts', 'Jogginghose', 'Stoffhose'] }, { name: 'T-Shirt', plural: 'T-Shirts', dinge: ['rot', 'blau', 'gelb', 'grün', 'weiß'] }] },
   { id: 'eis', person: 'Tom', tun: 'einen Eisbecher aus einer Eissorte und einer Soße wählen', stufen: [{ name: 'Eissorte', plural: 'Eissorten', dinge: ['Vanille', 'Schoko', 'Erdbeer', 'Zitrone'] }, { name: 'Soße', plural: 'Soßen', dinge: ['Karamell', 'Kirsch', 'Schoko', 'Himbeer', 'Nuss'] }] },
   { id: 'pause', person: 'Aylin', tun: 'sich in der Pause ein Pausenbrot und ein Getränk kaufen', stufen: [{ name: 'Pausenbrot', plural: 'Pausenbrote', dinge: ['Breze', 'Käsesemmel', 'Vollkornbrot', 'Wurstsemmel'] }, { name: 'Getränk', plural: 'Getränke', dinge: ['Wasser', 'Apfelschorle', 'Kakao', 'Tee', 'Milch'] }] },
   { id: 'fahrrad', person: 'Jonas', tun: 'ein Fahrrad in einer Farbe mit einer Klingel aussuchen', stufen: [{ name: 'Farbe', plural: 'Farben', dinge: ['schwarz', 'rot', 'silber', 'blau'] }, { name: 'Klingel', plural: 'Klingeln', dinge: ['Glocke', 'Hupe', 'Ding-Dong', 'Mini', 'Retro'] }] },
@@ -36,8 +36,8 @@ const KONTEXTE2: readonly Kontext2[] = [
 
 function zaehl2(rand: RandomSource): ZwDraft {
   const k = rand.pick(KONTEXTE2);
-  const n1 = rand.int(2, 4);
-  const n2 = rand.int(2, 5);
+  const n1 = rand.int(2, 6);
+  const n2 = rand.int(2, 7);
   return {
     variant: 'zaehlprinzip-zwei',
     params: { kontext: k.id, n1, n2 },
@@ -112,16 +112,18 @@ function baumErgaenzen(rand: RandomSource): ZwDraft {
 function ohneWiederholung(rand: RandomSource): ZwDraft {
   const art = rand.pick(['ziffern-zwei', 'ziffern-drei', 'siegertreppchen'] as const);
   if (art === 'siegertreppchen') {
-    const n = rand.int(4, 7);
-    const p = n * (n - 1) * (n - 2);
+    const n = rand.int(4, 9);
+    const plaetze = rand.pick([2, 3] as const);
+    const faktoren = Array.from({ length: plaetze }, (_, i) => n - i);
+    const p = faktoren.reduce((x, y) => x * y, 1);
     return {
       variant: 'plaetze',
-      params: { art, n },
-      prompt: `Bei einem Wettlauf starten ${n} Kinder. Wie viele Möglichkeiten gibt es für die Besetzung der Plätze 1, 2 und 3, wenn es keine gleichen Zeiten gibt?`,
+      params: { art, n, plaetze },
+      prompt: `Bei einem Wettlauf starten ${n} Kinder. Wie viele Möglichkeiten gibt es für die Besetzung der Plätze ${plaetze === 2 ? '1 und 2' : '1, 2 und 3'}, wenn es keine gleichen Zeiten gibt?`,
       antwort: { art: 'zahl', wert: p },
       hint1: { text: `Für Platz 1 kommen ${n} Kinder in Frage. Wer schon einen Platz hat, kann keinen zweiten bekommen.`, formula: null },
-      hint2: { text: `Für Platz 2 bleiben ${n - 1}, für Platz 3 noch ${n - 2} Kinder.`, formula: null },
-      solution: [{ text: 'Zählprinzip ohne Wiederholung:', formula: `${n} \\cdot ${n - 1} \\cdot ${n - 2} = ${p}` }, satz(`Es gibt ${p} Möglichkeiten.`)],
+      hint2: { text: plaetze === 2 ? `Für Platz 2 bleiben noch ${n - 1} Kinder.` : `Für Platz 2 bleiben ${n - 1}, für Platz 3 noch ${n - 2} Kinder.`, formula: null },
+      solution: [{ text: 'Zählprinzip ohne Wiederholung:', formula: `${faktoren.join(' \\cdot ')} = ${p}` }, satz(`Es gibt ${p} Möglichkeiten.`)],
     };
   }
   const stellen = art === 'ziffern-zwei' ? 2 : 3;

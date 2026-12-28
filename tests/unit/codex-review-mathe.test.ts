@@ -94,7 +94,7 @@ describe('M03: Grundmenge zu einer Anzahl', () => {
   it('ℕ ist nur richtig, wenn der Text die Null ausschließt', () => {
     const alle = aufgaben('M06-GW-17', 2, 'grundmenge-waehlen');
     const natuerlich = alle.filter((t) => t.choices!.find((x) => x.id === t.expectedChoiceId)!.formula!.includes('{N}'));
-    expect(new Set(natuerlich.map((t) => t.params['fall'])).size).toBe(2);
+    expect(new Set(natuerlich.map((t) => t.params['fall'])).size).toBe(4);
     for (const t of natuerlich) expect(t.prompt).toMatch(/mindestens ein/);
   });
 });

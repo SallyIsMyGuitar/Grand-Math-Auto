@@ -297,7 +297,7 @@ function dreisatzEinheit(rand: RandomSource): Prop2Draft {
         formula: `1\\ \\text{${ware.singular}}\\;\\widehat{=}\\;${angabeKatex(wert, ware.yEinheit)}`,
       },
       {
-        text: `Auf ${ware.artikel} ${ware.singular} entfallen ${angabeText(wert, ware.yEinheit)}. Das ist zugleich der Proportionalitätsfaktor der Zuordnung.`,
+        text: `Der Wert für ${ware.artikel} ${ware.singular} ist ${angabeText(wert, ware.yEinheit)}. Das ist zugleich der Proportionalitätsfaktor der Zuordnung.`,
         formula: null,
       },
     ],

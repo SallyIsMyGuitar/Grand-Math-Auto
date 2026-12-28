@@ -688,7 +688,7 @@ export const M06_GW_10 = familie('M06-GW-10', LB6, 6, [
       };
     },
     'prozentsatz-ueber-hundert': (r) => {
-      const [g, p] = ziehe(r, (q) => [q.pick([20, 25, 40, 50, 80, 200, 250]), q.int(205, 700) * 5] as const, ([x, y]) => (x * y) % 1000 === 0 && y % 1000 !== 0);
+      const [g, p] = ziehe(r, (q) => [q.pick([40, 50, 80, 120, 160, 200, 240, 280]), q.int(205, 340) * 5] as const, ([x, y]) => (x * y) % 1000 === 0 && y % 1000 !== 0);
       const w = (g * p) / 1000;
       return {
         params: { w, g, ziel: '%' },
@@ -746,8 +746,18 @@ const VERLAUF = {
   pause: verlauf([[0, 0], [2, 2.5], [4, 2.5], [6, 5]]),
   sinkt: verlauf([[0, 5], [6, 0]]),
   leeren: verlauf([[0, 0], [2.5, 5], [4, 5], [6, 0]]),
+  mitteLangsam: verlauf([[0, 0], [1, 1.8], [5, 3.2], [6, 5]]),
+  mitteSchnell: verlauf([[0, 0], [2.3, 1.2], [3.7, 3.8], [6, 5]]),
 } as const;
 type VerlaufName = keyof typeof VERLAUF;
+/** Gefäße mit deutlich breiten und schmalen Teilen; jedem gehört genau ein Graph der Füllhöhe. */
+const GEFAESSE: readonly { readonly form: string; readonly name: VerlaufName; readonly graph: string }[] = [
+  { form: 'unten breit und oben schmal', name: 'ersteLangsam', graph: 'zuerst flach und dann steil' },
+  { form: 'unten schmal und oben breit', name: 'ersteSchnell', graph: 'zuerst steil und dann flach' },
+  { form: 'überall gleich breit', name: 'steigtGleich', graph: 'überall gleich steil' },
+  { form: 'unten und oben schmal, in der Mitte breit', name: 'mitteLangsam', graph: 'zuerst steil, dann flach und wieder steil' },
+  { form: 'unten und oben breit, in der Mitte schmal', name: 'mitteSchnell', graph: 'zuerst flach, dann steil und wieder flach' },
+];
 
 const NAMEN_STAFFEL = [['Kopien', 'Cent', [[1, 20], [21, 15], [101, 10]]], ['Anhänger', 'Cent', [[1, 80], [11, 60], [51, 50]]], ['Aufkleber', 'Cent', [[1, 50], [21, 40], [51, 30]]], ['Postkarten', 'Cent', [[1, 90], [11, 70], [31, 60]]]] as const;
 const staffelFigur = (s: (typeof NAMEN_STAFFEL)[number]) => ({
@@ -760,18 +770,26 @@ const staffelPreis = (s: (typeof NAMEN_STAFFEL)[number], n: number): number => [
 export const M06_GW_11 = familie('M06-GW-11', LB6, 6, [
   {
     'fuellgraph-einfach': (r) => {
-      const faelle: readonly { text: string; name: VerlaufName; falsch: readonly VerlaufName[]; grund: string }[] = [
+      const faelle: readonly { text: string; hoehe?: string; name: VerlaufName; falsch: readonly VerlaufName[]; grund: string }[] = [
         { text: 'Ein quaderförmiges Aquarium wird gleichmäßig mit Wasser gefüllt.', name: 'steigtGleich', falsch: ['pause', 'sinkt', 'ersteSchnell'], grund: 'Das Aquarium ist überall gleich breit. Die Höhe nimmt in gleichen Zeiten immer um gleich viel zu.' },
         { text: 'Ein quaderförmiges Becken wird gefüllt. Zwischendurch wird das Wasser eine Zeit lang abgestellt.', name: 'pause', falsch: ['steigtGleich', 'ersteLangsam', 'leeren'], grund: 'Solange kein Wasser zuläuft, bleibt die Höhe gleich. Dort verläuft der Graph waagrecht.' },
         { text: 'Aus einem vollen quaderförmigen Becken läuft das Wasser gleichmäßig ab.', name: 'sinkt', falsch: ['steigtGleich', 'leeren', 'pause'], grund: 'Die Höhe ist am Anfang am größten und nimmt gleichmäßig bis auf 0 ab.' },
         { text: 'Eine Badewanne mit senkrechten Wänden wird gefüllt. Eine Zeit lang bleibt das Wasser stehen, dann läuft es ab.', name: 'leeren', falsch: ['pause', 'sinkt', 'steigtGleich'], grund: 'Die Höhe nimmt zuerst zu, bleibt dann gleich und nimmt zuletzt bis auf 0 ab.' },
+        { text: 'Eine quaderförmige Wanne wird zuerst mit einem dünnen und dann mit einem kräftigen Wasserstrahl gefüllt.', name: 'ersteLangsam', falsch: ['ersteSchnell', 'steigtGleich', 'pause'], grund: 'Beim dünnen Strahl steigt das Wasser langsam, der Graph ist dort flach. Beim kräftigen Strahl steigt es schneller, der Graph wird steiler.' },
+        { text: 'Eine quaderförmige Wanne wird zuerst mit einem kräftigen und dann mit einem dünnen Wasserstrahl gefüllt.', name: 'ersteSchnell', falsch: ['ersteLangsam', 'steigtGleich', 'pause'], grund: 'Beim kräftigen Strahl steigt das Wasser schnell, der Graph ist dort steil. Beim dünnen Strahl steigt es langsamer, der Graph wird flacher.' },
+        { text: 'Eine Kerze brennt gleichmäßig ganz ab.', hoehe: 'der Kerze', name: 'sinkt', falsch: ['steigtGleich', 'leeren', 'pause'], grund: 'Die Kerze ist am Anfang am höchsten. Ihre Höhe nimmt gleichmäßig bis auf 0 ab.' },
+        { text: 'Ein Aufzug fährt gleichmäßig nach oben, hält eine Zeit lang an und fährt dann weiter nach oben.', hoehe: 'des Aufzugs', name: 'pause', falsch: ['steigtGleich', 'ersteSchnell', 'leeren'], grund: 'Solange der Aufzug hält, bleibt die Höhe gleich. Dort verläuft der Graph waagrecht.' },
+        { text: 'Ein Heißluftballon steigt vom Boden auf, bleibt eine Zeit lang gleich hoch und sinkt dann wieder bis zum Boden.', hoehe: 'des Ballons', name: 'leeren', falsch: ['pause', 'sinkt', 'steigtGleich'], grund: 'Die Höhe nimmt zuerst zu, bleibt dann gleich und nimmt zuletzt bis auf 0 ab.' },
+        { text: 'Eine Drohne startet am Boden und steigt immer gleich schnell nach oben.', hoehe: 'der Drohne', name: 'steigtGleich', falsch: ['ersteSchnell', 'pause', 'sinkt'], grund: 'Die Höhe nimmt in gleichen Zeiten immer um gleich viel zu.' },
       ];
-      const f = r.pick(faelle);
+      const i = r.int(0, faelle.length - 1);
+      const f = faelle[i]!;
+      const hoehe = f.hoehe ?? 'des Wassers';
       return {
-        params: { fall: f.name },
-        text: `${f.text} Welcher Graph zeigt, wie sich die Höhe des Wassers mit der Zeit ändert? Wähle aus.`,
+        params: { fall: i, verlauf: f.name },
+        text: `${f.text} Welcher Graph zeigt, wie sich die Höhe ${hoehe} mit der Zeit ändert? Wähle aus.`,
         antwort: waehleBild(VERLAUF[f.name], f.falsch.map((x) => VERLAUF[x])),
-        tipps: ['Nach rechts ist die Zeit aufgetragen, nach oben die Höhe des Wassers. Wie hoch steht das Wasser am Anfang?', 'Überlege für jeden Abschnitt: Nimmt die Höhe zu, bleibt sie gleich oder nimmt sie ab?'],
+        tipps: [`Nach rechts ist die Zeit aufgetragen, nach oben die Höhe ${hoehe}. Wie groß ist die Höhe am Anfang?`, 'Überlege für jeden Abschnitt: Nimmt die Höhe zu, bleibt sie gleich oder nimmt sie ab?'],
         loesung: [f.grund],
       };
     },
@@ -792,19 +810,34 @@ export const M06_GW_11 = familie('M06-GW-11', LB6, 6, [
   },
   {
     'fuellgraph-gefaess': (r) => {
-      const unten = r.bool();
-      return {
-        params: { untenBreit: unten },
-        text: `Ein Gefäß ist unten ${unten ? 'breit und oben schmal' : 'schmal und oben breit'}. Es wird gleichmäßig mit Wasser gefüllt. Welcher Graph zeigt, wie sich die Höhe des Wassers mit der Zeit ändert? Wähle aus.`,
-        antwort: waehleBild(VERLAUF[unten ? 'ersteLangsam' : 'ersteSchnell'], [VERLAUF[unten ? 'ersteSchnell' : 'ersteLangsam'], VERLAUF.steigtGleich, VERLAUF.pause]),
-        tipps: ['In jeder Sekunde läuft gleich viel Wasser in das Gefäß.', 'Steigt das Wasser in einem breiten oder in einem schmalen Teil schneller?'],
-        loesung: ['Im breiten Teil steigt das Wasser langsam. Der Graph ist dort flach.', 'Im schmalen Teil steigt das Wasser schnell. Der Graph ist dort steil.', `Der Graph ist also zuerst ${unten ? 'flach und dann steil' : 'steil und dann flach'}.`],
-      };
+      const i = r.int(0, GEFAESSE.length - 1);
+      const g = GEFAESSE[i]!;
+      const rest = waehle(r, GEFAESSE.filter((x) => x !== g), 3);
+      // Darstellungswechsel in beide Richtungen: vom Gefäß zum Graphen oder vom Graphen zum Gefäß.
+      const umkehr = r.bool();
+      const tipps = ['In jeder Sekunde läuft gleich viel Wasser in das Gefäß.', 'Steigt das Wasser in einem breiten oder in einem schmalen Teil schneller?'] as const;
+      const loesung = [...(g.name === 'steigtGleich' ? ['In einem überall gleich breiten Gefäß steigt das Wasser immer gleich schnell.'] : ['In einem breiten Teil steigt das Wasser langsam. Der Graph ist dort flach.', 'In einem schmalen Teil steigt das Wasser schnell. Der Graph ist dort steil.']), umkehr ? `Der Graph ist ${g.graph}. Das Gefäß ist also ${g.form}.` : `Der Graph ist also ${g.graph}.`];
+      return umkehr
+        ? {
+            params: { gefaess: i, umkehr },
+            text: 'Ein Gefäß wird gleichmäßig mit Wasser gefüllt. Der Graph zeigt, wie sich die Höhe des Wassers mit der Zeit ändert. Welche Form hat das Gefäß? Wähle aus.',
+            figur: VERLAUF[g.name],
+            antwort: waehleText(g.form, rest.map((x) => x.form)),
+            tipps,
+            loesung,
+          }
+        : {
+            params: { gefaess: i, umkehr },
+            text: `Ein Gefäß ist ${g.form}. Es wird gleichmäßig mit Wasser gefüllt. Welcher Graph zeigt, wie sich die Höhe des Wassers mit der Zeit ändert? Wähle aus.`,
+            antwort: waehleBild(VERLAUF[g.name], rest.map((x) => VERLAUF[x.name])),
+            tipps,
+            loesung,
+          };
     },
     'verhaeltnisgleichung-aufstellen': (r) => {
       const [a, b] = ziehe(r, (q) => [q.int(2, 9), q.int(2, 9)] as const, ([x, y]) => x !== y && ggt(x, y) === 1);
       const k = r.int(2, 9);
-      const [t1, t2, u] = r.pick([['Sirup', 'Wasser', 'ℓ'], ['Zement', 'Sand', 'kg'], ['blaue Farbe', 'gelbe Farbe', 'ℓ']] as const);
+      const [t1, t2, u] = r.pick([['Apfelsaft', 'Wasser', 'ℓ'], ['Zement', 'Sand', 'kg'], ['blaue Farbe', 'gelbe Farbe', 'ℓ']] as const);
       return {
         params: { a, b, k },
         text: `${t1[0]!.toUpperCase()}${t1.slice(1)} und ${t2} werden im Verhältnis ${a} zu ${b} gemischt. Es sind ${b * k} ${u} ${t2} vorhanden. Ergänze die Verhältnisgleichung für die gesuchte Menge x (${t1}) und die Lösung.`,
@@ -861,10 +894,10 @@ export const M06_GW_11 = familie('M06-GW-11', LB6, 6, [
       const k = r.int(2, 12);
       return {
         params: { a, b, gesamt: (a + b) * k, einheit: 'ℓ' },
-        text: `Sirup und Wasser werden im Verhältnis ${a} zu ${b} gemischt. Es sollen ${(a + b) * k} ℓ Getränk entstehen. Wie viel Liter Sirup braucht man?`,
+        text: `Apfelsaft und Wasser werden im Verhältnis ${a} zu ${b} gemischt. Es sollen ${(a + b) * k} ℓ Apfelschorle entstehen. Wie viel Liter Apfelsaft braucht man?`,
         antwort: zahl(a * k),
-        tipps: ['Aus wie vielen gleichen Teilen besteht das ganze Getränk?', 'Stelle eine Verhältnisgleichung mit Sirup und Gesamtmenge auf.'],
-        loesung: [['Teile zusammen:', `${a} + ${b} = ${a + b}`], ['Verhältnisgleichung (Sirup zur Gesamtmenge):', `x : ${(a + b) * k} = ${a} : ${a + b}`], ['Lösung:', `x = ${(a + b) * k} \\cdot ${fr(a, a + b)} = ${a * k}`], `Man braucht ${a * k} ℓ Sirup.`],
+        tipps: ['Aus wie vielen gleichen Teilen besteht die ganze Apfelschorle?', 'Stelle eine Verhältnisgleichung mit Apfelsaft und Gesamtmenge auf.'],
+        loesung: [['Teile zusammen:', `${a} + ${b} = ${a + b}`], ['Verhältnisgleichung (Apfelsaft zur Gesamtmenge):', `x : ${(a + b) * k} = ${a} : ${a + b}`], ['Lösung:', `x = ${(a + b) * k} \\cdot ${fr(a, a + b)} = ${a * k}`], `Man braucht ${a * k} ℓ Apfelsaft.`],
       };
     },
   },

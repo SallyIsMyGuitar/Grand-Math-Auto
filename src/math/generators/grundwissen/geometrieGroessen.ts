@@ -13,14 +13,14 @@ const HALB = '\\tfrac{1}{2}';
 // M05-GW-08 Körper und Schrägbilder (GW5-30, GW5-35)
 // ---------------------------------------------------------------------------
 
-const KOERPER: Record<KoerperArt, { name: string; steckbrief: string; ding: readonly string[] }> = {
-  wuerfel: { name: 'Würfel', steckbrief: 'Alle Begrenzungsflächen sind gleich große Quadrate.', ding: ['ein Spielwürfel', 'ein Zauberwürfel'] },
-  quader: { name: 'Quader', steckbrief: 'Alle Begrenzungsflächen sind Rechtecke. Gegenüberliegende Flächen sind gleich groß, benachbarte sind verschieden groß.', ding: ['ein Ziegelstein', 'ein Schuhkarton'] },
-  prisma: { name: 'Prisma', steckbrief: 'Grundfläche und Deckfläche sind gleich große Dreiecke, die parallel zueinander liegen. Die Seitenflächen sind Rechtecke.', ding: ['ein Zelt mit dreieckigem Eingang', 'eine dreieckige Schokoladenschachtel'] },
-  pyramide: { name: 'Pyramide', steckbrief: 'Die Grundfläche ist ein Viereck. Alle Seitenflächen sind Dreiecke, die sich in einer Spitze treffen.', ding: ['ein ägyptisches Königsgrab', 'ein spitzes Turmdach mit quadratischer Grundfläche'] },
-  zylinder: { name: 'Zylinder', steckbrief: 'Grundfläche und Deckfläche sind gleich große Kreise. Dazwischen liegt eine gekrümmte Fläche.', ding: ['eine Konservendose', 'ein Trinkglas mit senkrechten Wänden'] },
-  kegel: { name: 'Kegel', steckbrief: 'Die Grundfläche ist ein Kreis. Die gekrümmte Seitenfläche läuft in einer Spitze zusammen.', ding: ['eine Schultüte', 'eine Eiswaffel ohne Eis'] },
-  kugel: { name: 'Kugel', steckbrief: 'Der Körper hat keine Ecken und keine Kanten, sondern nur eine überall gekrümmte Fläche.', ding: ['ein Tennisball', 'eine Murmel'] },
+const KOERPER: Record<KoerperArt, { name: string; steckbrief: string; zaehlbrief: string; ding: readonly string[] }> = {
+  wuerfel: { name: 'Würfel', steckbrief: 'Alle Begrenzungsflächen sind gleich große Quadrate.', zaehlbrief: 'Der Körper hat 8 Ecken und 12 Kanten. Alle Kanten sind gleich lang.', ding: ['ein Spielwürfel', 'ein Zauberwürfel'] },
+  quader: { name: 'Quader', steckbrief: 'Alle Begrenzungsflächen sind Rechtecke. Gegenüberliegende Flächen sind gleich groß, benachbarte sind verschieden groß.', zaehlbrief: 'Der Körper hat 8 Ecken und 12 Kanten. Alle 6 Flächen sind Rechtecke, aber nicht alle Kanten sind gleich lang.', ding: ['ein Ziegelstein', 'ein Schuhkarton'] },
+  prisma: { name: 'Prisma', steckbrief: 'Grundfläche und Deckfläche sind gleich große Dreiecke, die parallel zueinander liegen. Die Seitenflächen sind Rechtecke.', zaehlbrief: 'Der Körper hat 6 Ecken, 9 Kanten und 5 Flächen. Zwei Flächen sind Dreiecke, drei sind Rechtecke.', ding: ['ein Zelt mit dreieckigem Eingang', 'eine dreieckige Schokoladenschachtel'] },
+  pyramide: { name: 'Pyramide', steckbrief: 'Die Grundfläche ist ein Viereck. Alle Seitenflächen sind Dreiecke, die sich in einer Spitze treffen.', zaehlbrief: 'Der Körper hat 5 Ecken, 8 Kanten und 5 Flächen. Vier der Flächen sind Dreiecke.', ding: ['ein ägyptisches Königsgrab', 'ein spitzes Turmdach mit quadratischer Grundfläche'] },
+  zylinder: { name: 'Zylinder', steckbrief: 'Grundfläche und Deckfläche sind gleich große Kreise. Dazwischen liegt eine gekrümmte Fläche.', zaehlbrief: 'Der Körper hat keine Ecke und keine Spitze. Er wird von zwei ebenen Flächen und einer gekrümmten Fläche begrenzt.', ding: ['eine Konservendose', 'ein Trinkglas mit senkrechten Wänden'] },
+  kegel: { name: 'Kegel', steckbrief: 'Die Grundfläche ist ein Kreis. Die gekrümmte Seitenfläche läuft in einer Spitze zusammen.', zaehlbrief: 'Der Körper hat genau eine Spitze. Er wird von einer ebenen und einer gekrümmten Fläche begrenzt.', ding: ['eine Schultüte', 'eine Eiswaffel ohne Eis'] },
+  kugel: { name: 'Kugel', steckbrief: 'Der Körper hat keine Ecken und keine Kanten, sondern nur eine überall gekrümmte Fläche.', zaehlbrief: 'Der Körper sieht von allen Seiten wie ein Kreis aus.', ding: ['ein Tennisball', 'eine Murmel'] },
 };
 const ARTEN = Object.keys(KOERPER) as KoerperArt[];
 /** Ein Würfel ist auch ein Quader, Würfel und Quader sind auch Prismen: solche Paare stehen nie gemeinsam zur Wahl. */
@@ -92,9 +92,10 @@ export const M05_GW_08 = familie('M05-GW-08', 'RS-M5-LB3', 5, [
     },
     steckbrief: (r) => {
       const a = r.pick(ARTEN);
+      const fassung = r.pick(['steckbrief', 'zaehlbrief'] as const);
       return {
-        params: { koerper: a },
-        text: `${KOERPER[a].steckbrief} Welcher Körper ist beschrieben? Wähle aus.`,
+        params: { koerper: a, fassung },
+        text: `${KOERPER[a][fassung]} Welcher Körper ist beschrieben? Wähle aus.`,
         antwort: waehleText(KOERPER[a].name, andere(r, a, 4).map((x) => KOERPER[x].name)),
         tipps: ['Stelle dir den Körper vor und beginne mit der Grundfläche.', 'Prüfe bei jedem genannten Körper, ob alle Angaben zu ihm passen.'],
         loesung: [`Alle Angaben passen nur zu diesem Körper: ${KOERPER[a].name}.`],
@@ -305,7 +306,7 @@ export const M05_GW_10 = familie('M05-GW-10', 'RS-M5-LB4', 5, [
         [`Wie hoch ist ein Wohnhaus mit ${n} Stockwerken (ohne Dach)?`, 'm', 3, 2, 4, 'Ein Stockwerk ist ungefähr 3 m hoch.'],
         [`Wie lang ist eine Reihe aus ${n} Autos, die ganz dicht hintereinander stehen?`, 'm', 4, 3, 6, 'Ein Auto ist ungefähr 4 bis 5 m lang.'],
         [`Wie schwer sind ${n} volle 1-Liter-Packungen Milch zusammen?`, 'g', 1000, 900, 1150, 'Ein Liter Milch wiegt ungefähr 1 kg.'],
-        [`Wie hoch ist ein Turm aus ${n} Wasserkästen?`, 'cm', 33, 25, 40, 'Eine Wasserflasche ist ungefähr 30 cm hoch.'],
+        [`Wie hoch ist ein Turm aus ${n} Wasserkästen?`, 'cm', 33, 25, 40, 'Eine Wasserflasche ist ungefähr 30 cm hoch. Der Kasten ist ähnlich hoch.'],
         [`Wie viele Minuten brauchst du zu Fuß für ${n} Kilometer?`, 'min', 13, 8, 20, 'Für einen Kilometer braucht man zu Fuß ungefähr 12 bis 15 Minuten.'],
       ] as const);
       return {
@@ -484,13 +485,18 @@ export const M06_GW_12 = familie('M06-GW-12', 'RS-M6-LB4', 6, [
     },
     'kubikkilometer': (r) => {
       const n = r.int(2, 9);
-      const t = (k: number): string => `${gr(1, 'km³')}`.replace('1', String(n)) + ` = ${n}${'000'.repeat(k)}\\ \\text{m}^{3}`;
+      // Umwandlung über zwei oder drei Stufen: je Stufe drei Nullen.
+      const [a, b, kante, stufen] = r.pick([['km³', 'm³', '1 km', 3], ['m³', 'mm³', '1 m', 3], ['m³', 'cm³', '1 m', 2], ['dm³', 'mm³', '1 dm', 2]] as const);
+      const laenge = stufen === 3 ? 1000 : 100;
+      const eb = b.replace('³', '');
+      const t = (nullen: number): string => `${gr(n, a)} = ${n}${'0'.repeat(nullen)}\\ \\text{${eb}}^{3}`;
+      const eins = `1${'000'.repeat(stufen)}`;
       return {
-        params: { n },
+        params: { n, von: a, ziel: b },
         text: 'Welche Umrechnung ist richtig? Wähle aus.',
-        antwort: waehleFormel(t(3), [t(1), t(2), `${gr(n, 'km³')} = ${n}00000\\ \\text{m}^{3}`]),
-        tipps: ['Stelle dir einen Würfel mit der Kantenlänge 1 km vor. Wie viele Meter ist jede Kante lang?', ['Das Volumen dieses Würfels ist:', `${gr(1000, 'm')} \\cdot ${gr(1000, 'm')} \\cdot ${gr(1000, 'm')}`]],
-        loesung: [['Kantenlänge 1 km = 1000 m, also:', `${gr(1, 'km³')} = 1000 \\cdot 1000 \\cdot 1000\\ \\text{m}^{3} = 1000000000\\ \\text{m}^{3}`], ['Damit:', t(3)]],
+        antwort: waehleFormel(t(3 * stufen), stufen === 3 ? [t(3), t(6), t(5)] : [t(2), t(3), t(4)]),
+        tipps: [`Stelle dir einen Würfel mit der Kantenlänge ${kante} vor. Wie viele ${{ m: 'Meter', cm: 'Zentimeter', mm: 'Millimeter' }[eb]} ist jede Kante lang?`, ['Das Volumen dieses Würfels ist:', `${gr(laenge, eb)} \\cdot ${gr(laenge, eb)} \\cdot ${gr(laenge, eb)}`]],
+        loesung: [[`Kantenlänge ${kante} = ${laenge} ${eb}, also:`, `${gr(1, a)} = ${laenge} \\cdot ${laenge} \\cdot ${laenge}\\ \\text{${eb}}^{3} = ${eins}\\ \\text{${eb}}^{3}`], ['Damit:', t(3 * stufen)]],
       };
     },
     'gefaess-fuellen': (r) => {
@@ -498,7 +504,7 @@ export const M06_GW_12 = familie('M06-GW-12', 'RS-M6-LB4', 6, [
       const min = ziehe(r, (q) => q.int(2, 40), (x) => l % x === 0 && l / x <= 60);
       return {
         params: { l, min, einheit: 'min' },
-        text: `${name} hat ein Volumen von ${l * 1000} cm³. Der Zufluss beträgt ${l / min} ℓ in der Minute. Nach wie vielen Minuten ist das Gefäß voll?`,
+        text: `${name} hat ein Volumen von ${l * 1000} cm³. In jeder Minute fließen gleichmäßig ${l / min} ℓ hinein. Nach wie vielen Minuten ist das Gefäß voll?`,
         antwort: zahl(min),
         tipps: ['Wandle das Volumen zuerst in Liter um.', ['Es gilt:', `${gr(1, 'ℓ')} = ${gr(1, 'dm³')} = ${gr(1000, 'cm³')}`]],
         loesung: [['In Liter umwandeln:', `${gr(l * 1000, 'cm³')} = ${gr(l, 'dm³')} = ${gr(l, 'ℓ')}`], ['Dividieren:', `${l} : ${l / min} = ${min}`], `Nach ${min} Minuten ist das Gefäß voll.`],

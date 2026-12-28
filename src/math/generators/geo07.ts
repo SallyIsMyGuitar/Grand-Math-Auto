@@ -92,8 +92,11 @@ const SACH = [
   { art: 'drachen', was: 'Ein Beet hat die Form eines Drachenvierecks', wen: 'des Beets', u: 'm', e: [6, 12], f: [4, 8] },
 ] as const;
 
+/** Halbe Diagonalen und Seite der Raute: Konstruktionshilfe mit weiteren ganzzahligen Seitenlängen. */
+const RAUTEN: readonly (readonly [number, number, number])[] = [...PYTHAGORAS_TRIPEL, [15, 8, 17], [9, 12, 15], [12, 9, 15], [12, 16, 20], [16, 12, 20]];
+
 function relevant(rand: RandomSource): GeoDraft {
-  const [x, y, s] = rand.pick(PYTHAGORAS_TRIPEL);
+  const [x, y, s] = rand.pick(RAUTEN);
   const [e0, f0] = [2 * x, 2 * y];
   const [e, f, seite] = [ang(e0, 'cm'), ang(f0, 'cm'), ang(s, 'cm')];
   const v = vorwaerts(e, f);
