@@ -58,7 +58,7 @@ const MAX_FEHLER_IN_FOLGE = 5;
 
 /** Was der Spieltest bei einer Aufgabe tut, bevor er sie richtig löst (oder nach der Musterlösung überspringt). */
 interface Plan { falsch: boolean; hilfe: HelpLevel }
-/** Muster je Auftrag; in jedem bleibt mit drei Aufgaben ein Stern möglich. */
+/** Muster je Auftrag; in jedem bleibt ein Stern möglich. */
 const MUSTER: readonly (readonly Plan[])[] = [
   [{ falsch: true, hilfe: 0 }, { falsch: false, hilfe: 1 }, { falsch: false, hilfe: 0 }],
   [{ falsch: false, hilfe: 3 }, { falsch: false, hilfe: 0 }, { falsch: false, hilfe: 2 }],
@@ -449,7 +449,8 @@ export class Spieler {
     const erledigt: MissionTask[] = [];
     for (const [i, task] of f.aufgaben.entries()) {
       this.zeitPruefen();
-      const plan = muster[i % muster.length]!;
+      // Das Muster gilt für die ersten drei Aufgaben; weitere löst der Spieltest direkt, damit auch bei fünf und zehn Aufgaben ein Stern möglich bleibt.
+      const plan = muster[i] ?? { falsch: false, hilfe: 0 };
       await expect(this.ov('prompt')).not.toHaveText('');
       if (i === 0) await this.bild(`aufgabe-${art}`);
       erledigt.push(await this.aufgabeLoesen(task, plan, `${f.missionId}, Aufgabe ${i + 1} (${task.generatorId}/${task.variant})`));
