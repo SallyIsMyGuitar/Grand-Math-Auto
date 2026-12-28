@@ -477,7 +477,10 @@ describe('Fingerprints der bisherigen 22 Generatorfamilien bleiben unverändert 
     // Parameter nur in den Varianten unterscheiden, die FF-E2 in DECISIONS.md nennt (alle Familien × 3 Niveaus × 150 Seeds).
     // Seit BU-E2 (ohne Null und Faktor ±1, vorher 2954cb9d…4b17f) neu berechnet; nachgewiesen ist, dass sich von diesen Familien
     // nur M05-INT-01 (10 von 200 Seeds) und M05-INT-03, jeweils Niveau 1, unterscheiden (alle Familien × 3 Niveaus × 200 Seeds).
-    expect(hash.digest('hex')).toBe('7dbd99f79533e463be19320a6f006a33d5b64052b047e3885e762110d2aac36e');
+    // Seit der Qualitätsprüfung M05/M06 (Größenordnungen, Modellannahmen, Vielfalt; vorher 7dbd99f7…aac36e) neu berechnet; nachgewiesen
+    // ist, dass sich nur M05-INT-01 N2, INT-03 N2, GRO-01 N2, GRO-02 N3, GRO-04 N3, GEO-02 N3 sowie M06-GEO-04 N2, GEO-06 N2/N3 und
+    // ALG-01 N2 unterscheiden (alle Familien × 3 Niveaus × 200 Seeds gegen den Ausgangsstand verglichen).
+    expect(hash.digest('hex')).toBe('0de840c0584f656448a6448d415aa2f0d3c07f7ada1aadea1144cdbb578873a4');
   });
 });
 

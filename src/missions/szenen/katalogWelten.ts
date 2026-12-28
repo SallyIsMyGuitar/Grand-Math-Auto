@@ -179,7 +179,7 @@ const aussichtsturm = szene('Aussichtsturm', {
   'M05-GRO-02': umrechnen([
     { einheiten: laengen, bereich: [100, 5000, 'cm'], satz: (a) => `Von der ersten Plattform bis zum Boden sind es ${a}.` },
     { einheiten: ['m', 'km'], bereich: [500, 30000, 'm'], satz: (a) => `Bis zum nächsten Dorf sind es laut Wegweiser ${a}.` },
-    { einheiten: zeit, bereich: [1, 240, 'min'], satz: (a) => `Eine Wandergruppe braucht bis zum Turm ${a}.` },
+    { einheiten: zeit, bereich: [10, 240, 'min'], satz: (a) => `Eine Wandergruppe braucht bis zum Turm ${a}.` },
     { einheiten: masse, bereich: [500, 15000, 'g'], satz: (a) => `Ein Wanderrucksack wiegt ${a}.` },
     { einheiten: ['ct', '€'], bereich: [50, 1000, 'ct'], satz: (a) => `Der Eintritt für den Turm kostet ${a}.` },
   ]),
@@ -216,7 +216,7 @@ const lokschuppen = szene('Lokschuppen', {
 });
 
 const sportfest = szene('Sportfest in der Sporthalle', {
-  'M05-DAT-01': kontextwahl({ sport: 'Frau Reck plant das Sportfest und hat vorher eine Klasse befragt.' }),
+  'M05-DAT-01': kontextwahl({ sport: 'Frau Reck plant das Sportfest und hat vorher die 7. Klassen befragt.' }),
   'M05-GRO-02': umrechnen([
     { einheiten: laengen, bereich: [150, 600, 'cm'], satz: (a) => `Beim Weitsprung springt ein Kind ${a} weit.` },
     { einheiten: ['m', 'km'], bereich: [400, 10000, 'm'], satz: (a) => `Beim Ausdauerlauf legt eine Gruppe ${a} zurück.` },
@@ -276,7 +276,7 @@ const apotheke = szene('Apotheke', {
     { einheiten: ['mg', 'g'], bereich: [100, 50000, 'mg'], satz: (a) => `Für eine Salbe werden ${a} Wirkstoff abgewogen.` },
     { einheiten: masse, bereich: [100, 5000, 'g'], satz: (a) => `Eine Lieferung Kräutertee wiegt ${a}.` },
     { einheiten: hohl, bereich: [10, 5000, 'mℓ'], satz: (a) => `In der Vorratsflasche sind ${a} Hustensaft.` },
-    { einheiten: zeit, bereich: [1, 600, 'min'], satz: (a) => `Eine Salbe muss ${a} abkühlen.` },
+    { einheiten: zeit, bereich: [1, 90, 'min'], satz: (a) => `Eine Salbe muss ${a} abkühlen.` },
     { einheiten: ['ct', '€'], bereich: [50, 5000, 'ct'], satz: (a) => `Eine Packung Pflaster kostet ${a}.` },
   ]),
   'M05-GRO-01': einheitWaehlen({
@@ -340,11 +340,11 @@ const spiegel = szene('Spiegelkabinett', {
 
 const dosenwerfen = szene('Dosenwerfen', fuer(['M05-INT-01', 'M05-INT-03'], ganzzahl({
   ...skala(-60, 100,
-    (a, b) => `Beim Dosenwerfen steht Mina bei ${vz(a)} Punkten. Im nächsten Wurf ${b > 0 ? `gewinnt sie ${stk(b, 'Punkt', 'Punkte')} dazu` : `bekommt sie ${stk(-b, 'Strafpunkt', 'Strafpunkte')}; Strafpunkte werden abgezogen`}. Wie viele Punkte hat sie danach?`,
-    (a, b) => `Beim Dosenwerfen steht Mina bei ${vz(a)} Punkten und Ben bei ${vz(b)} Punkten. Um wie viele Punkte liegt Mina vorne?`),
+    (a, b) => `Beim Dosenwerfen hat Mina einen Punktestand von ${vz(a)}. Im nächsten Wurf ${b > 0 ? `gewinnt sie ${stk(b, 'Punkt', 'Punkte')} dazu` : `bekommt sie ${stk(-b, 'Strafpunkt', 'Strafpunkte')}; Strafpunkte werden abgezogen`}. Wie viele Punkte hat sie danach?`,
+    (a, b) => `Beim Dosenwerfen hat Mina einen Punktestand von ${vz(a)} und Ben einen von ${vz(b)}. Um wie viele Punkte liegt Mina vorne?`),
   startPlus: (s, n, je) =>
-    `Beim Dosenwerfen steht Ben bei ${vz(s)} Punkten. Er trifft ${n}-mal eine ${je > 0 ? 'blaue Dose' : 'rote Strafdose'} und bekommt dafür jedes Mal ${vz(je)} ${Math.abs(je) === 1 ? 'Punkt' : 'Punkte'}. Wie viele Punkte hat er danach?`,
-  startMinus: (s, n, je) => `Beim Dosenwerfen steht Ben bei ${vz(s)} Punkten. Er wirft ${n}-mal daneben und verliert jedes Mal ${stk(je, 'Punkt', 'Punkte')}. Wie viele Punkte hat er danach?`,
+    `Beim Dosenwerfen hat Ben einen Punktestand von ${vz(s)}. Er trifft ${n}-mal eine ${je > 0 ? 'blaue Dose' : 'rote Strafdose'} und bekommt dafür jedes Mal ${vz(je)} ${Math.abs(je) === 1 ? 'Punkt' : 'Punkte'}. Wie viele Punkte hat er danach?`,
+  startMinus: (s, n, je) => `Beim Dosenwerfen hat Ben einen Punktestand von ${vz(s)}. Er wirft ${n}-mal daneben und verliert jedes Mal ${stk(je, 'Punkt', 'Punkte')}. Wie viele Punkte hat er danach?`,
 })));
 
 const zuckerwatte = szene('Zuckerwatte', {
@@ -380,15 +380,15 @@ const messeKabel = szene('Messehalle: Kabel und Bühnen', {
   }, {
     einheiten: ['€'],
     bereich: [1, 5000, '€'],
-    summe: (a, b) => `Die Miete für die Bühne beträgt ${a}, die für die Lampen ${b}. Wie viel ist das zusammen?`,
+    summe: (a, b) => `Frau Traverse kauft Klebeband für ${a} und Kabel für ${b}. Wie viel ist das zusammen?`,
     differenz: (a, b) => `Für Kabel sind ${a} eingeplant. ${b} sind schon ausgegeben. Wie viel ist noch übrig?`,
     vielfaches: (a, f) => `Eine Lampe kostet ${a} Miete. Wie viel kosten ${f} Lampen?`,
     teilung: (a, d) => `${d} gleiche Lampen kosten zusammen ${a} Miete. Wie viel kostet eine Lampe?`,
   }, {
     einheiten: ['min', 'h', 's'],
     bereich: [1, 900, 'min'],
-    summe: (a, b) => `Der Aufbau der Bühne dauert ${a}, der Abbau ${b}. Wie lange dauert beides zusammen?`,
-    differenz: (a, b) => `Der Aufbau dauert ${a}. ${b} sind schon geschafft. Wie lange dauert er noch?`,
+    summe: (a, b) => `Das Prüfen der Kabel dauert ${a}, das Prüfen der Lampen ${b}. Wie lange dauert beides zusammen?`,
+    differenz: (a, b) => `Das Prüfen der Kabel dauert ${a}. ${b} sind schon geschafft. Wie lange dauert er noch?`,
     vielfaches: (a, f) => `Das Aufhängen einer Lampe dauert ${a}. Wie lange dauert es für ${f} Lampen nacheinander?`,
     teilung: (a, d) => `Für ${d} Lampen braucht Frau Traverse ${a}, für jede gleich lange. Wie lange braucht sie für eine Lampe?`,
   }]),
@@ -423,7 +423,7 @@ const kieswerk = szene('Kieswerk und Steinbruch', {
     einheiten: ['min', 'h', 's'],
     bereich: [1, 900, 'min'],
     summe: (a, b) => `Das Beladen dauert ${a}, die Fahrt ${b}. Wie lange dauert beides zusammen?`,
-    differenz: (a, b) => `Eine Schicht dauert ${a}. ${b} sind schon vorbei. Wie lange dauert sie noch?`,
+    differenz: (a, b) => `Das Beladen des Lkw dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
     vielfaches: (a, f) => `Eine Fahrt mit dem Lkw dauert ${a}. Wie lange dauern ${f} Fahrten?`,
     teilung: (a, d) => `${d} gleich lange Fahrten dauern zusammen ${a}. Wie lange dauert eine Fahrt?`,
   }]),
@@ -434,7 +434,7 @@ const kieswerk = szene('Kieswerk und Steinbruch', {
     inhalt('Eimer', 'Eimer', 'ein Eimer', 'einen Eimer', 'Wasser', [0.25, 12], 'Zum Waschen der Steine sind alle Eimer gleich voll.'),
   ]),
   'M05-GRO-02': umrechnen([
-    { einheiten: ['kg', 't', 'g'], bereich: [1, 40000, 'kg'], satz: (a) => `Ein Steinblock wiegt ${a}.` },
+    { einheiten: ['kg', 't', 'g'], bereich: [1, 40000, 'kg'], satz: (a) => `Ein Stein aus dem Steinbruch wiegt ${a}.` },
     { einheiten: laengen, bereich: [10, 1000, 'cm'], satz: (a) => `Eine Kante des Steinblocks ist ${a} lang.` },
     { einheiten: zeit, bereich: [1, 480, 'min'], satz: (a) => `Das Absägen eines Blocks dauert ${a}.` },
   ]),
@@ -458,7 +458,7 @@ const foerderband = szene('Förderband', {
     bereich: [1, 900, 'min'],
     summe: (a, b) => `Das Förderband läuft am Vormittag ${a} und am Nachmittag ${b}. Wie lange läuft es insgesamt?`,
     differenz: (a, b) => `Das Förderband soll heute ${a} laufen. ${b} sind schon vorbei. Wie lange läuft es noch?`,
-    vielfaches: (a, f) => `Ein Umlauf des Förderbands dauert ${a}. Wie lange dauern ${f} Umläufe?`,
+    vielfaches: (a, f) => `Ein Umlauf des Förderbands dauert ${a}. Wie lange dauern ${f} gleich lange Umläufe?`,
     teilung: (a, d) => `${d} Umläufe des Förderbands dauern zusammen ${a}. Wie lange dauert ein Umlauf?`,
   }, {
     einheiten: ['m', 'dm', 'cm'],

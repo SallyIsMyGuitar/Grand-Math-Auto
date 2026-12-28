@@ -47,10 +47,10 @@ const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samsta
 const KONTEXTE: readonly Kontext[] = [
   zeitKontext('brezen', 'Verkaufte Brezen', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr'], TAGE.slice(0, 5), 'am', 'Brezen', 'Breze', 'verkauft', [5, 10]),
   zeitKontext('freibad', 'Besucher im Freibad', 'Wochentag', ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], TAGE, 'am', 'Besucher', 'Besucher', 'gezählt', [20, 50]),
-  zeitKontext('buecher', 'Ausgeliehene Bücher der Stadtbibliothek', 'Monat', ['Jan', 'Feb', 'Mär', 'Apr', 'Mai'], ['Januar', 'Februar', 'März', 'April', 'Mai'], 'im', 'Bücher', 'Buch', 'ausgeliehen', [10, 25]),
+  zeitKontext('buecher', 'Ausgeliehene Bücher der Schulbücherei', 'Monat', ['Jan', 'Feb', 'Mär', 'Apr', 'Mai'], ['Januar', 'Februar', 'März', 'April', 'Mai'], 'im', 'Bücher', 'Buch', 'ausgeliehen', [10, 25]),
   {
-    id: 'sport', titel: 'Lieblingssportarten der Klasse 7b', katBez: 'Sportart', kurz: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'], lang: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'],
-    achse: 'Anzahl der Kinder', ding: 'Kinder', einzahl: 'Kind', schritte: [1],
+    id: 'sport', titel: 'Lieblingssportarten der 7. Klassen', katBez: 'Sportart', kurz: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'], lang: ['Fußball', 'Schwimmen', 'Turnen', 'Tanzen', 'Reiten'],
+    achse: 'Anzahl der Kinder', ding: 'Kinder', einzahl: 'Kind', schritte: [2, 5],
     frage: (k) => `Wie viele Kinder haben ${k} als Lieblingssportart genannt?`,
     mehr: (a, b) => `Wie viele Kinder mehr haben ${a} als ${b} genannt?`,
     gesamt: 'Wie viele Kinder haben insgesamt eine Lieblingssportart genannt?',

@@ -116,8 +116,12 @@ function ersetzeWoerter(task: MathTask, ersatz: readonly (readonly [string, stri
 const SINGULAR: Readonly<Record<string, string>> = { sind: 'ist', werden: 'wird', liegen: 'liegt', stehen: 'steht' };
 
 /** Verb nach der Anzahl 1 in den Singular setzen („1 kg werden verkauft“ → „1 kg wird verkauft“). */
+const EINZAHL_VERB: Readonly<Record<string, string>> = { sind: 'ist', waren: 'war', werden: 'wird', wurden: 'wurde' };
+
 export function numerus(text: string): string {
-  return text.replace(/(?<![\d,])1 ([^\s.,;]+)( davon)? (sind|werden|liegen|stehen)\b/g, (_g, wort: string, davon: string | undefined, verb: string) => `1 ${wort}${davon ?? ''} ${SINGULAR[verb]}`);
+  const gerichtet = text.replace(/(?<![\d,])1 ([^\s.,;]+)( davon)? (sind|werden|liegen|stehen)\b/g, (_g, wort: string, davon: string | undefined, verb: string) => `1 ${wort}${davon ?? ''} ${SINGULAR[verb]}`);
+  // Verb vor der Angabe: „Im Kanister sind 1 ℓ“ → „ist 1 ℓ“; bei zwei Angaben („1 kg Mehl und 2 kg Zucker“) bleibt die Mehrzahl.
+  return gerichtet.replace(/\b(sind|waren|werden|wurden) 1 (?=(?:mg|g|kg|t|mm|cm|dm|m|km|mℓ|ℓ|hℓ|s|min|h|d|€|ct)(?![\wäöüß²³])(?!(?: \p{L}+)? und ))/gu, (_g, verb: string) => `${EINZAHL_VERB[verb]} 1 `);
 }
 
 /** Satz „Gib das Ergebnis in … an.“ bzw. „Gib die Maßzahl in … an.“ aus dem Generatortext (sonst leer). */

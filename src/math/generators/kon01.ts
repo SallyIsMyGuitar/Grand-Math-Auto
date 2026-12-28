@@ -179,7 +179,7 @@ function naechsterSchritt(rand: RandomSource): ZwDraft {
 function anwenden(rand: RandomSource): ZwDraft {
   const fall = rand.pick(['mittelsenkrechte', 'winkel', 'abstand', 'lot'] as const);
   if (fall === 'mittelsenkrechte') {
-    const a = rand.int(3, 15);
+    const a = rand.int(3, 25);
     return {
       variant: 'anwenden-mittelsenkrechte',
       params: { a },
@@ -203,7 +203,7 @@ function anwenden(rand: RandomSource): ZwDraft {
     };
   }
   if (fall === 'abstand') {
-    const a = rand.int(2, 9);
+    const a = rand.int(2, 20);
     return {
       variant: 'anwenden-abstand',
       params: { a },
@@ -214,14 +214,16 @@ function anwenden(rand: RandomSource): ZwDraft {
       solution: [satz(`Q hat von beiden Schenkeln den gleichen Abstand, also ${a} cm.`)],
     };
   }
+  // Eine zweite Gerade durch den Lotfußpunkt teilt den rechten Winkel zwischen Lot und g: Der rechte Winkel muss erkannt und benutzt werden.
+  const w = rand.int(8, 82);
   return {
     variant: 'anwenden-lot',
-    params: {},
-    prompt: 'Vom Punkt P wird das Lot auf die Gerade g gefällt. F ist der Schnittpunkt des Lotes mit g (Lotfußpunkt). Wie groß ist der Winkel zwischen dem Lot und der Geraden g? Gib das Ergebnis in Grad an.',
-    antwort: { art: 'zahl', wert: 90 },
-    hint1: { text: 'Ein Lot steht senkrecht auf der Geraden.', formula: null },
-    hint2: { text: 'Senkrecht bedeutet: Die beiden Linien bilden einen rechten Winkel.', formula: null },
-    solution: [satz('Das Lot steht senkrecht auf g, der Winkel ist also 90° groß.')],
+    params: { w },
+    prompt: `Vom Punkt P wird das Lot auf die Gerade g gefällt. F ist der Schnittpunkt des Lotes mit g (Lotfußpunkt). Eine Halbgerade h mit dem Anfangspunkt F teilt einen der Winkel zwischen dem Lot und der Geraden g in zwei Teilwinkel. Der Teilwinkel zwischen dem Lot und h ist ${w}° groß. Wie groß ist der Teilwinkel zwischen h und g? Gib das Ergebnis in Grad an.`,
+    antwort: { art: 'zahl', wert: 90 - w },
+    hint1: { text: 'Ein Lot steht senkrecht auf der Geraden. Fertige eine Skizze an.', formula: null },
+    hint2: { text: 'Senkrecht bedeutet: Das Lot und die Gerade g bilden einen rechten Winkel. Beide Teilwinkel ergeben zusammen diesen rechten Winkel.', formula: null },
+    solution: [satz('Das Lot steht senkrecht auf g. Der ganze Winkel ist also 90° groß.'), { text: 'Teilwinkel zwischen h und g:', formula: `90^\\circ - ${w}^\\circ = ${90 - w}^\\circ` }],
   };
 }
 

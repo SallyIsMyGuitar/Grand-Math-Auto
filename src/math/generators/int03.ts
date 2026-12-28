@@ -103,7 +103,7 @@ function generate(request: GeneratorRequest): MathTask {
       variant: quiz ? 'sachkontext-quiz' : 'sachkontext-konto',
       params: { start, anzahlPlus, jePlus, anzahlMinus, jeMinus },
       prompt: quiz
-        ? `Bei einem Quiz gibt es für jede richtige Antwort ${jePlus} Punkte, für jede falsche Antwort werden ${jeMinus} Punkte abgezogen. Ein Team geht mit ${formatInteger(start)} Punkten in die letzte Runde und gibt dort ${anzahlPlus} richtige und ${anzahlMinus} falsche Antworten. Wie viele Punkte hat das Team am Ende?`
+        ? `Bei einem Quiz gibt es für jede richtige Antwort ${jePlus} Punkte, für jede falsche Antwort werden ${jeMinus} Punkte abgezogen. Ein Team geht mit ${formatInteger(start)} ${Math.abs(start) === 1 ? 'Punkt' : 'Punkten'} in die letzte Runde und gibt dort ${anzahlPlus} richtige und ${anzahlMinus} falsche Antworten. Wie viele Punkte hat das Team am Ende?`
         : `Der Kontostand eines Vereins beträgt ${formatInteger(start)} €. ${anzahlPlus} Mitglieder zahlen jeweils ${jePlus} € ein. Danach werden ${anzahlMinus} Rechnungen zu je ${jeMinus} € abgebucht. Wie hoch ist der neue Kontostand? Gib das Ergebnis in € an.`,
       promptFormula: null,
       answerType: 'number',
@@ -124,7 +124,7 @@ function generate(request: GeneratorRequest): MathTask {
         { text: `Zugänge zum Startwert addieren:`, formula: `${katexInteger(start)} + ${zugang} = ${katexInteger(zwischen)}` },
         { text: `Abzüge subtrahieren:`, formula: `${katexInteger(zwischen)} - ${abgang} = ${katexInteger(result)}` },
         { text: `Ergebnis:`, formula: `${kette} = ${katexInteger(result)}` },
-        { text: quiz ? `Das Team hat am Ende ${formatInteger(result)} ${einheit}.` : `Der neue Kontostand beträgt ${formatInteger(result)} ${einheit}.`, formula: null },
+        { text: quiz ? `Das Team hat am Ende ${formatInteger(result)} ${Math.abs(result) === 1 ? 'Punkt' : 'Punkte'}.` : `Der neue Kontostand beträgt ${formatInteger(result)} ${einheit}.`, formula: null },
       ],
     });
   }

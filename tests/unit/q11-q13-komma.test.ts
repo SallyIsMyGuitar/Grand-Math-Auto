@@ -15,7 +15,7 @@ describe('Q11: kein „umgekehrt proportional“', () => {
       for (let i = 0; i < 1000; i++) {
         const t = generateTask('M06-PROP-01', level, `q11/${i}`);
         expect(sichtbar(t)).not.toMatch(/umgekehrt\s+proportional/i);
-        if (t.variant === 'regel-zuordnen' && sichtbar(t).includes('y = 30 : x')) {
+        if (t.variant === 'regel-zuordnen' && /y = \d+ : x/.test(sichtbar(t))) {
           regel++;
           expect(sichtbar(t)).toContain('Verdoppelt man x, halbiert sich y; der Quotient y : x ist nicht konstant.');
         }

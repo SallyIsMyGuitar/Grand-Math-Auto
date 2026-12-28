@@ -135,15 +135,19 @@ export const M05_GW_11 = familie('M05-GW-11', 'RS-M5-LB3', 5, [
 // M05-GW-12 Diagramme zuordnen und ergänzen (GW5-47, Frau Zufall)
 // ---------------------------------------------------------------------------
 
+/** `s`: sinnvolle Schritte der Achse. Die Titel passen zu den Gesamtzahlen (bis 34 Schritte): eine Jahrgangsstufe, keine Klasse. */
 const THEMEN = [
-  { titel: 'Verkaufte Getränke', bez: 'Getränk', kat: ['Wasser', 'Saft', 'Tee', 'Kakao'], achse: 'Anzahl', ding: 'Getränke', verb: 'verkauft' },
-  { titel: 'Haustiere der Klasse', bez: 'Tier', kat: ['Hund', 'Katze', 'Hase', 'Vogel'], achse: 'Anzahl', ding: 'Tiere', verb: 'gezählt' },
-  { titel: 'Verkehrsmittel zur Schule', bez: 'Verkehrsmittel', kat: ['Bus', 'Rad', 'Zug', 'zu Fuß'], achse: 'Anzahl', ding: 'Kinder', verb: 'befragt' },
-  { titel: 'Tore im Turnier', bez: 'Mannschaft', kat: ['Rot', 'Blau', 'Grün', 'Gelb'], achse: 'Tore', ding: 'Tore', verb: 'erzielt' },
+  { titel: 'Verkaufte Getränke', bez: 'Getränk', kat: ['Wasser', 'Saft', 'Tee', 'Kakao'], achse: 'Anzahl', ding: 'Getränke', verb: 'verkauft', s: [1, 2, 5] },
+  { titel: 'Haustiere der Jahrgangsstufe 5', bez: 'Tier', kat: ['Hund', 'Katze', 'Hase', 'Vogel'], achse: 'Anzahl', ding: 'Tiere', verb: 'gezählt', s: [1, 2, 5] },
+  { titel: 'Verkehrsmittel zur Schule', bez: 'Verkehrsmittel', kat: ['Bus', 'Rad', 'Zug', 'zu Fuß'], achse: 'Anzahl', ding: 'Kinder', verb: 'befragt', s: [1, 2, 5] },
+  { titel: 'Tore im Turnier', bez: 'Mannschaft', kat: ['Rot', 'Blau', 'Grün', 'Gelb'], achse: 'Tore', ding: 'Tore', verb: 'erzielt', s: [1, 2] },
 ] as const;
 type Thema = (typeof THEMEN)[number];
 const diagramm = (t: Thema, art: 'saeulen' | 'balken', werte: readonly number[], schritt: number): DiagrammFigure => ({ kind: 'diagramm', art, titel: t.titel, kategorienBezeichnung: t.bez, kategorien: t.kat, werte, achse: { bezeichnung: t.achse, max: 10 * schritt, teilung: 10, beschriftungAlle: 1 } });
-const datensatz = (r: RandomSource) => ({ t: r.pick(THEMEN), art: r.bool() ? ('saeulen' as const) : ('balken' as const), s: r.pick([1, 2, 5]), v: waehle(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4) });
+const datensatz = (r: RandomSource) => {
+  const t = r.pick(THEMEN);
+  return { t, art: r.bool() ? ('saeulen' as const) : ('balken' as const), s: r.pick<number>(t.s), v: waehle(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4) };
+};
 
 export const M05_GW_12 = familie('M05-GW-12', 'RS-M5-LB6', 5, [
   {
@@ -350,7 +354,7 @@ const KON: Record<Art, { was: string; bild: string; schritte: (n: readonly strin
   mittelsenkrechte: {
     was: 'die Mittelsenkrechte zur Strecke',
     bild: 'die Mittelsenkrechte einer Strecke',
-    namen: [['A', 'B', 'P', 'Q'], ['C', 'D', 'S', 'T'], ['E', 'F', 'X', 'Y'], ['P', 'Q', 'S', 'T']],
+    namen: [['A', 'B', 'P', 'Q'], ['C', 'D', 'S', 'T'], ['E', 'F', 'X', 'Y'], ['P', 'Q', 'S', 'T'], ['K', 'L', 'M', 'N'], ['R', 'S', 'C', 'D']],
     schritte: ([a, b, p, q]) => [
       `Zeichne um ${a} einen Kreisbogen, dessen Radius größer als die halbe Streckenlänge ist.`,
       `Zeichne mit demselben Radius um ${b} einen Kreisbogen, der den ersten Kreisbogen zweimal schneidet.`,
@@ -361,7 +365,7 @@ const KON: Record<Art, { was: string; bild: string; schritte: (n: readonly strin
   winkelhalbierende: {
     was: 'die Winkelhalbierende eines Winkels',
     bild: 'die Winkelhalbierende eines Winkels',
-    namen: [['S', 'X', 'Y', 'T'], ['A', 'P', 'Q', 'R'], ['B', 'C', 'D', 'E'], ['S', 'A', 'B', 'C']],
+    namen: [['S', 'X', 'Y', 'T'], ['A', 'P', 'Q', 'R'], ['B', 'C', 'D', 'E'], ['S', 'A', 'B', 'C'], ['P', 'A', 'B', 'T'], ['T', 'K', 'L', 'M']],
     schritte: ([s, x, y, t]) => [
       `Zeichne um den Scheitel ${s} einen Kreisbogen, der beide Schenkel in ${x} und ${y} schneidet.`,
       `Zeichne um ${x} und um ${y} Kreisbögen mit gleichem Radius, die sich im Inneren des Winkels schneiden.`,
@@ -372,7 +376,7 @@ const KON: Record<Art, { was: string; bild: string; schritte: (n: readonly strin
   lot: {
     was: 'das Lot von einem Punkt außerhalb der Geraden g auf g',
     bild: 'das Lot von einem Punkt P auf eine Gerade g',
-    namen: [['P', 'A', 'B', 'Q'], ['R', 'X', 'Y', 'S'], ['A', 'C', 'D', 'E'], ['P', 'C', 'D', 'T']],
+    namen: [['P', 'A', 'B', 'Q'], ['R', 'X', 'Y', 'S'], ['A', 'C', 'D', 'E'], ['P', 'C', 'D', 'T'], ['T', 'K', 'L', 'M'], ['B', 'R', 'S', 'C']],
     schritte: ([p, a, b, q]) => [
       `Zeichne um ${p} einen Kreisbogen, der die Gerade g in zwei Punkten ${a} und ${b} schneidet.`,
       `Zeichne um ${a} und um ${b} Kreisbögen mit gleichem Radius, die sich auf der anderen Seite von g schneiden.`,
@@ -383,7 +387,7 @@ const KON: Record<Art, { was: string; bild: string; schritte: (n: readonly strin
   senkrechte: {
     was: 'in einem Punkt der Geraden g die Senkrechte zu g',
     bild: 'die Senkrechte zu einer Geraden g in einem Punkt P auf g',
-    namen: [['P', 'A', 'B', 'Q'], ['R', 'X', 'Y', 'S'], ['A', 'C', 'D', 'E'], ['P', 'C', 'D', 'T']],
+    namen: [['P', 'A', 'B', 'Q'], ['R', 'X', 'Y', 'S'], ['A', 'C', 'D', 'E'], ['P', 'C', 'D', 'T'], ['T', 'K', 'L', 'M'], ['B', 'R', 'S', 'C']],
     schritte: ([p, a, b, q]) => [
       `Zeichne um ${p} einen Kreisbogen, der die Gerade g auf beiden Seiten von ${p} in ${a} und ${b} schneidet.`,
       `Zeichne um ${a} und um ${b} Kreisbögen mit gleichem, größerem Radius, die sich schneiden.`,
@@ -410,6 +414,12 @@ const ANWENDUNG = [
   ['Eine Lampe soll von zwei Wänden, die in einer Ecke zusammentreffen, gleich weit entfernt sein. Auf welcher Linie muss sie liegen?', 'auf der Winkelhalbierenden des Winkels zwischen den Wänden', 'Alle Punkte im Inneren des Winkels, die von beiden Schenkeln gleich weit entfernt sind, liegen auf der Winkelhalbierenden.', ['auf einem Kreis um die Ecke', 'auf einer Parallelen zu einer der Wände', 'auf der Mittelsenkrechten zu einer der Wände']],
   ['Von einem Haus P soll der kürzeste Weg zu einer geraden Straße g gebaut werden. Auf welcher Linie verläuft er?', 'auf dem Lot von P auf g', 'Die kürzeste Verbindung von einem Punkt zu einer Geraden steht senkrecht auf der Geraden.', ['auf einer Parallelen zu g durch P', 'auf einem Kreis um P', 'auf einer Geraden durch P, die g im Winkel von 45° schneidet']],
   ['An einem Punkt P eines geraden Zauns g soll ein zweiter Zaun im rechten Winkel beginnen. Auf welcher Linie verläuft er?', 'auf der Senkrechten zu g im Punkt P', 'P liegt auf g. Man errichtet in P die Senkrechte zu g.', ['auf einer Parallelen zu g', 'auf einem Kreis um P', 'auf der Winkelhalbierenden eines rechten Winkels mit dem Scheitel P']],
+  ['Zwei Dörfer A und B planen eine gemeinsame Bushaltestelle. Sie soll von beiden Dörfern gleich weit entfernt sein (Luftlinie). Auf welcher Linie muss sie liegen?', 'auf der Mittelsenkrechten zur Strecke [AB]', 'Alle Punkte, die von A und B gleich weit entfernt sind, liegen auf der Mittelsenkrechten zur Strecke [AB].', ['auf dem Lot von A auf die Gerade AB', 'auf einem Kreis um B', 'auf der Strecke [AB]']],
+  ['Beim Spiel stehen zwei Fahnen in den Punkten A und B. Der Startpunkt soll zu beiden Fahnen gleich weit entfernt sein. Auf welcher Linie muss er liegen?', 'auf der Mittelsenkrechten zur Strecke [AB]', 'Alle Punkte, die von A und B gleich weit entfernt sind, liegen auf der Mittelsenkrechten zur Strecke [AB].', ['auf der Geraden AB', 'auf der Senkrechten zur Strecke [AB] im Punkt B', 'auf einem Kreis um A']],
+  ['Zwei gerade Wege bilden in einem Park einen spitzen Winkel. Zwischen den Wegen wird ein Baum gepflanzt, der von beiden Wegen gleich weit entfernt ist. Auf welcher Linie steht er?', 'auf der Winkelhalbierenden des Winkels zwischen den Wegen', 'Alle Punkte im Inneren des Winkels, die von beiden Schenkeln gleich weit entfernt sind, liegen auf der Winkelhalbierenden.', ['auf einem Kreis um den Scheitel des Winkels', 'auf dem Lot vom Scheitel auf einen der Wege', 'auf einer Parallelen zu einem der Wege']],
+  ['Ein Stück Papier hat eine spitze Ecke. Es wird so gefaltet, dass die beiden Kanten an dieser Ecke genau aufeinanderliegen. Auf welcher Linie liegt der Falz?', 'auf der Winkelhalbierenden des Winkels zwischen den Kanten', 'Beim Falten entstehen zwei gleich große Winkel. Der Falz liegt auf der Winkelhalbierenden.', ['auf der Mittelsenkrechten zu einer der Kanten', 'auf dem Lot von der Ecke auf eine der Kanten', 'auf einer Parallelen zu einer der Kanten']],
+  ['Eine Schwimmerin ist im Punkt P eines Sees. Sie will auf dem kürzesten Weg zum geraden Ufer g. Auf welcher Linie schwimmt sie?', 'auf dem Lot von P auf g', 'Die kürzeste Verbindung von einem Punkt zu einer Geraden steht senkrecht auf der Geraden.', ['auf einer Parallelen zu g durch P', 'auf einer Geraden durch P, die g im Winkel von 60° schneidet', 'auf einem Kreis um P']],
+  ['Ein Stab soll im Punkt P einer geraden Leiste g so befestigt werden, dass er mit der Leiste rechte Winkel bildet. Auf welcher Linie liegt er?', 'auf der Senkrechten zu g im Punkt P', 'P liegt auf g. Man errichtet in P die Senkrechte zu g.', ['auf der Geraden g', 'auf einer Parallelen zu g', 'auf einem Kreis um P']],
 ] as const;
 
 export const M06_GW_16 = familie('M06-GW-16', 'RS-M6-LB2', 6, [
@@ -433,7 +443,7 @@ export const M06_GW_16 = familie('M06-GW-16', 'RS-M6-LB2', 6, [
   {
     'schritte-ordnen-lot': (r) => ordne(r, ['lot', 'senkrechte']),
     'konstruktion-anwenden': (r) => {
-      const i = r.int(0, 3);
+      const i = r.int(0, ANWENDUNG.length - 1);
       const [frage, richtig, grund, falsch] = ANWENDUNG[i]!;
       return {
         params: { fall: i },
