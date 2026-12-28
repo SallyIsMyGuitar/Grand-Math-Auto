@@ -1,4 +1,5 @@
 // Begründungen strukturiert vervollständigen (AF19c), Jgst. 6 bis 9. Fachlich abgenommen (LA-F1).
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
 import type { GeneratorDefinition, TabelleFigure } from '../../types';
 import { bruchTex, familie, gr, summe, waehle, z, ziehe } from '../grundwissen/bau';
 import { TRIPEL, ungleichNull } from '../welten34/bau';
@@ -288,14 +289,16 @@ export const m07beg01 = familie('M07-BEG-01', 'RS-M7-LB3', 7, [
   },
   {
     'produktgleich': (r) => {
-      const [p, xs] = r.pick([[24, [2, 3, 4, 8]], [36, [2, 3, 6, 9]], [48, [2, 4, 6, 8]], [60, [3, 4, 5, 6]], [72, [4, 6, 8, 9]], [90, [3, 5, 6, 9]], [120, [4, 5, 6, 8]]] as const);
+      const p = r.pick([24, 30, 36, 40, 42, 48, 54, 60, 72, 80, 84, 90, 96, 100, 120]);
+      const teiler = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12].filter((t) => p % t === 0);
+      const xs = ziehe(r, (q) => waehle(q, teiler, 4).sort((u, v) => u - v), ([x0]) => p / x0! + x0! !== p);
       const g = begruendung(
         [
           ['Ich multipliziere bei jedem Wertepaar x und y und erhalte immer', bf(p), '.'],
           ['Alle Wertepaare haben also', b('dasselbe Produkt'), '.'],
           ['Deshalb ist die Zuordnung', b('indirekt proportional'), '.'],
         ],
-        [bf(p / xs[0] + xs[0]), b('denselben Quotienten'), b('direkt proportional')],
+        [bf(p / xs[0]! + xs[0]!), b('denselben Quotienten'), b('direkt proportional')],
       );
       return {
         params: { p, xs },
@@ -614,7 +617,7 @@ export const m09beg01 = familie('M09-BEG-01', 'RS-M9-LB3', 9, [
   },
   {
     'kreis-vergroessern': (r) => {
-      const k = r.int(3, 12);
+      const k = r.pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 20]);
       const g = begruendung(
         [
           ['Für den neuen Kreis gilt', f(`A' = (${k}r)^2 \\cdot \\pi =`), bf(`${k * k}r^2 \\cdot \\pi`), '.'],

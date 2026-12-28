@@ -113,7 +113,7 @@ export const m08fkt01 = familie('M08-FKT-01', 'RS-M8-LB5', 8, [
       const q = r.pick([-1, 1]) * r.pick(teiler.filter((t) => t !== Math.abs(p)));
       return {
         params: { k, p, q },
-        text: 'Die Punkte P und Q liegen auf dem Graphen der Funktion. Berechne die y-Koordinate von Q.',
+        text: 'Die Punkte P und Q liegen auf dem Graphen der Funktion (x ≠ 0). Berechne die y-Koordinate von Q.',
         formel: `y = \\frac{k}{x}, \\quad ${PKT('P', p, k / p)}, \\quad ${PKT('Q', q, 'y')}`,
         antwort: zahl(k / q),
         tipps: ['Bestimme zuerst k mit den Koordinaten von P.', 'Bei jedem Punkt des Graphen hat das Produkt aus x und y denselben Wert k.'],
@@ -253,6 +253,10 @@ const ERGEBNISSE = [
   ['Eine Münze wird zweimal geworfen.', 'Mindestens einmal fällt Zahl.', 'Zuerst fällt Kopf, dann Zahl.'],
   ['Aus den Kugeln 1 bis 10 wird eine gezogen.', 'Die Zahl ist durch 3 teilbar.', 'Es wird die 7 gezogen.'],
   ['Ein Glücksrad mit den Feldern 1 bis 8 wird gedreht.', 'Die Zahl ist ungerade.', 'Das Rad bleibt auf der 5 stehen.'],
+  ['Aus den Buchstaben A, B, C, D, E wird einer gezogen.', 'Es wird ein Vokal gezogen.', 'Es wird das C gezogen.'],
+  ['Zwei verschiedenfarbige Würfel werden geworfen.', 'Die Augensumme ist 3.', 'Die Augensumme ist 12.'],
+  ['Aus den Karten 1 bis 12 wird eine gezogen.', 'Die Zahl ist eine Primzahl.', 'Die Zahl ist durch 7 teilbar.'],
+  ['Ein Würfel wird einmal geworfen.', 'Die Zahl ist ein Teiler von 6.', 'Die Zahl ist durch 5 teilbar.'],
 ] as const;
 
 export const m08dat01 = familie('M08-DAT-01', 'RS-M8-LB6', 8, [

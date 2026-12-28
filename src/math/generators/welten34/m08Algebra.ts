@@ -74,7 +74,7 @@ export const m08pot01 = familie('M08-POT-01', 'RS-M8-LB3', 8, [
       const n = r.pick([2, 3, 4, 5, 6, 7, 8, 9].filter((k) => m * e - k !== 0 && m * e - k !== 1));
       return {
         params: { a, m, e, n },
-        text: 'Vereinfache den Term. Welchen Exponenten hat x im Ergebnis?',
+        text: 'Vereinfache den Term (x ≠ 0). Welchen Exponenten hat x im Ergebnis?',
         formel: `(${mono(a, m)})^${e} ${MAL}${pot('x', -n)}`,
         antwort: zahl(m * e - n),
         tipps: ['Beim Potenzieren einer Potenz werden die Exponenten multipliziert.', 'Beim Multiplizieren von Potenzen mit gleicher Basis werden die Exponenten addiert. Achte auf den negativen Exponenten.'],
@@ -88,7 +88,7 @@ export const m08pot01 = familie('M08-POT-01', 'RS-M8-LB3', 8, [
       const [i, j] = [m - n, 3 * p + q];
       return {
         params: { a, b, m, n, p, q },
-        text: 'Vereinfache den Term.',
+        text: 'Vereinfache den Term (x ≠ 0).',
         formel: `${mono(a, m)} \\cdot (${mono(-b, 0, p)})^3 ${MAL}${pot('x', -n)} \\cdot ${pot('y', q)}`,
         antwort: waehleFormel(mono(k, i, j), [mono(-k, i, j), mono(k, m + n, j), mono(k, i, p + 3 + q === j ? j + 1 : p + 3 + q), mono(-3 * a * b, i, j)]),
         tipps: ['Löse zuerst die Klammer auf und sortiere dann: Zahlen, x, y.', 'Addiere die Exponenten gleicher Variablen. Ein negativer Exponent bleibt dabei negativ.'],
@@ -368,7 +368,7 @@ export const m08bin01 = familie('M08-BIN-01', 'RS-M8-LB3', 8, [
       const b = r.int(1, a - 1);
       return {
         params: { a, b },
-        text: `Ein quadratisches Grundstück hat die Seitenlänge x Meter. Eine Seite wird um ${a} m verlängert, die andere um ${b} m verkürzt. Welcher Term gibt die neue Fläche in Quadratmetern an?`,
+        text: `Ein quadratisches Grundstück hat die Seitenlänge x Meter. Eine Seite wird um ${a} m verlängert, die andere um ${b} m verkürzt. Dabei ist x größer als ${b}. Welcher Term gibt die neue Fläche in Quadratmetern an?`,
         antwort: waehleFormel(x2(1, a - b, -a * b), [x2(1, 0, a - b), x2(1, a - b, a * b), x2(1, a + b, -a * b)]),
         tipps: ['Stelle die beiden neuen Seitenlängen als Terme auf.', 'Multipliziere die beiden Klammern und fasse zusammen.'],
         loesung: [['Neue Seitenlängen:', `(x + ${a}) \\text{ und } (x - ${b})`], ['Fläche:', `(x + ${a})(x - ${b}) = ${x2(1, a - b, -a * b)}`]],
@@ -648,7 +648,7 @@ export const m08brg01 = familie('M08-BRG-01', 'RS-M8-LB4', 8, [
       const [n2, minus] = [summe([-q, ''], [-1, 'x']), `-${b}${p === 0 ? 'x' : `(${lin(1, p)})`}`];
       return {
         params: { a, b, p, q, gedreht },
-        text: 'Löse die Bruchgleichung. Gib x an.',
+        text: 'Löse die Bruchgleichung (Grundmenge ℚ). Gib x an.',
         formel: `\\frac{${a}}{${lin(1, p)}} = ${gedreht ? `\\frac{-${b}}{${n2}}` : `\\frac{${b}}{${lin(1, q)}}`}`,
         antwort: zahl(x),
         tipps: ['Multipliziere über Kreuz und löse die Klammern auf.', 'Bringe die Terme mit x auf eine Seite. Prüfe zum Schluss, ob kein Nenner 0 wird.'],

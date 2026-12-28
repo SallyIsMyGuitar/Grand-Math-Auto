@@ -189,10 +189,11 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
   {
     schattenlaenge: (r) => {
       const [k, s] = [r.int(4, 12), r.int(2, 4)];
-      const was = r.pick(['Baum', 'Turm', 'Mast', 'Kran'] as const);
+      // Türme und Kräne sind höher als 14 m.
+      const was = r.pick(k >= 8 ? ['Baum', 'Turm', 'Mast', 'Kran'] : ['Baum', 'Mast']);
       return {
         params: { k, s, was },
-        text: `Ein 2 m langer, senkrechter Stab wirft einen ${s} m langen Schatten. Zur selben Zeit wirft ein ${was} einen ${s * k} m langen Schatten. Wie hoch ist er? Gib die Höhe in Metern an.`,
+        text: `Auf waagrechtem Boden wirft ein 2 m langer, senkrechter Stab einen ${s} m langen Schatten. Zur selben Zeit wirft ein senkrechter ${was} einen ${s * k} m langen Schatten. Wie hoch ist er? Gib die Höhe in Metern an.`,
         antwort: zahl(2 * k),
         tipps: ['Die Sonnenstrahlen sind parallel. Höhen und Schatten stehen im gleichen Verhältnis.', ['Verhältnisgleichung:', `\\frac{h}{2\\ \\text{m}} = \\frac{${s * k}\\ \\text{m}}{${s}\\ \\text{m}}`]],
         loesung: [['Verhältnis der Schatten:', `${s * k} : ${s} = ${k}`], ['Höhe:', `h = ${k} \\cdot 2\\ \\text{m} = ${2 * k}\\ \\text{m}`], `Der ${was} ist ${2 * k} m hoch.`],
@@ -200,7 +201,8 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
     },
     flussbreite: (r) => {
       const [n, d] = r.pick([[2, 1], [3, 2], [3, 1], [4, 3], [5, 3]] as const);
-      const [q, u] = [r.int(2, 8), r.int(2, 6)];
+      // Der Fluss ist 10 m bis 40 m breit.
+      const [q, u] = [r.int(Math.ceil(10 / d), Math.floor((d === 1 ? 25 : 40) / d)), r.int(4, 9)];
       // Peilung: Z am anderen Ufer; Breite x, dahinter Strecke e landeinwärts; Parallelen p (Ufer) und p·n/d.
       const x = d * q;
       const e = (n - d) * q;
@@ -258,7 +260,8 @@ export const m09fla01 = familie('M09-FLA-01', 'RS-M9-LB2', 9, [
       };
     },
     'plan-und-wirklichkeit': (r) => {
-      const [m, A] = [r.pick([200, 500, 1000]), r.int(2, 12)];
+      // Grundstücke von 300 m² bis 1500 m².
+      const [m, A] = r.pick([[200, 25 * r.int(4, 14)], [500, r.int(12, 40)], [1000, r.int(3, 15)]] as const);
       const e = (A * m * m) / 10000;
       return {
         params: { m, A },
@@ -298,6 +301,21 @@ export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
       };
     },
     'hypotenuse-benennen': (r) => {
+      if (r.bool()) {
+        // Die längste Seite ist die Hypotenuse; sie liegt nicht immer bei c.
+        const [u, v, w] = tripel(r);
+        const lage = r.int(0, 2);
+        const l = lage === 0 ? [w, u, v] : lage === 1 ? [u, w, v] : [u, v, w];
+        const n = (['a', 'b', 'c'] as const)[lage]!;
+        return {
+          params: { a: l[0], b: l[1], c: l[2] },
+          text: 'In einem Dreieck ABC gibt es einen rechten Winkel. Welche Seite ist die Hypotenuse?',
+          formel: `a = ${cm(l[0]!)}, \\quad b = ${cm(l[1]!)}, \\quad c = ${cm(l[2]!)}`,
+          antwort: waehleText(`Seite ${n}`, ['a', 'b', 'c'].filter((x) => x !== n).map((x) => `Seite ${x}`)),
+          tipps: ['Die Hypotenuse liegt dem rechten Winkel gegenüber.', 'Dem größten Winkel liegt immer die längste Seite gegenüber.'],
+          loesung: ['Der rechte Winkel ist der größte Winkel im Dreieck. Ihm liegt die längste Seite gegenüber.', `Die Hypotenuse ist die Seite ${n}.`],
+        };
+      }
       const [p, q, s] = r.pick([['α', 'BC', 'A'], ['β', 'AC', 'B'], ['γ', 'AB', 'C']] as const);
       const kat = r.bool();
       const alle = ['BC', 'AC', 'AB'];
@@ -339,9 +357,10 @@ export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
     },
     'rechtwinklig-pruefen': (r) => {
       const [a, b, c0] = r.pick(TRIPEL.slice(0, 8));
-      const c = r.bool() ? c0 : c0 + r.pick([-1, 1]);
+      // Die dritte Länge bleibt die längste Seite, auch wenn sie um 1 cm verkürzt ist.
+      const c = r.bool() ? c0 : c0 + r.pick(c0 - 1 > Math.max(a, b) ? [-1, 1] : [1]);
       const [p, q] = [a * a + b * b, c * c];
-      const T = ['Ja, das Dreieck ist rechtwinklig.', 'Nein, denn die beiden kürzeren Quadrate ergeben zusammen mehr.', 'Nein, denn die beiden kürzeren Quadrate ergeben zusammen weniger.'];
+      const T = ['Ja, das Dreieck ist rechtwinklig.', 'Nein, denn die Quadrate der kürzeren Seiten sind zusammen größer als das Quadrat der längsten Seite.', 'Nein, denn die Quadrate der kürzeren Seiten sind zusammen kleiner als das Quadrat der längsten Seite.'];
       const w = p === q ? 0 : p > q ? 1 : 2;
       return {
         params: { a, b, c },
@@ -355,23 +374,24 @@ export const m09pyt01 = familie('M09-PYT-01', 'RS-M9-LB3', 9, [
   },
   {
     leiter: (r) => {
-      const [k, h, l] = r.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25]] as const);
-      // Bis 10 m als Leiter an der Hauswand, sonst in Dezimetern: Kein Brett ist 25 m lang.
-      const [e, dativ, plural] = l <= 10 ? ['m', 'Metern', 'Meter'] : ['dm', 'Dezimetern', 'Dezimeter'];
+      // Sicher aufgestellt steht eine Leiter steil (etwa 70°); Bretter und Balken dürfen flacher lehnen. Längen in Dezimetern.
+      const [was, [k, h, l]] = r.pick([
+        ['eine Leiter', [7, 24, 25]], ['eine Leiter', [10, 24, 26]],
+        ...([[5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [15, 20, 25], [7, 24, 25]] as const).flatMap((t) => [['ein Balken', t], ['ein Brett', t]] as const),
+      ] as const);
       const f = r.pick(['hoehe', 'abstand', 'laenge'] as const);
       const wert = { hoehe: h, abstand: k, laenge: l }[f];
-      const was = l <= 10 ? 'eine Leiter' : r.pick(['ein Balken', 'ein Brett', 'eine Leiter'] as const);
       const text = {
-        hoehe: `Die Länge beträgt ${l} ${e}, der Abstand am Boden zur Wand ${k} ${e}. In welcher Höhe liegt das obere Ende? Gib sie in ${dativ} an.`,
-        abstand: `Die Länge beträgt ${l} ${e}, das obere Ende liegt ${h} ${e} hoch. In welchem Abstand zur Wand steht das untere Ende? Gib ihn in ${dativ} an.`,
-        laenge: `Das obere Ende liegt ${h} ${e} hoch, der Abstand am Boden zur Wand beträgt ${k} ${e}. Wie viele ${plural} beträgt die Länge?`,
+        hoehe: `Die Länge beträgt ${l} dm, der Abstand am Boden zur Wand ${k} dm. In welcher Höhe liegt das obere Ende? Gib sie in Dezimetern an.`,
+        abstand: `Die Länge beträgt ${l} dm, das obere Ende liegt ${h} dm hoch. In welchem Abstand zur Wand steht das untere Ende? Gib ihn in Dezimetern an.`,
+        laenge: `Das obere Ende liegt ${h} dm hoch, der Abstand am Boden zur Wand beträgt ${k} dm. Wie lang ist ${was.replace(/^ein /, was.endsWith('Balken') ? 'der ' : 'das ').replace(/^eine /, 'die ')}? Gib die Länge in Dezimetern an.`,
       }[f];
       return {
         params: { k, h, l, f, was },
-        text: `An einer senkrechten Wand lehnt ${was}. ${text}`,
+        text: `Auf waagrechtem Boden lehnt ${was} an einer senkrechten Wand. ${text}`,
         antwort: zahl(wert),
         tipps: ['Wand, Boden und schräge Strecke bilden ein rechtwinkliges Dreieck. Fertige eine Skizze an.', 'Die schräge Strecke ist die Hypotenuse.'],
-        loesung: [f === 'laenge' ? ['Satz des Pythagoras:', `${k}^2 + ${h}^2 = ${l * l}`] : ['Satz des Pythagoras:', `${l}^2 - ${f === 'hoehe' ? k : h}^2 = ${wert * wert}`], ['Wurzel ziehen:', `\\sqrt{${wert * wert}} = ${wert}`], `Gesucht sind ${wert} ${e}.`],
+        loesung: [f === 'laenge' ? ['Satz des Pythagoras:', `${k}^2 + ${h}^2 = ${l * l}`] : ['Satz des Pythagoras:', `${l}^2 - ${f === 'hoehe' ? k : h}^2 = ${wert * wert}`], ['Wurzel ziehen:', `\\sqrt{${wert * wert}} = ${wert}`], `Gesucht sind ${wert} dm.`],
       };
     },
     'raute-diagonalen': (r) => {
@@ -408,8 +428,8 @@ export const m09pyt02 = familie('M09-PYT-02', 'RS-M9-LB3', 9, [
       return {
         params: { k, hyp, f },
         text: hyp
-          ? `In einem rechtwinkligen Dreieck sind die Katheten ${f === 1 ? 'x' : `${f}x`} cm und ${k} cm lang. Welcher Term gibt das Quadrat der Hypotenuse an?`
-          : `In einem rechtwinkligen Dreieck ist die Hypotenuse ${k + 8} cm lang, eine Kathete ${f === 1 ? 'x' : `${f}x`} cm. Welcher Term gibt das Quadrat der anderen Kathete an?`,
+          ? `In einem rechtwinkligen Dreieck sind die Katheten ${f === 1 ? 'x' : `${f}x`} cm und ${k} cm lang (x > 0). Welcher Term gibt das Quadrat der Hypotenuse an?`
+          : `In einem rechtwinkligen Dreieck ist die Hypotenuse ${k + 8} cm lang, eine Kathete ${f === 1 ? 'x' : `${f}x`} cm (0 < ${X} < ${k + 8}). Welcher Term gibt das Quadrat der anderen Kathete an?`,
         antwort: hyp
           ? waehleFormel(`${X2} + ${k * k}`, [`(${X} + ${k})^2`, `${X2} - ${k * k}`, `${X2} + ${2 * k === k * k ? 2 * k + 1 : 2 * k}`])
           : waehleFormel(`${(k + 8) ** 2} - ${X2}`, [`(${k + 8} - ${X})^2`, `${(k + 8) ** 2} + ${X2}`, `${X2} - ${(k + 8) ** 2}`]),
@@ -432,7 +452,7 @@ export const m09pyt02 = familie('M09-PYT-02', 'RS-M9-LB3', 9, [
       };
     },
     'diagonale-im-quadrat': (r) => {
-      const f = r.int(1, 6);
+      const f = r.int(1, 15);
       const X = summe([f, 'x']);
       return {
         params: { f },
@@ -614,6 +634,21 @@ export const m09tri01 = familie('M09-TRI-01', 'RS-M9-LB3', 9, [
       const W = w === 'a' ? '\\alpha' : '\\beta';
       const F = (x: string, y: string): string => `\\frac{${x}}{${y}}`;
       const [x, y] = TRIG[f][w];
+      if (r.bool()) {
+        const [a, b, c] = tripel(r);
+        const S = { a, b, c };
+        const B = (p: 'a' | 'b' | 'c', q: 'a' | 'b' | 'c'): string => F(String(S[p]), String(S[q]));
+        const wahl = B(x, y);
+        return {
+          params: { f, w, a, b },
+          text: 'Das Dreieck ABC hat bei C einen rechten Winkel. Welches Seitenverhältnis ist richtig?',
+          formel: `\\${f} ${W} = \\;?`,
+          figur: rechtwinklig(a, b, [{ von: 'B', bis: 'C', text: `${a} cm` }, { von: 'A', bis: 'C', text: `${b} cm` }, { von: 'A', bis: 'B', text: `${c} cm` }]),
+          antwort: waehleFormel(wahl, [B('a', 'c'), B('b', 'c'), B('a', 'b'), B('b', 'a')].filter((q) => q !== wahl)),
+          tipps: ['Die Gegenkathete liegt dem Winkel gegenüber, die Ankathete liegt am Winkel an.', `Merke: ${f} ist ${WORT[f]}.`],
+          loesung: [`${f}: ${WORT[f]}.`, ['Ergebnis:', `\\${f} ${W} = ${wahl}`]],
+        };
+      }
       const richtig = F(x, y);
       return {
         params: { f, w },
@@ -701,9 +736,10 @@ export const m09tri01 = familie('M09-TRI-01', 'RS-M9-LB3', 9, [
       };
     },
     steigungswinkel: (r) => {
-      const l = 2 * r.int(3, 60);
+      // Rolltreppen steigen meist unter 30° an; Längen passend zur Anlage.
+      const [was, von, bis] = r.pick([['Eine Rolltreppe', 4, 20], ['Eine Seilbahn', 100, 400], ['Ein Förderband', 5, 40]] as const);
+      const l = 2 * r.int(von, bis);
       const hoch = r.bool();
-      const was = r.pick(['Ein Weg', 'Eine Seilbahn', 'Ein Förderband'] as const);
       return {
         params: { l, hoch, was },
         text: hoch ? `${was} steigt gleichmäßig unter 30° an und ist ${l} m lang. Welcher Höhenunterschied wird überwunden? Gib ihn in Metern an.` : `${was} steigt gleichmäßig unter 30° an und überwindet ${l / 2} m Höhenunterschied. Wie lang ist die Strecke? Gib die Länge in Metern an.`,
@@ -716,31 +752,41 @@ export const m09tri01 = familie('M09-TRI-01', 'RS-M9-LB3', 9, [
   },
 ]);
 
-const KREISTEILE = [
-  ['Sehne', 'Die Strecke zwischen zwei Punkten der Kreislinie'],
+/** Fachbegriff, Beschreibung und Begriffe, auf die die Beschreibung ebenfalls zutreffen könnte (nie als falsche Antwort). */
+const KREISTEILE: readonly (readonly [begriff: string, beschreibung: string, ohne?: string])[] = [
+  ['Sehne', 'Die Strecke zwischen zwei Punkten der Kreislinie', 'Durchmesser'],
   ['Kreisbogen', 'Der Teil der Kreislinie zwischen zwei Punkten'],
   ['Kreissektor', 'Die Fläche zwischen zwei Radien und dem zugehörigen Bogen'],
   ['Kreissegment', 'Die Fläche zwischen einer Sehne und dem zugehörigen Bogen'],
-  ['Durchmesser', 'Die längste Strecke zwischen zwei Punkten der Kreislinie'],
-] as const;
+  ['Durchmesser', 'Die längste Strecke zwischen zwei Punkten der Kreislinie', 'Sehne'],
+  ['Radius', 'Die Strecke vom Mittelpunkt zu einem Punkt der Kreislinie'],
+  ['Mittelpunkt', 'Der Punkt, der von allen Punkten der Kreislinie gleich weit entfernt ist'],
+  ['Mittelpunktswinkel', 'Der Winkel, den zwei Radien einschließen'],
+  ['Kreislinie', 'Alle Punkte, die vom Mittelpunkt genau den Abstand r haben'],
+  ['Tangente', 'Eine Gerade, die mit der Kreislinie genau einen Punkt gemeinsam hat'],
+  ['Sekante', 'Eine Gerade, die die Kreislinie in zwei Punkten schneidet'],
+  ['Passante', 'Eine Gerade, die mit der Kreislinie keinen Punkt gemeinsam hat'],
+  ['Kreisring', 'Die Fläche zwischen zwei verschieden großen Kreisen mit demselben Mittelpunkt'],
+];
 const PI = (k: number | string): string => `${k === 1 ? '' : k}\\pi`;
 
 export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
   {
     kreisteil: (r) => {
       const i = r.int(0, KREISTEILE.length - 1);
-      const s = r.int(0, 3);
-      const rest = KREISTEILE.filter((_k, q) => q !== i && !(i === 4 && q === 0)).map((k) => k[0]);
+      const [begriff, beschreibung, ohne] = KREISTEILE[i]!;
+      const rest = KREISTEILE.map((k) => k[0]).filter((n) => n !== begriff && n !== ohne);
+      const s = r.int(0, rest.length - 1);
       return {
         params: { i },
-        text: `${KREISTEILE[i]![1]}: Wie heißt dieser Teil des Kreises?`,
-        antwort: waehleText(KREISTEILE[i]![0], [...rest.slice(s), ...rest.slice(0, s)].filter((n) => !(i === 0 && n === 'Durchmesser'))),
-        tipps: ['Überlege zuerst: Ist eine Strecke, eine gekrümmte Linie oder eine Fläche gemeint?', 'Zeichne einen Kreis und markiere den beschriebenen Teil.'],
-        loesung: [`${KREISTEILE[i]![1]} heißt ${KREISTEILE[i]![0]}.`],
+        text: `${beschreibung}: Wie heißt der Fachbegriff dafür?`,
+        antwort: waehleText(begriff, [...rest.slice(s), ...rest.slice(0, s)]),
+        tipps: ['Überlege zuerst: Geht es um einen Punkt, eine Strecke, eine Gerade, eine gekrümmte Linie, einen Winkel oder eine Fläche?', 'Zeichne einen Kreis und markiere, was beschrieben ist.'],
+        loesung: [`Der Fachbegriff heißt ${begriff}.`],
       };
     },
     'umfang-mit-pi': (r) => {
-      const [q, dm] = [r.int(2, 15), r.bool()];
+      const [q, dm] = [r.int(2, 40), r.bool()];
       return {
         params: { q, dm },
         text: `Ein Kreis hat ${dm ? 'den Durchmesser' : 'den Radius'} ${q} cm. Welche Zahl gehört in das Kästchen?`,
@@ -764,9 +810,9 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
       };
     },
     'naeherung-mit-22-siebteln': (r) => {
-      const k = r.int(1, 10);
+      const k = r.int(1, 15);
       const u = r.bool();
-      const q = 7 * (u ? k : r.int(1, 3));
+      const q = 7 * (u ? k : r.int(1, 5));
       return {
         params: { q, u },
         text: `Ein Kreis hat den Radius ${q} cm. Berechne näherungsweise ${u ? 'den Umfang in Zentimetern' : 'den Flächeninhalt in Quadratzentimetern'}.`,
@@ -779,7 +825,7 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
   },
   {
     'radius-gesucht': (r) => {
-      const q = r.int(2, 15);
+      const q = r.int(2, 20);
       return {
         params: { q },
         text: 'Berechne den Radius des Kreises in Zentimetern.',
@@ -790,7 +836,7 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
       };
     },
     'flaeche-aus-umfang': (r) => {
-      const q = r.int(2, 15);
+      const q = r.int(2, 20);
       return {
         params: { q },
         text: 'Von einem Kreis ist nur der Umfang bekannt. Welche Zahl gehört beim Flächeninhalt in das Kästchen?',
@@ -801,8 +847,8 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
       };
     },
     kreisring: (r) => {
-      const i = r.int(1, 8);
-      const a = i + r.int(1, 5);
+      const i = r.int(1, 6);
+      const a = i + r.int(1, 3);
       return {
         params: { a, i },
         text: `Ein Brunnen mit dem Radius ${i} m ist von einem ringförmigen Weg umgeben. Der äußere Rand des Weges hat vom Mittelpunkt den Abstand ${a} m. Welche Zahl gehört beim Flächeninhalt des Weges in das Kästchen?`,
@@ -816,6 +862,8 @@ export const m09kre01 = familie('M09-KRE-01', 'RS-M9-LB4', 9, [
 ]);
 
 const TEILE = [[30, 1, 12], [36, 1, 10], [40, 1, 9], [45, 1, 8], [60, 1, 6], [72, 1, 5], [90, 1, 4], [120, 1, 3], [135, 3, 8], [150, 5, 12], [180, 1, 2], [240, 2, 3], [270, 3, 4]] as const;
+/** Weitere Winkel, wenn nur der Anteil gefragt ist. */
+const ANTEILE = [...TEILE, [15, 1, 24], [18, 1, 20], [20, 1, 18], [24, 1, 15], [54, 3, 20], [80, 2, 9], [100, 5, 18], [108, 3, 10], [144, 2, 5], [160, 4, 9], [210, 7, 12], [216, 3, 5], [225, 5, 8], [288, 4, 5], [300, 5, 6], [315, 7, 8]] as const;
 /** Kreissektor; mit Sehne [AB], wenn es um das Kreissegment geht. */
 const sektorBild = (w: number, sehne = false): GeoSkizzeFigure =>
   skizze({
@@ -828,7 +876,7 @@ const sektorBild = (w: number, sehne = false): GeoSkizzeFigure =>
 export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
   {
     'anteil-am-kreis': (r) => {
-      const [w, n, d] = r.pick(TEILE);
+      const [w, n, d] = r.pick(ANTEILE);
       return {
         params: { w },
         text: `Ein Kreissektor hat den Mittelpunktswinkel ${w}°. Welcher Bruchteil des ganzen Kreises ist das?`,
@@ -839,7 +887,7 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
       };
     },
     'winkel-aus-teilen': (r) => {
-      const d = r.pick([5, 6, 8, 9, 10, 12]);
+      const d = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]);
       const k = r.int(1, 4);
       const w = (360 / d) * k;
       return {
@@ -895,7 +943,7 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
       };
     },
     segment: (r) => {
-      const q = 2 * r.int(1, 8);
+      const q = 2 * r.int(1, 15);
       const [s, t] = [(q * q) / 4, (q * q) / 2];
       const F = (a: string, b: string): string => `(${a} ${b})\\ \\text{cm}^2`;
       return {
@@ -908,7 +956,8 @@ export const m09kre02 = familie('M09-KRE-02', 'RS-M9-LB4', 9, [
       };
     },
     'zusammengesetzte-figur': (r) => {
-      const [q, l] = [r.int(4, 12), r.int(4, 14) * 5];
+      // Maße wie auf Sportplätzen: Geraden 60 m bis 100 m, Halbkreise 20 m bis 36 m Radius.
+      const [q, l] = [r.int(20, 36), r.int(12, 20) * 5];
       const u = r.bool();
       return {
         params: { q, l, u },

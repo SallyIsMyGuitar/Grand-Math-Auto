@@ -206,7 +206,7 @@ function gleichungEinfach(rand: RandomSource): ZwDraft {
   return {
     variant: 'gleichung-zwei-schritte',
     params: { a, b, c, ...G },
-    prompt: 'Löse die Gleichung durch Äquivalenzumformungen.',
+    prompt: 'Löse die Gleichung in der Grundmenge ℚ durch Äquivalenzumformungen.',
     promptFormula: `${seite(a, b)} = ${c}`,
     antwort: { art: 'zahl', wert: x },
     hint1: tip('Bringe zuerst die Zahl ohne x auf die andere Seite.'),
@@ -228,7 +228,7 @@ function gleichungBeidseitig(rand: RandomSource, bruch: boolean): ZwDraft {
     return {
       variant: bruch ? 'gleichung-bruchloesung' : 'gleichung-beidseitig',
       params: { a, b, c, d, ...G },
-      prompt: bruch ? 'Löse die Gleichung. Gib die Lösung als vollständig gekürzten Bruch an.' : 'Löse die Gleichung durch Äquivalenzumformungen.',
+      prompt: bruch ? 'Löse die Gleichung in der Grundmenge ℚ. Gib die Lösung als vollständig gekürzten Bruch an.' : 'Löse die Gleichung in der Grundmenge ℚ durch Äquivalenzumformungen.',
       promptFormula: `${seite(a, b)} = ${seite(c, d)}`,
       antwort: bruch ? { art: 'gekuerzt', wert: x } : { art: 'zahl', wert: x.n },
       hint1: tip('Bringe alle Glieder mit x auf die linke Seite und alle Zahlen auf die rechte Seite.'),
@@ -257,7 +257,7 @@ function gleichungZusammenfassen(rand: RandomSource): ZwDraft {
     return {
       variant: 'gleichung-zusammenfassen',
       params: { a, b, c, m, p, q, ...G },
-      prompt: 'Fasse zuerst beide Seiten zusammen. Löse dann die Gleichung durch Äquivalenzumformungen.',
+      prompt: 'Fasse zuerst beide Seiten zusammen. Löse dann die Gleichung in der Grundmenge ℚ durch Äquivalenzumformungen.',
       promptFormula: `${links} = ${m} + ${p} \\cdot ${q}`,
       antwort: { art: 'zahl', wert: x },
       hint1: tip('Links sind die Glieder mit x gleichartig. Rechts gilt Punkt vor Strich.'),
@@ -287,11 +287,11 @@ function sachGleichung(rand: RandomSource): ZwDraft {
   let s: SachG;
   if (art === 0) {
     // Zwei Tarife: gleiche Kosten
-    const x = rand.int(4, 20);
+    const x = rand.int(3, 8);
     const [p1, p2] = rand.pick([[2, 5], [3, 5], [2, 4], [3, 7], [4, 6]] as const);
     const g2 = rand.int(1, 5) * 2;
     const g1 = g2 + (p2 - p1) * x;
-    s = { id: 'tarife', x, einheit: 'Stunden', text: `Verleih A verlangt für ein E-Bike ${g1} € Grundgebühr und ${p1} € je Stunde. Verleih B verlangt ${g2} € Grundgebühr und ${p2} € je Stunde. Nach wie vielen Stunden kosten beide gleich viel?`, ansatz: 'x steht für die Anzahl der Stunden. Setze die Kosten beider Verleihe gleich.', gleichung: `${p1}x + ${g1} = ${p2}x + ${g2}`, schritte: [`${p1 - p2}x = ${g2 - g1}`, `x = ${x}`], satz: `Nach ${x} Stunden kosten beide Verleihe gleich viel.` };
+    s = { id: 'tarife', x, einheit: 'Stunden', text: `Verleih A verlangt für ein E-Bike ${g1} € Grundgebühr und ${p1} € je Stunde. Verleih B verlangt ${g2} € Grundgebühr und ${p2} € je Stunde. Bei wie vielen Stunden kosten beide gleich viel?`, ansatz: 'x steht für die Anzahl der Stunden. Setze die Kosten beider Verleihe gleich.', gleichung: `${p1}x + ${g1} = ${p2}x + ${g2}`, schritte: [`${p1 - p2}x = ${g2 - g1}`, `x = ${x}`], satz: `Bei ${x} Stunden kosten beide Verleihe gleich viel.` };
   } else if (art === 1) {
     const x = rand.int(3, 15);
     const a = rand.int(3, 7);
@@ -304,11 +304,11 @@ function sachGleichung(rand: RandomSource): ZwDraft {
     const x = rand.int(3, 14);
     const d = rand.int(2, 9);
     const u = 4 * x + 2 * d;
-    s = { id: 'rechteck', x, einheit: 'cm', text: `Ein Rechteck ist ${d} cm länger als breit. Sein Umfang beträgt ${u} cm. Berechne die Breite.`, ansatz: 'x steht für die Maßzahl der Breite in cm. Drücke die Länge mit x aus.', gleichung: `2 \\cdot (x + x + ${d}) = ${u}`, schritte: [`4x + ${2 * d} = ${u}`, `4x = ${u - 2 * d}`, `x = ${x}`], satz: `Das Rechteck ist ${x} cm breit.` };
+    s = { id: 'rechteck', x, einheit: 'cm', text: `Ein Rechteck ist ${d} cm länger als breit. Sein Umfang beträgt ${u} cm. Berechne die Breite in cm.`, ansatz: 'x steht für die Maßzahl der Breite in cm. Drücke die Länge mit x aus.', gleichung: `2 \\cdot (x + x + ${d}) = ${u}`, schritte: [`4x + ${2 * d} = ${u}`, `4x = ${u - 2 * d}`, `x = ${x}`], satz: `Das Rechteck ist ${x} cm breit.` };
   } else {
-    const x = rand.int(5, 14);
+    const x = rand.int(8, 25);
     const n = rand.int(2, 5);
-    const rest = rand.int(1, 9);
+    const rest = rand.int(2, 6);
     const ges = n * x + rest;
     s = { id: 'einkauf', x, einheit: '€', text: `Lea kauft ${n} gleich teure Karten für ein Konzert und ein Getränk für ${rest} €. Sie bezahlt zusammen ${ges} €. Berechne den Preis einer Karte.`, ansatz: 'x steht für den Preis einer Karte in Euro.', gleichung: `${n}x + ${rest} = ${ges}`, schritte: [`${n}x = ${ges - rest}`, `x = ${x}`], satz: `Eine Karte kostet ${x} €.` };
   }
@@ -394,7 +394,7 @@ function intervallLesen(rand: RandomSource): ZwDraft {
 function sachUngleichung(rand: RandomSource): ZwDraft {
   const art = rand.int(0, 2);
   const p = rand.int(3, 9);
-  const n = rand.int(4, 12);
+  let n = rand.int(4, 12);
   const rest = rand.int(1, p - 1);
   let text: string;
   let ungl: string;
@@ -402,15 +402,20 @@ function sachUngleichung(rand: RandomSource): ZwDraft {
   let s: string;
   let fest: number;
   if (art === 0) {
-    fest = rand.int(4, 15);
+    // Busmiete in Zehnerschritten; ein ganzer Bus kostet mehrere hundert Euro.
+    n = rand.int(20, 45);
+    fest = 10 * rand.int(30, 60);
     const budget = fest + p * n + rest;
     text = `Für einen Ausflug stehen ${budget} € zur Verfügung. Die Busmiete kostet ${fest} € und der Eintritt ${p} € je Person. Wie viele Personen können höchstens mitfahren?`;
     ungl = `${p}x + ${fest} \\leq ${budget}`;
     schr = `${p}x \\leq ${budget - fest}`;
     s = `Es können höchstens ${n} Personen mitfahren.`;
   } else if (art === 1) {
+    // Traglast in Schritten von 50 kg, wie sie auf Aufzugschildern steht.
     fest = rand.int(60, 90);
-    const max = fest + p * 10 * n + rest * 10;
+    const max = 50 * rand.int(7, 20);
+    n = Math.floor((max - fest) / (p * 10));
+    if ((max - fest) % (p * 10) === 0 || n < 3 || n > 15) return sachUngleichung(rand);
     text = `Ein Aufzug darf höchstens ${max} kg tragen. Der Hausmeister wiegt ${fest} kg und nimmt Kisten mit je ${p * 10} kg mit. Wie viele Kisten kann er höchstens mitnehmen?`;
     ungl = `${p * 10}x + ${fest} \\leq ${max}`;
     schr = `${p * 10}x \\leq ${max - fest}`;
@@ -451,7 +456,7 @@ function bruchGleichung(rand: RandomSource, stamm: boolean): ZwDraft {
   return {
     variant: stamm ? 'stammbruch' : 'bruch-koeffizient',
     params: { p, q, b, c, ...G },
-    prompt: 'Löse die Gleichung.',
+    prompt: 'Löse die Gleichung in der Grundmenge ℚ.',
     promptFormula: `${bx(p, q)} ${plus(b)} = ${c}`,
     antwort: { art: 'zahl', wert: x },
     hint1: tip('Bringe zuerst die Zahl ohne x auf die rechte Seite.'),
@@ -475,7 +480,7 @@ function dezimalGleichung(rand: RandomSource, einfach: boolean): ZwDraft {
   return {
     variant: einfach ? 'dezimal-einfach' : 'dezimal-koeffizient',
     params: { k: dez(k), b: dez(b), c: dez(c), ...G },
-    prompt: 'Löse die Gleichung.',
+    prompt: 'Löse die Gleichung in der Grundmenge ℚ.',
     promptFormula: `${dezK(k)}x ${bs} = ${dezK(c)}`,
     antwort: { art: 'zahl', wert: x },
     hint1: tip('Bringe zuerst die Zahl ohne x auf die rechte Seite.'),
@@ -498,7 +503,7 @@ function bruchBeidseitig(rand: RandomSource): ZwDraft {
     return {
       variant: 'bruch-beidseitig',
       params: { p, q, s, t, b, d, ...G },
-      prompt: 'Löse die Gleichung.',
+      prompt: 'Löse die Gleichung in der Grundmenge ℚ.',
       promptFormula: `${bx(p, q)} + ${b} = ${bx(s, t)} + ${d}`,
       antwort: { art: 'zahl', wert: x },
       hint1: tip(`Multipliziere zuerst beide Seiten mit dem Hauptnenner ${m}. Dann stehen keine Brüche mehr da.`),
@@ -515,10 +520,12 @@ function bruchBeidseitig(rand: RandomSource): ZwDraft {
 function bruchSachaufgabe(rand: RandomSource): ZwDraft {
   const q = rand.pick([3, 4, 5, 6, 8]);
   const p = rand.pick([1, 2, 3].filter((k) => k < q && r(k, q).d === q));
-  const x = q * rand.int(4, 15);
-  const teil = (p * x) / q;
-  const b = rand.int(3, 20);
   const art = rand.int(0, 2);
+  // Glaubhafte Größen: Dieseltank 120 bis 300 ℓ, Buch 120 bis 360 Seiten, Theater 200 bis 600 Plätze.
+  const [von, bis] = ([[120, 300], [120, 360], [200, 600]] as const)[art]!;
+  const x = q * rand.int(Math.ceil(von / q), Math.floor(bis / q));
+  const b = rand.int(10, 60);
+  const teil = (p * x) / q;
   const [text, einheit, ansatz, s] = (
     [
       [`Im Tank eines Traktors ist Diesel. Nach der Feldarbeit ${p === 1 ? 'ist' : 'sind'} noch ${p}/${q} davon übrig. Dann werden ${b} ℓ nachgefüllt. Jetzt sind ${teil + b} ℓ im Tank. Wie viel Liter waren am Anfang im Tank?`, 'ℓ', 'x steht für die Füllung am Anfang in Litern.', `Am Anfang waren ${x} ℓ im Tank.`],

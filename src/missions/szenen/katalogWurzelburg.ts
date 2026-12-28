@@ -21,14 +21,15 @@ export const inEinheit =
 /** Tauscht den Anfang der Sachaufgabe gegen ein Ding des Orts; null, wenn die Aufgabe anders beginnt. */
 const beginn = (t: MathTask, alt: string, neu: string): string | null => (t.prompt.startsWith(alt) ? neu + t.prompt.slice(alt.length) : null);
 
-/** M09-KRE-01: „Ein Kreis hat den Radius …“ mit einem runden Ding des Orts; die Kreisteile bekommen einen Satz zum Ort. */
+/** M09-KRE-01: „Ein Kreis hat den Radius …“ mit glaubhaftem Radius (`von` bis `bis`), eingekleidet als rundes Ding des Orts; die Kreisteile bekommen einen Satz zum Ort. */
 export const rund =
-  (ding: string, einheit: Einheit, teile: string): Einkleider =>
+  (ding: string, einheit: Einheit, teile: string, von = 2, bis = 15): Einkleider =>
   (t) => {
     if (t.difficulty !== 1) return null;
     if (t.variant === 'kreisteil') return { prompt: `${teile} ${t.prompt}` };
     const text = beginn(t, 'Ein Kreis hat den Radius', `${ding} hat den Radius`);
-    return text === null ? null : { prompt: ersetzeEinheit(text, einheit), laengeneinheit: einheit };
+    const q = t.params['q'];
+    return text === null || typeof q !== 'number' || q < von || q > bis ? null : { prompt: ersetzeEinheit(text, einheit), laengeneinheit: einheit };
   };
 
 /** M09-KRE-02: gleich große Sektoren an einem runden Ding des Orts; Anteile mit einem Satz zum Ort. */
@@ -41,10 +42,12 @@ export const sektoren =
     return text === null ? null : { prompt: text };
   };
 
-/** M09-RAU-01: Quader als Ding des Orts; `besitz` ist das Fürwort zum Ding („seiner“ oder „ihrer“ Grundfläche). */
+/** M09-RAU-01: Quader als Ding des Orts mit glaubhaften Maßen (`laenge`, `hoehe` als Höchstwerte); `besitz` ist das Fürwort zum Ding („seiner“ oder „ihrer“ Grundfläche). */
 const quader =
-  (ding: string, besitz: 'seiner' | 'ihrer', einheit: Einheit): Einkleider =>
+  (ding: string, besitz: 'seiner' | 'ihrer', einheit: Einheit, laenge = 30, hoehe = 12): Einkleider =>
   (t) => {
+    const [a, b, h] = [Number(t.params['a']), Number(t.params['b']), Number(t.params['h'])];
+    if (a > laenge || b > laenge || h > hoehe) return null;
     const text = t.difficulty === 1 ? beginn(t, 'Ein Quader', ding) : null;
     return text === null ? null : { prompt: ersetzeEinheit(text.replace('seiner Grundfläche', `${besitz} Grundfläche`), einheit), laengeneinheit: einheit };
   };
@@ -82,7 +85,7 @@ const nurMit =
 export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   'wb-rittersaal': szene('Rittersaal der Wurzelburg', {
     'M09-PYT-01': dreieck('dm', 'Pfosten, Balken und Strebe im Rittersaal bilden ein Dreieck.', 'Herr Zugbrücke stützt einen Balken mit einer schrägen Strebe.'),
-    'M09-RAU-01': quader('Eine Truhe in Quaderform', 'ihrer', 'dm'),
+    'M09-RAU-01': quader('Eine Truhe in Quaderform', 'ihrer', 'dm', 16, 10),
   }),
   'wb-verlies': szene('Burgverlies', {
     'M09-LGS-01': satz('Zwei Gleichungen sind in die Kerkerwand geritzt.', 'Zum Zahlenschloss im Verlies gehören zwei Gleichungen.'),
@@ -93,7 +96,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-WKT-01': satz('In der ruhigen Mittagsstunde denkt Herr Hellebarde über Zufallsversuche nach.', 'Die Torwache vertreibt sich die Zeit mit einem Glücksspiel ohne Einsatz.'),
   }),
   'wb-foersterei': szene('Försterei', {
-    'M09-KRE-01': rund('Eine runde Baumscheibe', 'cm', 'Herr Farn zeichnet eine runde Baumscheibe auf.'),
+    'M09-KRE-01': rund('Eine runde Baumscheibe', 'cm', 'Herr Farn zeichnet eine runde Baumscheibe auf.', 10, 40),
     'M09-VEK-01': satz('Auf der Waldkarte führt ein Pfeil von Baum A zu Baum B.', 'Herr Farn beschreibt den Weg zwischen zwei Bäumen mit einem Vektor.'),
   }),
   'wb-hoehle': szene('Tropfsteinhöhle', {
@@ -117,19 +120,19 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-PYT-01': dreieck('m', 'Mast, Ausleger und Halteseil des Krans bilden ein Dreieck.'),
   }),
   'wb-steinmetz': szene('Steinmetz', {
-    'M09-RAU-01': quader('Eine Steinbank in Quaderform', 'ihrer', 'dm'),
+    'M09-RAU-01': quader('Eine Steinbank in Quaderform', 'ihrer', 'dm', 24, 6),
     'M09-FLA-01': satz('Frau Kante überträgt ein Muster vergrößert oder verkleinert auf eine Steinplatte.', 'Die Vorlage für das Wappen bekommt eine neue Größe.'),
   }),
   'wb-umspannwerk': szene('Umspannwerk', {
     'M07-ZEH-01': satz('Auf den Anzeigen im Umspannwerk stehen Einheiten mit Vorsilben.', 'Frau Volt rechnet Messwerte in andere Einheiten um.'),
-    'M09-KRE-01': rund('Der Kreis, den die Flügelspitze eines Windrads beschreibt,', 'm', 'Die Flügelspitzen eines Windrads bewegen sich auf einem Kreis.'),
+    'M09-KRE-01': rund('Der Kreis, den die Flügelspitze eines Windrads beschreibt,', 'm', 'Die Flügelspitzen eines Windrads bewegen sich auf einem Kreis.', 20, 40),
   }),
   'wb-rathaus': szene('Rathaus der Waldstadt', {
     'M08-DAT-01': rahmen({ 'tafel-ergaenzen': ['Herr Moos ergänzt eine Statistik für den Stadtrat.', 'In einer Akte im Rathaus ist eine Zahl verwischt.'] }),
     'M09-LIN-01': satz('Herr Moos stellt gleichmäßige Entwicklungen in der Stadt als Geraden dar.', 'In der Akte zur Stadtkasse liegt eine lineare Funktion.'),
   }),
   'wb-brunnengang': szene('Brunnengang', {
-    'M09-KRE-01': rund('Ein runder Brunnenschacht', 'dm', 'Von oben sieht der Brunnen aus wie ein Kreis.'),
+    'M09-KRE-01': rund('Ein runder Brunnenschacht', 'dm', 'Von oben sieht der Brunnen aus wie ein Kreis.', 5, 25),
     'M09-KRE-02': sektoren('Der runde Brunnendeckel', 'Frau Tiefe färbt ein Stück des runden Brunnendeckels.'),
   }),
   'wb-bibliothek': szene('Bibliothek', {
@@ -146,7 +149,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   }),
   'wb-baeckerei': szene('Bäckerei', {
     'M07-IND-01': zuordnungen('Doppelt so viele Hände in der Backstube, halbe Zeit: Frau Kruste kennt solche Zusammenhänge.', 'In der Backstube hängt ein Plan mit Zuordnungen.'),
-    'M09-KRE-01': rund('Ein rundes Gebäckstück', 'cm', 'Frau Kruste zeichnet ein Muster auf ein rundes Gebäckstück.'),
+    'M09-KRE-01': rund('Ein rundes Gebäckstück', 'cm', 'Frau Kruste zeichnet ein Muster auf ein rundes Gebäckstück.', 4, 20),
   }),
   'wb-kirche': szene('Kirche', {
     'M07-IND-01': zuordnungen('Halbe Pfeifenlänge, doppelte Tonhöhe: Herr Pfeife untersucht Zuordnungen.', 'Herr Pfeife hat eine Tabelle zu seinen Orgelpfeifen angelegt.'),
@@ -157,12 +160,12 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
     'M09-WKT-01': satz('Am Stammtisch wird über Zufallsversuche gerätselt.', 'Vor der nächsten Kegelrunde stellt Herr Zapfen eine Knobelfrage.'),
   }),
   'wb-eisdiele': szene('Eisdiele', {
-    'M09-KRE-01': rund('Ein rundes Tablett in der Eisdiele', 'cm', 'Von oben sieht ein Eisbecher aus wie ein Kreis.'),
+    'M09-KRE-01': rund('Ein rundes Tablett in der Eisdiele', 'cm', 'Von oben sieht ein Eisbecher aus wie ein Kreis.', 10, 25),
     'M08-HFK-01': satz('Auf dem Tresen der Eisdiele liegt eine Zählliste.', 'In der Warteschlange vor der Eisdiele wird ein Zufallsversuch ausgewertet.'),
   }),
   'wb-riesenrad': szene('Riesenrad', {
     'M09-KRE-02': sektoren('Die Kreisfläche des Riesenrads', 'Herr Nabe streicht einen Teil des Riesenrads neu.'),
-    'M09-KRE-01': rund('Der Kreis, auf dem eine Gondel fährt,', 'm', 'Herr Nabe erklärt sein Riesenrad mit einer Kreiszeichnung.'),
+    'M09-KRE-01': rund('Der Kreis, auf dem eine Gondel fährt,', 'm', 'Herr Nabe erklärt sein Riesenrad mit einer Kreiszeichnung.', 8, 30),
   }),
   'wb-losbude': szene('Losbude', {
     'M09-WKT-02': satz('An der Losbude hängt aus, wie gut die Chancen stehen.', 'Herr Glückspilz prüft seine Gewinnchancen.'),
@@ -194,7 +197,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   }),
   'wb-fischhalle': szene('Fischhalle', {
     'M07-IND-01': zuordnungen('Mehr Leute am Band, weniger Zeit pro Lieferung: Frau Forelle plant die Schicht.', 'An der Kühltheke hängt eine Übersicht mit Zuordnungen.'),
-    'M09-RAU-01': quader('Eine quaderförmige Fischkiste', 'ihrer', 'dm'),
+    'M09-RAU-01': quader('Eine quaderförmige Fischkiste', 'ihrer', 'dm', 12, 6),
   }),
   'wb-bootsbau': szene('Bootsbau', {
     'M09-STR-01': satz('Herr Kiel überträgt ein Bootsmodell in eine andere Größe.', 'Der Bauplan des Boots wird maßstäblich verändert.'),
@@ -202,7 +205,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   }),
   'wb-strandbad': szene('Strandbad', {
     'M07-DAT-01': nurMit('Mittagstemperaturen', 'Frau Bahn wertet ihr Wettertagebuch aus.'),
-    'M09-KRE-01': rund('Der runde Bereich für Kinder im Wasser', 'm', 'Der Bereich für Kinder im Wasser ist kreisrund.'),
+    'M09-KRE-01': rund('Der runde Bereich für Kinder im Wasser', 'm', 'Der Bereich für Kinder im Wasser ist kreisrund.', 4, 20),
   }),
   'wb-bootsverleih': szene('Bootsverleih', {
     'M08-FKT-01': satz('Frau Paddel untersucht Zuordnungen, bevor sie eine neue Preistafel schreibt.', 'Auf der Rückseite der Preistafel steht eine Rechnung.'),
@@ -238,7 +241,7 @@ export const SZENEN_WURZELBURG: Readonly<Record<string, Szene>> = {
   }),
   'wb-postamt': szene('Post', {
     'M09-VEK-01': satz('Die Postdrohne fliegt geradeaus vom Punkt A zum Punkt B.', 'Herr Marke zeichnet einen Zustellweg als Vektor.'),
-    'M09-RAU-01': quader('Ein quaderförmiges Paket', 'seiner', 'dm'),
+    'M09-RAU-01': quader('Ein quaderförmiges Paket', 'seiner', 'cm'),
   }),
   'wb-museum': szene('Museum', {
     'M09-ZAH-01': satz('In der Vitrine hat jede Zahlenmenge ihr eigenes Fach.', 'Auf einem alten Rechenstein steht eine Zahl.'),

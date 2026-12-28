@@ -1,6 +1,7 @@
 // Ergänzungen aus dem Sichtabgleich mit dem Grundwissen 7 bis 9 (LA-1): Aufgabenformen, die in den Katalogen Termstadt,
 // Achsenburg und Wurzelburg stehen, bisher aber keine eigene Variante hatten. Eigene Familien, damit die freigegebenen
 // Familien unverändert bleiben. Fachlich abgenommen (LA-F1).
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
 import type { BaumdiagrammFigure, GeneratorDefinition, GeoSkizzeFigure, TabelleFigure, ZuordnungsGraph, ZuordnungsgraphFigure } from '../types';
 import { bruchTex, familie, felder, kl, punkt, skizze, summe, waehleBild, waehleFormel, waehleText, z, zahl, ziehe } from './grundwissen/bau';
 import { bruchwert, PKT, ungleichNull } from './welten34/bau';
@@ -8,7 +9,8 @@ import { bruch } from './zwHelpers';
 
 const RAND = [punkt('Rl', -8, 0, false), punkt('Rr', 8, 0, false)];
 
-function bereichBild(art: 'kreis' | 'streifen' | 'halbebene', a: number): GeoSkizzeFigure {
+type Bereich = 'kreis' | 'streifen' | 'halbebene' | 'halbebeneB';
+function bereichBild(art: Bereich, a: number): GeoSkizzeFigure {
   if (art === 'kreis') return skizze({ punkte: [punkt('M', 0, 0), ...RAND], kreise: [{ mittelpunkt: 'M', radius: a, flaeche: true }] });
   if (art === 'streifen') {
     const ecken = [punkt('U', -7, -a, false), punkt('V', 7, -a, false), punkt('W', 7, a, false), punkt('X', -7, a, false)];
@@ -20,7 +22,7 @@ function bereichBild(art: 'kreis' | 'streifen' | 'halbebene', a: number): GeoSki
   }
   const ecken = [punkt('U', -7, -4, false), punkt('V', 0, -4, false), punkt('W', 0, 4, false), punkt('X', -7, 4, false)];
   return skizze({
-    punkte: [...ecken, punkt('A', -a, 0), punkt('B', a, 0), punkt('Y', 7, 0, false)],
+    punkte: [...ecken, punkt('A', art === 'halbebene' ? -a : a, 0), punkt('B', art === 'halbebene' ? a : -a, 0), punkt('Y', 7, 0, false)],
     polygone: [{ punkte: ['U', 'V', 'W', 'X'], flaeche: true }],
     linien: [
       { von: 'V', bis: 'W', art: 'strecke', name: 'm', stil: 'markiert' },
@@ -38,15 +40,16 @@ const stelle = (x: number, y: number) => ({ x, y, kennzeichen: null, gesucht: fa
 export const m07erg01 = familie('M07-ERG-01', 'RS-M7-LB3', 7, [
   {
     'ortsbereich-zum-bild': (r) => {
-      const [art, a] = [r.pick(['kreis', 'streifen', 'halbebene'] as const), r.int(2, 4)];
+      const [art, a] = [r.pick(['kreis', 'streifen', 'halbebene', 'halbebeneB'] as const), r.int(2, 4)];
       const texte = {
         kreis: 'Alle Punkte, die weniger weit von M entfernt sind als die Punkte der Kreislinie',
         streifen: 'Alle Punkte, die von der Geraden g höchstens einen bestimmten Abstand haben',
         halbebene: 'Alle Punkte, die näher am Punkt A liegen als am Punkt B',
+        halbebeneB: 'Alle Punkte, die näher am Punkt B liegen als am Punkt A',
       };
-      const zusatz = { kreis: 'Alle Punkte, die weiter von M entfernt sind als die Punkte der Kreislinie', streifen: 'Alle Punkte, die von der Geraden g genau einen bestimmten Abstand haben', halbebene: 'Alle Punkte, die von A und B gleich weit entfernt sind' };
-      const andere = (['kreis', 'streifen', 'halbebene'] as const).filter((x) => x !== art).map((x) => texte[x]);
-      const name = { kreis: 'das Kreisinnere', streifen: 'ein Streifen zwischen zwei Parallelen zu g', halbebene: 'die Halbebene mit dem Punkt A' }[art];
+      const zusatz = { kreis: 'Alle Punkte, die weiter von M entfernt sind als die Punkte der Kreislinie', streifen: 'Alle Punkte, die von der Geraden g genau einen bestimmten Abstand haben', halbebene: 'Alle Punkte, die von A und B gleich weit entfernt sind', halbebeneB: 'Alle Punkte, die von A und B gleich weit entfernt sind' };
+      const andere = (art === 'halbebene' ? (['halbebeneB', 'kreis'] as const) : art === 'halbebeneB' ? (['halbebene', 'streifen'] as const) : art === 'kreis' ? (['streifen', 'halbebene'] as const) : (['kreis', 'halbebene'] as const)).map((x) => texte[x]);
+      const name = { kreis: 'das Kreisinnere', streifen: 'ein Streifen zwischen zwei Parallelen zu g', halbebene: 'die Halbebene mit dem Punkt A', halbebeneB: 'die Halbebene mit dem Punkt B' }[art];
       return {
         params: { art, a },
         text: 'Welche Beschreibung passt zum gefärbten Bereich?',
@@ -57,8 +60,7 @@ export const m07erg01 = familie('M07-ERG-01', 'RS-M7-LB3', 7, [
       };
     },
     'hyperbelast-erkennen': (r) => {
-      const p = r.pick([12, 8, 6]);
-      const x = p === 12 ? r.pick([3, 4]) : p === 8 ? 2 : r.pick([2, 3]);
+      const [p, x] = r.pick([[12, 2], [12, 3], [12, 4], [12, 6], [10, 2], [10, 5], [9, 3], [8, 2], [8, 4], [6, 2], [6, 3]] as const);
       return {
         params: { p, x },
         text: 'Welcher Graph gehört zu einer indirekten Proportionalität?',
@@ -82,8 +84,8 @@ export const m07erg01 = familie('M07-ERG-01', 'RS-M7-LB3', 7, [
       return {
         params: { um, d, c, p, einheit: um ? 'cm' : 'cm²' },
         text: um
-          ? `M ist der Umkreismittelpunkt des Dreiecks ${p}${q}${s}. M ist ${d} cm von ${s} entfernt. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Umfang des Dreiecks ${p}${q}M.`
-          : `M ist der Inkreismittelpunkt des Dreiecks ${p}${q}${s}. M hat von der Seite [${q}${s}] den Abstand ${d} cm. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Flächeninhalt des Dreiecks ${p}${q}M.`,
+          ? `M ist der Umkreismittelpunkt des Dreiecks ${p}${q}${s}. M ist ${d} cm von ${s} entfernt. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Umfang des Dreiecks ${p}${q}M in cm.`
+          : `M ist der Inkreismittelpunkt des Dreiecks ${p}${q}${s}. M hat von der Seite [${q}${s}] den Abstand ${d} cm. Die Seite [${p}${q}] ist ${c} cm lang. Berechne den Flächeninhalt des Dreiecks ${p}${q}M in cm².`,
         antwort: zahl(wert),
         tipps: um
           ? ['Der Umkreis geht durch alle drei Eckpunkte. Wie weit ist M von den anderen Ecken entfernt?', `Die Strecken [${p}M] und [${q}M] sind Radien des Umkreises, also je ${d} cm lang.`]
@@ -118,13 +120,13 @@ export const m07erg01 = familie('M07-ERG-01', 'RS-M7-LB3', 7, [
   },
 ]);
 
-/** Parabel y = x² + c als Streckenzug (nur Abbildung; quadratische Funktionen sind kein Aufgabengegenstand). */
-function parabel(c: number, weite: number, hoehe: number): GeoSkizzeFigure {
+/** Parabel y = (x − m)² + c als Streckenzug (nur Abbildung; quadratische Funktionen sind kein Aufgabengegenstand). */
+function parabel(c: number, weite: number, hoehe: number, m = 0): GeoSkizzeFigure {
   const grenze = Math.sqrt(hoehe - c);
   const n = 24;
   const punkte = Array.from({ length: n + 1 }, (_, i) => {
     const x = -grenze + (2 * grenze * i) / n;
-    return punkt(`K${i}`, x, x * x + c, false);
+    return punkt(`K${i}`, m + x, x * x + c, false);
   });
   return skizze({
     punkte,
@@ -165,13 +167,15 @@ export const m08erg01 = familie('M08-ERG-01', 'RS-M8-LB5', 8, [
     'nullstellen-am-graphen': (r) => {
       const n = r.int(1, 2);
       const hoehe = r.int(2, 4);
+      const m = r.int(-3, 3);
+      const [x1, x2] = [m - n, m + n];
       return {
-        params: { n, hoehe },
+        params: { n, m, hoehe },
         text: 'Lies die beiden Nullstellen der Funktion am Graphen ab. Beginne mit der kleineren.',
-        figur: parabel(-n * n, 4, hoehe),
-        antwort: felder(['x_1 =', -n], ['x_2 =', n]),
+        figur: parabel(-n * n, 6, hoehe, m),
+        antwort: felder(['x_1 =', x1], ['x_2 =', x2]),
         tipps: ['An einer Nullstelle schneidet der Graph die x-Achse.', 'Dort ist der y-Wert 0. Lies die x-Koordinaten der beiden Schnittpunkte ab.'],
-        loesung: [['Der Graph schneidet die x-Achse zweimal:', `x_1 = ${-n} \\quad \\text{und} \\quad x_2 = ${n}`]],
+        loesung: [['Der Graph schneidet die x-Achse zweimal:', `x_1 = ${x1} \\quad \\text{und} \\quad x_2 = ${x2}`]],
       };
     },
     'gleichung-zur-beschreibung': (r) => {
@@ -229,8 +233,21 @@ export const m08erg01 = familie('M08-ERG-01', 'RS-M8-LB5', 8, [
       };
     },
     'nullstellen-pruefen': (r) => {
-      const n = r.int(2, 9);
       const paar = (a: number, c: number): string => `x_1 = ${a}, \\quad x_2 = ${c}`;
+      if (r.bool()) {
+        // y = x² − kx: Eine Nullstelle ist 0.
+        const k = ungleichNull(r, 9);
+        const kk = Math.abs(k) === 1 ? 4 * k : k;
+        return {
+          params: { k: kk },
+          text: 'Für welche beiden Zahlen hat die Funktion den Wert 0? Prüfe durch Einsetzen.',
+          formel: `y = ${summe([1, 'x^2'], [-kk, 'x'])}`,
+          antwort: waehleFormel(paar(0, kk), [paar(0, -kk), paar(-kk, kk), paar(1, kk)]),
+          tipps: ['Setze die Zahlen nacheinander für x ein.', 'Beachte: Das Quadrat einer negativen Zahl ist positiv.'],
+          loesung: [['Erste Zahl einsetzen:', `0^2 ${kk > 0 ? '-' : '+'} ${Math.abs(kk)} \\cdot 0 = 0`], ['Zweite Zahl einsetzen:', `${kl(kk)}^2 ${kk > 0 ? '-' : '+'} ${Math.abs(kk)} \\cdot ${kl(kk)} = 0`]],
+        };
+      }
+      const n = r.int(2, 12);
       return {
         params: { n },
         text: 'Für welche beiden Zahlen hat die Funktion den Wert 0? Prüfe durch Einsetzen.',
@@ -293,7 +310,7 @@ export const m09erg01 = familie('M09-ERG-01', 'RS-M9-LB1', 9, [
       };
     },
     'fixgerade': (r) => {
-      const [k, frage] = [r.pick(['2', '3', '0{,}5', '1{,}5', '-2']), r.pick(['gerade', 'punkt'] as const)];
+      const [k, frage] = [r.pick(['2', '3', '4', '0{,}5', '0{,}25', '1{,}5', '2{,}5', '-2', '-3', '-0{,}5']), r.pick(['gerade', 'punkt'] as const)];
       return {
         params: { k, frage },
         text: `Eine zentrische Streckung hat das Zentrum Z. ${frage === 'gerade' ? 'Eine Gerade g verläuft durch Z. Was gilt für ihre Bildgerade?' : 'Eine Gerade g verläuft nicht durch Z. Was gilt für ihre Bildgerade?'}`,

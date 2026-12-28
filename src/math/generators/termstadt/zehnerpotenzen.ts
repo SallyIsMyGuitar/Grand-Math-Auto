@@ -201,6 +201,13 @@ function zahlwoerter(rand: RandomSource): ZwDraft {
     [13, 'Millionen', 6, 'In Bayern leben etwa 13 Millionen Menschen.'],
     [58, 'Millionen', 6, 'Der Merkur ist etwa 58 Millionen km von der Sonne entfernt.'],
     [30, 'Billionen', 12, 'Ein Mensch besteht aus etwa 30 Billionen Zellen.'],
+    [108, 'Millionen', 6, 'Die Venus ist etwa 108 Millionen km von der Sonne entfernt.'],
+    [9, 'Millionen', 6, 'In Österreich leben etwa 9 Millionen Menschen.'],
+    [68, 'Millionen', 6, 'In Frankreich leben etwa 68 Millionen Menschen.'],
+    [66, 'Millionen', 6, 'Die Dinosaurier starben vor etwa 66 Millionen Jahren aus.'],
+    [14, 'Milliarden', 9, 'Das Weltall ist etwa 14 Milliarden Jahre alt.'],
+    [86, 'Milliarden', 9, 'Ein menschliches Gehirn hat etwa 86 Milliarden Nervenzellen.'],
+    [25, 'Billionen', 12, 'Ein Mensch hat etwa 25 Billionen rote Blutkörperchen.'],
   ] as const);
   return {
     variant: 'zahlwort-zehnerpotenz',
