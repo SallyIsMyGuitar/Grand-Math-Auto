@@ -7,7 +7,7 @@ const LB5 = 'RS-M6-LB5';
 /** Linearer Term ax + b. */
 const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
 /** Einsetzen von x in ax + b, ausgeschrieben: 3 · (−2) + 5. */
-const eingesetzt = (a: number, b: number, x: number): string => `${a === 1 ? '' : a === -1 ? '-' : `${a} \\cdot `}${a === 1 ? x : kl(x)}${b === 0 ? '' : ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}`}`;
+const eingesetzt = (a: number, b: number, x: number): string => `${a === 1 || (a === -1 && x === 0) ? '' : a === -1 ? '-' : `${a} \\cdot `}${a === 1 ? x : kl(x)}${b === 0 ? '' : ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}`}`;
 const G = { N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}' } as const;
 const GTEXT = { N: 'ℕ', Z: 'ℤ', Q: 'ℚ' } as const;
 const mengeTex = (l: readonly number[]): string => `\\{${l.join(';\\ ')}\\}`;

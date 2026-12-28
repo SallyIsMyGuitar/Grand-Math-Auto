@@ -473,7 +473,7 @@ export const m09pyt02 = familie('M09-PYT-02', 'RS-M9-LB3', 9, [
         formel: `d(x) = \\sqrt{(x - ${m})^2 + ${d * d}}\\ \\text{cm}`,
         antwort: zahl(wo ? m : d),
         tipps: ['Die Wurzel ist am kleinsten, wenn der Term unter der Wurzel am kleinsten ist.', 'Das Quadrat der Klammer kann nicht kleiner als 0 werden.'],
-        loesung: [['Die Klammer ist 0 für', `x = ${m}`], ['Kürzeste Strecke:', `d = \\sqrt{${d * d}} = ${cm(d)}`]],
+        loesung: [['Die Klammer ist 0 für', `x = ${m}`], ['Kürzeste Strecke:', `d = \\sqrt{${d * d}}\\ \\text{cm} = ${cm(d)}`]],
       };
     },
     'kathete-gesucht': (r) => {

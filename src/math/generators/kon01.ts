@@ -154,7 +154,9 @@ function naechsterSchritt(rand: RandomSource): ZwDraft {
   const art = rand.pick(ARTEN);
   const s = SCHRITTE[art];
   const k = rand.int(1, s.length - 1);
-  const fremd = ARTEN.filter((a) => a !== art && a !== PARTNER[art]).flatMap((a) => SCHRITTE[a]);
+  const fremd = ARTEN.filter((a) => a !== art && a !== PARTNER[art]).flatMap((a) => SCHRITTE[a])
+    // Bei der Winkelhalbierenden wären auch Bögen mit größerem Radius um X und Y richtig.
+    .filter((t) => art !== 'winkelhalbierende' || !t.includes('Kreisbögen mit gleichem'));
   const kandidaten = [...s.slice(k + 1), ...fremd].filter((t, i, alle) => alle.indexOf(t) === i && !s.slice(0, k + 1).includes(t));
   const falsch = waehle(rand, kandidaten, 3);
   const tabelle: TabelleFigure = { kind: 'tabelle', spalten: ['Nr.', 'Bereits ausgeführt'], zeilen: s.slice(0, k).map((t, i) => [`${i + 1}.`, t]) };

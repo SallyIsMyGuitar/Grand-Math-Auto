@@ -107,7 +107,9 @@ function ansatz(rand: RandomSource): ZwDraft {
     const f = (x: string): string => `A = ${x}\\text{ FE}`;
     const richtig = f(`\\tfrac{1}{2} \\cdot ${detK(u, v)}`);
     const falsch = [f(`\\tfrac{1}{2} \\cdot ${detK(v, u)}`), f(detK(u, v)), f(`\\tfrac{1}{2} \\cdot ${detK(b, c)}`)];
-    if (new Set([richtig, ...falsch]).size < 4 || (a[0] === 0 && a[1] === 0)) continue;
+    // Der Ansatz mit den Punktkoordinaten darf nicht zufällig denselben Wert liefern.
+    const gleicherWert = b[0]! * c[1]! - c[0]! * b[1]! === u[0]! * v[1]! - v[0]! * u[1]!;
+    if (new Set([richtig, ...falsch]).size < 4 || (a[0] === 0 && a[1] === 0) || gleicherWert) continue;
     return {
       variant: 'ansatz-waehlen',
       params: { a: [...a], b: [...b], c: [...c] },

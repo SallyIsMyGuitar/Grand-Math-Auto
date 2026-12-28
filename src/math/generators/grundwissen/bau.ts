@@ -29,11 +29,13 @@ export function klartext(tex: string): string {
       .replace(/\\square/g, '▢')
       .replace(/\\%/g, '%')
       .replace(/\{,\}/g, ',')
+      .replace(/\\overline\{([A-Z]+)\}/g, '$1')
       .replace(/\\overline\{([^{}]*)\}/g, ' (Periode $1)')
       .replace(/\\text\{([^{}]*)\}/g, '$1')
       .replace(/\\nparallel/g, '∦')
 
       .replace(/\\approx/g, '≈')
+      .replace(/\s*\^\\circ/g, '°')
       .replace(/\\ldots/g, '…'),
   );
 }
