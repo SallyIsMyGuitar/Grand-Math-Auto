@@ -1,6 +1,6 @@
 # Prüfvorlage: Spezialmissionen und Geschichten mit Kernaufgaben (QM-D1)
 
-**Status:** technisch geprüft, von KI-Agenten unabhängig nachgerechnet, **nicht fachlich freigegeben**. Die Freigabe erteilt der Game Director.
+**Status:** technisch geprüft, von KI-Agenten unabhängig nachgerechnet, **fachlich freigegeben** durch den Game Director am 28.12.2026 (Entscheidung QM-F1). Spätere Änderungen brauchen eine neue Freigabe.
 
 Erzeugt mit `node scripts/geschichtenvorlage.mjs <zieldatei>`; maßgeblich ist der Code. 70 Missionen, 96 Kernaufgaben.
 

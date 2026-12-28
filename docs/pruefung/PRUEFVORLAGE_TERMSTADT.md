@@ -1,6 +1,6 @@
 # Prüfvorlage: Gebäude, Orte und Spezialmissionen in Termstadt
 
-> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist noch nicht fachlich freigegeben. Der Text unten zeigt den früher abgenommenen Stand.
+> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist fachlich freigegeben (QM-F1). Der Text unten zeigt den früher abgenommenen Stand.
 
 **Status:** Aufträge und Spezialmissionen **abgenommen** (LA-F1, 23.12.2026); Räume, Orte und Begrüßungen sind davon nicht umfasst. Erzeugt aus `src/missions/spezialTermstadt.ts`, `src/interiors/orteTermstadt.ts` und `src/progress/orteWelten.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
 

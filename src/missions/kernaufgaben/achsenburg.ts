@@ -1,4 +1,4 @@
-// Kernaufgaben der Spezialmissionen und Geschichten in Achsenburg (QM-D1). Noch nicht fachlich freigegeben.
+// Kernaufgaben der Spezialmissionen und Geschichten in Achsenburg (QM-D1). Fachlich freigegeben (QM-F1).
 import type { EbeneFigur, Rational, TabelleFigure } from '../../math/types';
 import { FigurBuilder } from '../../math/geometry';
 import { felder } from '../../math/generators/grundwissen/bau';

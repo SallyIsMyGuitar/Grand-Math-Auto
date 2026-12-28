@@ -1,6 +1,6 @@
 // Spezialmissionen in Termstadt (W2-8): zwölf kurze Geschichten, je eine pro Lehrkraft (Aufbau wie `spezialWelten.ts`).
 // Aufgaben nur aus den Familien der Stufe 1 der jeweiligen Lehrkraft (S-E6), dazu je Mission mindestens eine Kernaufgabe mit den
-// Zahlen der Handlung (`kernaufgaben/termstadt.ts`). Texte und Mathematik sind ENTWURF und noch nicht fachlich freigegeben.
+// Zahlen der Handlung (`kernaufgaben/termstadt.ts`). Texte und Mathematik sind fachlich freigegeben (QM-F1).
 import { frag, knobel, rechne, type Geschichte } from './spezialBaukasten';
 
 export const GESCHICHTEN_TERMSTADT: Readonly<Record<string, Geschichte>> = {

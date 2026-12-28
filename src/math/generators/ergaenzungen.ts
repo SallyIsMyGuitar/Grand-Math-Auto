@@ -1,7 +1,7 @@
 // Ergänzungen aus dem Sichtabgleich mit dem Grundwissen 7 bis 9 (LA-1): Aufgabenformen, die in den Katalogen Termstadt,
 // Achsenburg und Wurzelburg stehen, bisher aber keine eigene Variante hatten. Eigene Familien, damit die freigegebenen
 // Familien unverändert bleiben. Fachlich abgenommen (LA-F1).
-// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { BaumdiagrammFigure, GeneratorDefinition, GeoSkizzeFigure, TabelleFigure, ZuordnungsGraph, ZuordnungsgraphFigure } from '../types';
 import { bruchTex, familie, felder, kl, punkt, skizze, summe, waehleBild, waehleFormel, waehleText, z, zahl, ziehe } from './grundwissen/bau';
 import { bruchwert, PKT, ungleichNull } from './welten34/bau';

@@ -1,6 +1,6 @@
 # Prüfvorlage Spezialmissionen: acht Geschichten (SG-1)
 
-> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist noch nicht fachlich freigegeben. Der Text unten zeigt den früher abgenommenen Stand.
+> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist fachlich freigegeben (QM-F1). Der Text unten zeigt den früher abgenommenen Stand.
 
 Stand: 20.12.2026, Überarbeitung der acht Spezialmissionen als in sich geschlossene Geschichten (Auftrag des Game Directors vom 20.12.2026). **Abgenommen** (LA-F1, 23.12.2026). Die vorige Fassung (Ausbau mit Innenräumen, abgenommen SM-F1 am 18.12.2026) steht in der Git-Historie.
 

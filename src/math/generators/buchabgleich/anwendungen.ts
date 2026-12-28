@@ -1,5 +1,5 @@
 // BU-4: Anwendungen für Wurzelburg (Jgst. 9). Fachlich abgenommen (BU-F1).
-// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { ZwAntwort } from '../zwHelpers';
 import { bruchwert } from '../welten34/bau';
 import { bruchTex, familie, felder, ggt, klartext, summe, waehleText, zahl, ziehe } from '../grundwissen/bau';

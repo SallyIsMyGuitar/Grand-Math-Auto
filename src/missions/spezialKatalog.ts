@@ -7,7 +7,7 @@
 // Game Director (docs/pruefung/PRUEFVORLAGE_SPEZIALMISSIONEN.md); Aufgaben weiter nur aus den freigegebenen Familien der Stufe 1.
 // QM-D1: Die Rechnung, an der die Handlung hängt, ist eine Kernaufgabe (kernaufgaben/zahlenheim.ts) mit den Zahlen der
 // Geschichte; ihr Ergebnis steht vorher in keinem Text. Übungsaufgaben davor erzeugen die Generatoren. Sie bekommen nur dann
-// eine Szene, wenn deren Zahlen der Geschichte nicht widersprechen. Diese Fassung ist noch nicht fachlich freigegeben.
+// eine Szene, wenn deren Zahlen der Geschichte nicht widersprechen. Diese Fassung ist fachlich freigegeben (QM-F1).
 // Ausgangspunkt ist der Standort der Lehrkraft (K-R). Ziele im Freien sind zu Fuß erreichbar und liegen abseits der
 // Gebäudetüren; Ziele in Gebäuden sind Personen des Gebäudekatalogs (Test `spezialmissionen.test.ts`).
 import { recipeEntries } from './definitions';

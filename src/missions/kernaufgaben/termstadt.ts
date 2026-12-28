@@ -1,4 +1,4 @@
-// Kernaufgaben der Spezialmissionen und Geschichten in Termstadt (QM-D1). Noch nicht fachlich freigegeben.
+// Kernaufgaben der Spezialmissionen und Geschichten in Termstadt (QM-D1). Fachlich freigegeben (QM-F1).
 import { punkt, skizze, type ZwAntwort } from '../../math/generators/zwHelpers';
 import { bruch } from '../../math/generators/grundwissen/bau';
 import { waehleText, zahl } from '../../math/generators/welten34/bau';

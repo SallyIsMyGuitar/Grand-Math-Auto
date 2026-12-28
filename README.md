@@ -193,9 +193,9 @@ Das Spiel ist für den **regulären Schuleinsatz noch nicht freigegeben**. Maßg
 
 | Bereich | Stand |
 |---|---|
-| Aufgabenfamilien | alle 150 in ihrer Fassung vom 25.12.2026 fachlich abgenommen (FF-F4, GK-F1, LA-F1, BU-F1). **Die Änderungen vom 28.12.2026 (QM-1) sind geprüft, aber nicht fachlich freigegeben.** |
+| Aufgabenfamilien | alle 150 fachlich abgenommen (FF-F4, GK-F1, LA-F1, BU-F1), die Änderungen vom 28.12.2026 mit QM-F1 |
 | Kompetenzen der Fachkataloge | alle 108 der Jgst. 5 und 6 (M-F4, GK-F1, LA-F1) und alle 115 der Jgst. 7 bis 9 (LA-F1) abgenommen |
-| Spezialmissionen und Geschichten | frühere Fassung abgenommen (LA-F1, NG-F1, GE-F2); die 96 neuen Kernaufgaben und überarbeiteten Texte **noch nicht freigegeben** ([Prüfvorlage](docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md)) |
+| Spezialmissionen und Geschichten | alle 70 mit ihren 96 Kernaufgaben fachlich freigegeben (QM-F1, [Prüfvorlage](docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md)) |
 | Gestaltung | Räume, Orte und Begrüßungen der Welten 2 bis 4 teilweise offen |
 | Technik | automatische Tests bei jeder Codeänderung; Nachprüfung durch Codex oder eine andere unabhängige Stelle offen |
 | iPad | Test am 24.12.2026 bestanden (IP-F1), ohne Protokoll; spätere Änderungen dort noch zu prüfen |

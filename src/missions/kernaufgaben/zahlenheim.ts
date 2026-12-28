@@ -1,4 +1,4 @@
-// Kernaufgaben der Spezialmissionen und Geschichten in Zahlenheim (QM-D1). Noch nicht fachlich freigegeben.
+// Kernaufgaben der Spezialmissionen und Geschichten in Zahlenheim (QM-D1). Fachlich freigegeben (QM-F1).
 // Alle Zahlen gehören zur jeweiligen Geschichte (spezialKatalog.ts, geschichten.ts) und sind ohne Taschenrechner rechenbar.
 import { felder, kommazahl } from '../../math/generators/grundwissen/bau';
 import { bruch } from '../../math/generators/zwHelpers';

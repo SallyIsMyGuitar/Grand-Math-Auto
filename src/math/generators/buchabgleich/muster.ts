@@ -1,5 +1,5 @@
 // BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachlich abgenommen (BU-F1).
-// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { GeoPunkt, GeoSkizzeFigure, SkizzenPolygon } from '../../types';
 import { familie, summe, waehle, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
 

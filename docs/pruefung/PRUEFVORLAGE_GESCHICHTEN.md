@@ -1,6 +1,6 @@
 # Prüfvorlage: Weitere Geschichten (GE-1)
 
-> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist noch nicht fachlich freigegeben. Der Text unten zeigt den früher abgenommenen Stand.
+> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist fachlich freigegeben (QM-F1). Der Text unten zeigt den früher abgenommenen Stand.
 
 **Status:** Texte und Aufgaben der 14 Geschichten am 24.12.2026 vom Game Director **abgenommen** („passt“, NG-F1 und GE-F2). Neue oder geänderte Geschichten brauchen eine eigene Abnahme. Maßgeblich ist `src/missions/geschichten.ts`. Die Aufgabenfamilien sind unverändert die der Stufe 1 der jeweiligen Lehrkraft; die Beispiele zeigen je Schritt eine mögliche Auswahl.
 

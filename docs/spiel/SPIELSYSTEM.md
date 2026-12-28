@@ -132,7 +132,7 @@ Ziele erscheinen als temporäre Marken auf Minimap und Entdeckerkarte. Beim Erre
 - Keine Größen- und Stufenwahl; Aufgaben aus den Generatoren der Stufe 1 der Lehrkraft; jede Aufgabe muss bearbeitet werden (auch mit Musterlösung).
 - Abgeschlossen ist die Mission mit dem letzten Schritt, ohne Mindestleistung. Belohnung: 100 XP einmalig, Eintrag im Abenteuerbuch. Bei Wiederholung nach Abschluss nicht erneut angeboten.
 
-### 7.3a Kernaufgaben (QM-D1, 28.12.2026, fachliche Freigabe offen)
+### 7.3a Kernaufgaben (QM-D1, 28.12.2026, freigegeben mit QM-F1)
 - Jede der 56 Spezialmissionen und 14 Geschichten enthält mindestens eine Kernaufgabe: Die Spielerin oder der Spieler berechnet die Größe, von der die Handlung abhängt, mit den Zahlen aus dem Dialog. Dazu kommen Übungsaufgaben aus den Stufe-1-Familien.
 - Das Ergebnis nennt vorher niemand; Finale und Abenteuerbuch greifen es auf. Hinweise, Musterlösung und Belohnung wie bisher.
 - Quelle: `src/missions/kernaufgaben/`; Prüfvorlage `docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md`, neu erzeugen mit `node scripts/geschichtenvorlage.mjs <zieldatei>`.

@@ -8,7 +8,7 @@ Stand: 28.12.2026. Auftrag des Game Directors vom 28.12.2026 (Arbeitspakete A bi
 |---|---|---|
 | Technisch geprüft | automatische Tests, Build und Spieltest | ja, Ergebnisse in Abschnitt 7 und 8 |
 | Mathematisch überprüft | Kontrollrechnung durch einen KI-Agenten, der die Änderung nicht umgesetzt hat | ja, Umfang und Grenzen in Abschnitt 6 |
-| Fachlich freigegeben | Abnahme durch den Game Director | **nein, offen** |
+| Fachlich freigegeben | Abnahme durch den Game Director | **ja, seit 28.12.2026** (QM-F1); Umfang in Abschnitt 9 |
 
 Alle Reviews stammen von getrennt beauftragten KI-Agenten (Claude). Eine Prüfung durch Codex oder eine Fachperson hat nicht stattgefunden.
 
@@ -210,6 +210,8 @@ Der erste CI-Lauf hatte bei allen Browser-Tests einen einzigen Fehler: Der Test 
 **Verbleibende Risiken:** kein Test auf einem echten iPad nach den Änderungen, keine Erprobung mit Schülerinnen und Schülern, Verständlichkeit der neuen Texte nur durch KI geprüft.
 
 ## 9. Offene fachliche Entscheidungen
+**Nachtrag 28.12.2026:** Der Game Director hat mit „freigegeben merge und deploye“ geantwortet (`DECISIONS.md` QM-F1). Punkt 1 ist damit erledigt, nur die Auftragstexte waren nicht einzeln genannt. Zu den Punkten 2 und 3 gab es keine Änderungswünsche. Die Punkte 4 bis 8 bleiben offen. Die Liste zeigt den Stand vor der Freigabe.
+
 1. Fachliche Freigabe aller Kernaufgaben, Dialoge, Rückmeldungen, Auftragstexte und geänderten Aufgaben, dazu 35 neue Vorlagen zu Alltagsgrößen in `M05-GRO-01`.
 2. Die sechs neuen Missionstitel, die geänderte Handlung bei Chor und Schnitzeljagd sowie neue Zahlen in einzelnen Geschichten (Stadion, Lampe, Stange, Orakel, Brunnenplan).
 3. Fachliche Abgrenzung: „Prozentpunkte“ in Jahrgangsstufe 8, Dreiecksungleichung bei Frau Zirkel, Kernaufgaben, die über die Varianten der Stufe 1 hinausgehen.

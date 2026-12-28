@@ -1,5 +1,5 @@
 // Begründungen strukturiert vervollständigen (AF19c), Jgst. 6 bis 9. Fachlich abgenommen (LA-F1).
-// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind noch nicht fachlich freigegeben.
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { GeneratorDefinition, TabelleFigure } from '../../types';
 import { bruchTex, familie, gr, summe, waehle, z, ziehe } from '../grundwissen/bau';
 import { TRIPEL, ungleichNull } from '../welten34/bau';

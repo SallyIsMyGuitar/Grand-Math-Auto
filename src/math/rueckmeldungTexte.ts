@@ -1,4 +1,4 @@
-// Themenbezogene Denkanstöße nach einer falschen Antwort (E1). Texte dieses Pakets sind noch nicht fachlich freigegeben.
+// Themenbezogene Denkanstöße nach einer falschen Antwort (E1). Fachlich freigegeben (QM-F1).
 //
 // Regeln: höchstens 100 Zeichen, Du-Form, Frage oder Tipp OHNE Behauptung über den Fehler, nie das Ergebnis.
 // Je Familie gilt `alle` für jede Variante ohne eigenen Eintrag; `alle: null` = jede Variante braucht einen eigenen Eintrag.

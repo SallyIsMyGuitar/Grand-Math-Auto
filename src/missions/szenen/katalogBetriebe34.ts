@@ -2,7 +2,7 @@
 // der Jahrgangsstufen 5/6 und eine der Jahrgangsstufen 7/8) und `katalogWurzelburg.ts` (NW-E1: nur Jahrgangsstufen 7 bis 9).
 // Zahlen, Antwortform und Rechenweg kommen unverändert aus den Generatorfamilien; nur der Sachtext gehört zum Ort.
 // Texte und Zusammenstellung abgenommen (AW-F1).
-// Die Einheiten der Durchsicht M07 bis M09 (ab-schneiderei) sind noch nicht fachlich freigegeben.
+// Die Einheiten der Durchsicht M07 bis M09 (ab-schneiderei) sind fachlich freigegeben (QM-F1).
 import { dreisatz, ganzzahl, kombinieren, massstab, rechnen, vz } from './bausteine';
 import type { Szene } from './einkleidung';
 import { arbeitszeit, gewicht, inhalt, preis, satz } from './katalog';

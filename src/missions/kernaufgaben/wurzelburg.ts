@@ -1,4 +1,4 @@
-// Kernaufgaben der Spezialmissionen und Geschichten in Wurzelburg (QM-D1). Noch nicht fachlich freigegeben.
+// Kernaufgaben der Spezialmissionen und Geschichten in Wurzelburg (QM-D1). Fachlich freigegeben (QM-F1).
 // Ohne Taschenrechner lösbar (Stufe 1). Jeder Aufgabentext enthält alle Angaben der Geschichte, die man braucht.
 import { felder, gr, kommazahl } from '../../math/generators/grundwissen/bau';
 import { bruchwert, waehleText, zahl } from '../../math/generators/welten34/bau';
