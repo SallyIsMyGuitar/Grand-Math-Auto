@@ -1,6 +1,6 @@
 # Lehrkräfte: Titel, Beschreibung und tatsächliche Aufgaben
 
-Grundlage: je Auftrag 40 Seeds × 10 Aufgaben (NPC- und Marktaufträge 10 × 10), Stand 28.12.2026 nach den Korrekturen der Titel und Beschreibungen (QM-1). Einzelne Varianten und deren Anteile können sich seither durch die erweiterten Generatoren leicht verschoben haben. Prozentwerte sind Anteile an den erzeugten Aufgaben. Die Beschreibungen waren bei der Freigabe QM-F1 (28.12.2026) nicht einzeln genannt.
+Grundlage: je Auftrag 40 Seeds × 10 Aufgaben (NPC- und Marktaufträge 10 × 10), Stand 28.12.2026 nach den Korrekturen der Titel und Beschreibungen (QM-1). Einzelne Varianten und deren Anteile können sich seither durch die erweiterten Generatoren leicht verschoben haben. Prozentwerte sind Anteile an den erzeugten Aufgaben. Die Titel und Beschreibungen sind abgenommen (QM-F1 und QM-F2, 29.12.2026).
 
 Abkürzungen: S = Stufe. „Beschreibung ergänzt“ heißt: Der Pool blieb gleich, der Text nennt die Inhalte jetzt.
 
