@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unveröffentlicht – Mathematische Qualitätssicherung und Missionen (QM-1, 28.12.2026)
-Bericht mit Messwerten und offenen Punkten: `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md`. Die neuen Inhalte sind geprüft und vom Game Director fachlich freigegeben (28.12.2026, `DECISIONS.md` QM-F1).
+Bericht mit Messwerten und offenen Punkten: `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md`. Die neuen Inhalte sind geprüft und vom Game Director fachlich freigegeben (`DECISIONS.md` QM-F1, Auftragstexte QM-F2). Online seit 29.12.2026 als Version 2026.12.29.
 - **Schätzaufgaben:** Gesuchte Anzahlen (Autos, Personen, Schritte …) verlangen eine ganze Zahl; 750,5 Autos ergeben eine Rückmeldung zur Form, 750,0 gilt. Die Annahmen stehen in Hinweis und Lösung, der akzeptierte Bereich folgt aus ihnen.
 - **Abwechslung:** Ein Auftrag stellt dieselbe Rechnung nicht mehr mit anderem Namen noch einmal. Varianten wechseln stärker ab, viele Familien der Jahrgangsstufen 7 bis 9 haben mehr Zahlen.
 - **Rückmeldungen:** Falsche Antworten bekommen einen Denkanstoß passend zur Aufgabe, eindeutig erkennbare Fehler eine genauere Meldung. Die Lösung wird nicht verraten.

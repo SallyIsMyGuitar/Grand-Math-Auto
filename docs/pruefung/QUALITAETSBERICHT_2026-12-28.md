@@ -207,10 +207,10 @@ Der erste CI-Lauf hatte bei allen Browser-Tests einen einzigen Fehler: Der Test 
 - **Laufwege:** Der Testspieler läuft Strecken per Tastatur (zusammen rund 94 000 px) und springt für weite Wege (980-mal). Das reine Laufen durch die ganze Stadt ist damit nur in Ausschnitten geprüft.
 - **Kleine Beobachtung:** In 19 Fällen sprach die Taste eine näher stehende Person statt der Lehrkraft an. Das entspricht der Regel „die nächste Person“.
 
-**Verbleibende Risiken:** kein Test auf einem echten iPad nach den Änderungen, keine Erprobung mit Schülerinnen und Schülern, Verständlichkeit der neuen Texte nur durch KI geprüft.
+**Verbleibende Risiken:** iPad-Test am 29.12.2026 ohne Protokoll und ohne gemeldete Mängel (QM-F3), keine Erprobung mit Schülerinnen und Schülern, Verständlichkeit der neuen Texte nur durch KI geprüft.
 
 ## 9. Offene fachliche Entscheidungen
-**Nachtrag 28.12.2026:** Der Game Director hat mit „freigegeben merge und deploye“ geantwortet (`DECISIONS.md` QM-F1). Punkt 1 ist damit erledigt, nur die Auftragstexte waren nicht einzeln genannt. Zu den Punkten 2 und 3 gab es keine Änderungswünsche. Die Punkte 4 bis 8 bleiben offen. Die Liste zeigt den Stand vor der Freigabe.
+**Nachtrag 28.12.2026:** Der Game Director hat mit „freigegeben merge und deploye“ geantwortet (`DECISIONS.md` QM-F1). Punkt 1 ist damit erledigt; die Auftragstexte hat er am 29.12.2026 mit „passt“ abgenommen (QM-F2). Zu den Punkten 2 und 3 gab es keine Änderungswünsche. Die Punkte 4 bis 8 bleiben offen. Die Liste zeigt den Stand vor der Freigabe.
 
 1. Fachliche Freigabe aller Kernaufgaben, Dialoge, Rückmeldungen, Auftragstexte und geänderten Aufgaben, dazu 35 neue Vorlagen zu Alltagsgrößen in `M05-GRO-01`.
 2. Die sechs neuen Missionstitel, die geänderte Handlung bei Chor und Schnitzeljagd sowie neue Zahlen in einzelnen Geschichten (Stadion, Lampe, Stange, Orakel, Brunnenplan).
@@ -224,5 +224,5 @@ Der erste CI-Lauf hatte bei allen Browser-Tests einen einzigen Fehler: Der Test 
 ## 10. Empfohlene nächste Schritte
 1. Prüfvorlage der Kernaufgaben durchsehen und freigeben oder Änderungen nennen.
 2. Danach den Draft-PR mergen; veröffentlicht wird erst auf gesondertes Go.
-3. Kurzer Test auf dem iPad: Kernaufgaben mit Abbildungen, Gespräch mit Herrn Unbekannt in Wurzelburg.
+3. Kurzer Test auf dem iPad: erledigt am 29.12.2026 (QM-F3).
 4. Über neue Aufgabenfamilien für die einseitigen Stufen entscheiden.
