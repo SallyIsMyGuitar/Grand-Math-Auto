@@ -90,16 +90,16 @@ Wie bei Achsenburg erst nach dem iPad-Test zum Grafikspeicher und den Messwerten
 | Frau Kreisel (neu) | Kreis und Kreisteile | Windrad | Windpark |
 | Frau Kehrwert | Vertiefung Zuordnungen | Umspannwerk | Windpark |
 | Herr Unbekannt | Lineare Gleichungssysteme | Rathaus | Altstadt |
-| Herr Ziffer | Zahlenmengen | Bibliothek | Altstadt |
+| Herr Ziffer | Zahlenmengen und Potenzen | Bibliothek | Altstadt |
 | Frau Bruchmann | Vertiefung Bruchterme | Café | Altstadt |
 | Frau Zufall | Wahrscheinlichkeit | Losbude | Kirmesplatz |
 | Herr Komma | Wahrscheinlichkeit bei Anteilen | Riesenrad | Kirmesplatz |
-| Herr Winkel | Sinus, Kosinus, Tangens | Leuchtturm | Seehafen |
-| Herr Zins | Vertiefung Zinsrechnung | Hafenkontor | Seehafen |
+| Herr Winkel | Dreiecke, Sinus, Kosinus, Tangens | Leuchtturm | Seehafen |
+| Herr Zins | Prozente, Zinsen und Gleichungen | Hafenkontor | Seehafen |
 | Frau Scheitel | Vertiefung Extremwerte | Sprungturm | Seeufer und Strandbad |
-| Frau Maß | Flächen gestreckter Figuren | Bootsverleih | Seeufer und Strandbad |
+| Frau Maß | Flächeninhalte und Streckungen | Bootsverleih | Seeufer und Strandbad |
 | Frau Strahl (neu) | Zentrische Streckung, Strahlensätze | Vermessungsamt | Neustadt und Bahnhof |
-| Herr Pfeil | Vektorbetrag, Parallelenscharen | Bahnhof | Neustadt und Bahnhof |
+| Herr Pfeil | Vektoren, Strecken und Geraden | Bahnhof | Neustadt und Bahnhof |
 | Frau Raute | Vertiefung Vierecke | Glaserei | Neustadt und Bahnhof |
 
 Verteilung: Altstadt 3, Neustadt 3, alle übrigen Bereiche je 2. Die Namen der vier neuen Lehrkräfte sind vorläufig (WB-E2). Fachliche Zuordnung: `docs/mathe/CURRICULUM_WURZELBURG.md` Abschnitt 4. Eigenarten der neuen Lehrkräfte (**Beispiele, offen bis W4-5**): Frau Wurzel gräbt jeder Frage auf den Grund, Herr Kathete lehnt Leitern immer im rechten Winkel an, Frau Strahl sieht alles durch eine Lupe, Frau Kreisel dreht sich beim Nachdenken im Kreis.

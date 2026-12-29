@@ -53,7 +53,7 @@ const FAMILIEN: Record<string, readonly [string[], string[], string[]]> = {
   'M09-FEH-01': [['kathete-berechnen'], ['einsetzen-in-gleichung', 'falsche-wurzelumformung'], ['kreisflaeche', 'strahlensatz']],
 };
 const N = 300;
-const staebchen = (p: Record<string, unknown>, n: number): number => ({ Quadrate: 3 * n + 1, Dreiecke: 2 * n + 1, Häuser: 5 * n + 1 })[p['was'] as string]!;
+const staebchen = (p: Record<string, unknown>, n: number): number => ({ quadrate: 3 * n + 1, dreiecke: 2 * n + 1, haeuser: 5 * n + 1, sechsecke: 5 * n + 1, 'zwei-reihen': 5 * n + 2, 'drei-reihen': 7 * n + 3, 'l-form': 2 * n + 1, 't-form': 3 * n + 1, kreuz: 4 * n + 1, 'u-form': 2 * n + 3 })[p['was'] as string]!;
 
 type P = Record<string, number>;
 /** Probe am Text: Der erwartete Wert x erfüllt die beschriebene Situation. */
@@ -189,7 +189,7 @@ describe('Muster (BU-2)', () => {
         const t = generateTask(id, level, `m-${s}`);
         if (!/^term-zu/.test(t.variant)) continue;
         gesehen++;
-        const anzahl = teile(t).map((g) => (id === 'M06-MUS-01' ? g.strecken : g.polygone));
+        const anzahl = teile(t).map((g) => (t.prompt.includes('Stäbchen') ? g.strecken : g.polygone));
         for (const o of t.choices!) expect([1, 2, 3].every((x) => wert(o.formula!, x) === anzahl[x - 1]), `${t.seed} ${o.formula} ${anzahl}`).toBe(o.id === t.expectedChoiceId);
       }
     }

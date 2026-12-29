@@ -157,50 +157,71 @@ interface Regel {
   readonly begruendung: string;
 }
 
-const REGELN: readonly Regel[] = [
-  {
+/** Dezimalzahl mit Komma für KaTeX aus Zehnteln („2{,}5“, „3“). */
+const zehntelTex = (z: number): string => (z % 10 === 0 ? String(z / 10) : `${Math.floor(z / 10)}{,}${z % 10}`);
+
+function regelKilopreis(rand: RandomSource): Regel {
+  const z = rand.pick([15, 25, 35, 45, 55, 65]);
+  const preis = `${Math.floor(z / 10)},${z % 10}`;
+  return {
     art: 'proportional',
-    katex: '2{,}5 \\cdot x',
-    kontext: 'Menge x in kg und Preis y in € bei gleichbleibendem Preis von 2,50 € je Kilogramm',
-    begruendung: 'Hier ist y stets das 2,5-Fache von x; der Quotient y : x ist konstant.',
-  },
-  {
+    katex: `${zehntelTex(z)} \\cdot x`,
+    kontext: `Menge x in kg und Preis y in € bei gleichbleibendem Preis von ${preis}0 € je Kilogramm`,
+    begruendung: `Hier ist y stets das ${preis}-Fache von x; der Quotient y : x ist konstant.`,
+  };
+}
+
+function regelHeftpreis(rand: RandomSource): Regel {
+  const [ding, k] = rand.pick([['Hefte', 'Heft'], ['Stifte', 'Stift'], ['Karten', 'Karte']] as const);
+  const preis = rand.int(2, 6);
+  return {
     art: 'proportional',
-    katex: '3 \\cdot x',
-    kontext: 'Anzahl x gleicher Hefte und Gesamtpreis y in € bei gleichbleibendem Preis von 3 € je Heft',
-    begruendung: 'Hier ist y stets das 3-Fache von x; der Quotient y : x ist konstant.',
-  },
-  {
+    katex: `${preis} \\cdot x`,
+    kontext: `Anzahl x gleicher ${ding} und Gesamtpreis y in € bei gleichbleibendem Preis von ${preis} € je ${k}`,
+    begruendung: `Hier ist y stets das ${preis}-Fache von x; der Quotient y : x ist konstant.`,
+  };
+}
+
+function regelGrundgebuehr(rand: RandomSource): Regel {
+  const [k, g] = [rand.int(2, 3), rand.int(4, 9)];
+  return {
     art: 'nicht-proportional',
-    katex: '2 \\cdot x + 5',
-    kontext: 'Anzahl x gefahrener Kilometer und Fahrpreis y in € bei 5 € Grundgebühr und 2 € je Kilometer',
-    begruendung: 'Für x = 0 ergibt sich y = 5; die Gerade geht nicht durch den Ursprung.',
-  },
-  {
+    katex: `${k} \\cdot x + ${g}`,
+    kontext: `Anzahl x gefahrener Kilometer und Fahrpreis y in € bei ${g} € Grundgebühr und ${k} € je Kilometer`,
+    begruendung: `Für x = 0 ergibt sich y = ${g}; die Gerade geht nicht durch den Ursprung.`,
+  };
+}
+
+function regelPumpen(rand: RandomSource): Regel {
+  const t = rand.pick([24, 30, 36, 40, 60]);
+  return {
     art: 'nicht-proportional',
-    katex: '30 : x',
-    kontext: 'Anzahl x gleicher Pumpen und benötigte Zeit y in min, wenn eine einzige Pumpe 30 min bräuchte',
+    katex: `${t} : x`,
+    kontext: `Anzahl x gleich starker Pumpen und benötigte Zeit y in min, wenn eine einzige Pumpe ${t} min bräuchte`,
     begruendung: 'Verdoppelt man x, halbiert sich y; der Quotient y : x ist nicht konstant.',
-  },
-  {
+  };
+}
+
+function regelBehaelter(rand: RandomSource): Regel {
+  const [voll, je] = rand.pick([[120, 4], [100, 5], [80, 4], [150, 10], [90, 6], [200, 8]] as const);
+  return {
     art: 'nicht-proportional',
-    katex: '120 - 4 \\cdot x',
-    kontext: 'Anzahl x entnommener Eimer und Restmenge y in ℓ in einem 120-ℓ-Behälter bei 4 ℓ je Eimer',
-    begruendung: 'Für x = 0 ergibt sich y = 120, und bei wachsendem x nimmt y ab.',
-  },
-];
+    katex: `${voll} - ${je} \\cdot x`,
+    kontext: `Anzahl x entnommener Eimer und Restmenge y in ℓ in einem vollen ${voll}-ℓ-Behälter bei ${je} ℓ je Eimer`,
+    begruendung: `Für x = 0 ergibt sich y = ${voll}, und bei wachsendem x nimmt y ab.`,
+  };
+}
 
 function regelZuordnen(rand: RandomSource): Prop1Draft {
-  const proportionale = REGELN.filter((regel) => regel.art === 'proportional');
-  const andere = REGELN.filter((regel) => regel.art === 'nicht-proportional');
-  const richtig = rand.pick(proportionale);
+  const richtig = rand.pick([regelKilopreis, regelHeftpreis])(rand);
+  const andere = [regelGrundgebuehr(rand), regelPumpen(rand), regelBehaelter(rand)];
   const gewaehlt = shuffle([richtig, ...andere], rand);
   const drafts: ChoiceDraft[] = gewaehlt.map((regel) => ({
     text: regel.kontext,
     formula: `y = ${regel.katex}`,
     correct: regel === richtig,
   }));
-  const falsche = andere.slice(0, 3);
+  const falsche = andere;
   return {
     variant: 'regel-zuordnen',
     params: {
@@ -221,7 +242,7 @@ function regelZuordnen(rand: RandomSource): Prop1Draft {
       formula: null,
     },
     hint2: {
-      text: 'Setze in jede Vorschrift x = 0 ein. Nur bei einer direkten Proportionalität muss dabei y = 0 herauskommen; prüfe zusätzlich, ob sich y verdoppelt, wenn x verdoppelt wird.',
+      text: 'Setze in jede Vorschrift x = 1 und x = 2 ein. Nur bei der direkten Proportionalität ist der zweite Wert von y doppelt so groß wie der erste.',
       formula: null,
     },
     solution: [

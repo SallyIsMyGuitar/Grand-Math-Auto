@@ -16,7 +16,7 @@ Phaser, TypeScript (strict), Vite, HTML/CSS, KaTeX, SVG, Vitest, Playwright, Git
 | `src/characters` | Lehrkräfte-Katalog, Figuren, Passantensätze | keine Koordinaten |
 | `src/markt` | Verkäuferinnen und Verkäufer des Wochenmarkts | – |
 | `src/missions` | Rezepte (Lehrkräfte Stufe 1–3, NPCs, Markt), Generierung, Zustandsmodell, `MissionController`, Auswertung, Spezialmissionen und Zugangsrätsel | Generatoren nur über `src/math` |
-| `src/math` | Generatorregister (129 Familien), Validierung, Hinweise, Musterlösungen | Phaser-unabhängig |
+| `src/math` | Generatorregister (150 Familien), Validierung, Denkanstöße (`rueckmeldung.ts`), Rechenkern gegen Wiederholungen, Hinweise, Musterlösungen | Phaser-unabhängig |
 | `src/geometry` | SVG-Abbildungen | – |
 | `src/progress` | XP, Ränge, Sterne, Entdeckungen, Spielstandscode, Tab-Sicherung | keine UI-Abhängigkeit |
 | `src/ui` | HUD, Minimap, Zielmarken, Dialoge, Aufgabenoverlay, Abenteuerbuch, Entdeckerkarte, Weltenauswahl | Zustand über definierte Aktionen |
@@ -45,11 +45,13 @@ Ton (TO-1, TO-4): `src/ton` erzeugt alle Geräusche mit der Web-Audio-Schnittste
 ## Missionen
 - `types.ts`: `MissionRecipe` (ID, Typ, Anbieter-ID, Thema, Titel, Beschreibung, `stage` 1–3, `pool` aus `RecipeEntry { generatorId, generatorLevel }`, `distinctGenerators`, `offered`), `MissionDefinition = MissionRecipe + taskCount`, `MissionSize = 3 | 5 | 10`. `ActiveMission` trägt `stage`; die Größe ergibt sich aus `tasks.length`, die Rezept-ID ist `missionId`.
 - `generation.ts`: Auswahl je Aufgabe unter den am wenigsten genutzten Pooleinträgen; erzeugt auf `generatorLevel` des Eintrags (Hybridmodell E-01). Aufgabenseed `<Missionsseed>#<Rezept-ID>#<Größe>#<Position>#<Versuch>`; `maxMissionSeedLength` aus Generatorlimit 233, ID-Länge und Größe. Die Generierung akzeptiert jede positive Anzahl (Overlay-Testansicht nutzt 1); die Größenregel 3/5/10 prüft der Controller.
+- Wiederholungen (QM-E3, QM-E4): `rechenkern.ts` beschreibt eine Aufgabe ohne Einkleidung. Je Aufgabe bis zu 40 Versuche (mit Variantenfilter 200); verworfen wird bei gleichem Fingerprint immer, bei gleichem Rechenkern, solange Versuche übrig sind. Die ersten 12 Versuche suchen eine noch nicht benutzte Variante.
 - `state.ts`: `checkTaskSequence` prüft jede Aufgabe gegen einen Pooleintrag (Familie und Generatorniveau); `distinctGenerators` bezieht sich auf Pooleinträge.
 - `src/missions/balancing.ts`: Werte (`XP_FACTOR`, `starThreshold(n) = ⌈0,8 · n⌉`). `src/missions/evaluation.ts`: `rateTask(progress)` (`first_attempt` | `after_correction` | `with_solution` | `none`), `evaluateMission(mission)` → `{ taskCount, firstAttemptCorrect, xp, starThreshold, star }`; XP = Faktor · Missionsstufe.
 - `controller.ts`: `getOffers(providerId)` liefert nur Rezepte mit `offered: true`; `accept(providerId, { recipeId?, size? })`. Größe 3/5/10 und Stufe werden im Dialog gewählt; Stufe 2 und 3 werden über Sterne freigeschaltet.
 - `npcRecipes.ts`, `marktRecipes.ts`: Aufträge der Aufgaben-NPCs und des Wochenmarkts (XP, kein Stern).
 - `szenen/`: Einkleidung erzeugter Aufgaben passend zum Ort (`RecipeEntry.szene`, NS-1/NS-2; auch Schritte der Spezialmissionen); Generatoren bleiben unverändert.
+- `kernaufgaben/`: feste Aufgaben mit den Zahlen der Handlung (QM-D1). Ein Pooleintrag mit `kern` liefert genau diese Aufgabe, die übrigen Einträge weiter Übungsaufgaben aus den Generatoren.
 - `spezial.ts`, `spezialKatalog.ts`, `zugang.ts`, `ziele.ts`: Spezialmissionen als Schrittfolgen in der Welt, Zugangsrätsel, Zielmarken für Minimap und Entdeckerkarte.
 
 ## Spielstand

@@ -298,7 +298,8 @@ export function ganzzahl(k: GanzzahlKontext): Einkleider {
       const ops = param(t, 'operationen') as readonly string[];
       const [a, b] = param(t, 'operanden') as readonly number[];
       if (ops.length !== 1 || a === undefined || b === undefined) return null;
-      text = ops[0] === '+' ? k.plus?.(a, b) : k.minus?.(a, b);
+      // „Um wie viel höher …?“ setzt einen Unterschied voraus: gleiche Werte passen nicht.
+      text = ops[0] === '+' ? k.plus?.(a, b) : a === b ? null : k.minus?.(a, b);
     } else if (t.generatorId === 'M05-INT-02') {
       if (t.variant === 'multiplikation') {
         const z = zaehlfaktor(zahl(param(t, 'a')), zahl(param(t, 'b')));

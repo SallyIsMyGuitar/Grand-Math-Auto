@@ -110,6 +110,42 @@ describe('R01: GRO-01 Größenvorstellungen sind fachlich eindeutig', () => {
       '90 min',
     'Wie viel fasst eine Badewanne ungefähr?': '150 ℓ',
     'Wie viel fasst ein gewöhnliches Trinkglas ungefähr?': '250 mℓ',
+    // Erweiterter Vorrat: je Größenart neun statt zwei Vorlagen.
+    'Wie schwer ist ein gepackter Schulrucksack ungefähr?': '5 kg',
+    'Wie viel fasst ein großer Kochtopf für Nudeln ungefähr?': '5 ℓ',
+    'Wie viel kostet eine Kugel Eis in der Eisdiele ungefähr?': '2 €',
+    'Wie viel kostet ein neuer Bleistift ungefähr?': '1 €',
+    'Wie lang ist ein Auto ungefähr?': '4 m',
+    'Wie viel kostet ein gebundenes Jugendbuch ungefähr?': '15 €',
+    'Wie viel fasst der Tank eines Autos mit Benzinmotor ungefähr?': '50 ℓ',
+    'Wie lange dauern die Sommerferien in Bayern ungefähr?': '44 d',
+    'Wie weit ist es mit dem Auto von München nach Nürnberg ungefähr?': '170 km',
+    'Wie schwer ist ein Brief mit zwei Blättern Papier ungefähr?': '15 g',
+    'Wie schwer ist ein ausgewachsener Elefant ungefähr?': '5 t',
+    'Wie dick ist eine 2-Euro-Münze ungefähr?': '2 mm',
+    'Wie schwer ist eine Katze ungefähr?': '4 kg',
+    'Wie lang ist eine Ameise ungefähr?': '6 mm',
+    'Wie lange dauert das Zähneputzen ungefähr?': '3 min',
+    'Wie viel kostet eine Pizza in einem Restaurant ungefähr?': '12 €',
+    'Wie schwer ist ein Fußball ungefähr?': '430 g',
+    'Wie viel fasst eine Kaffeetasse ungefähr?': '150 mℓ',
+    'Wie lange brauchst du ungefähr für einen Fußweg von 1 km?': '15 min',
+    'Wie viel kostet ein neuer Kleinwagen ungefähr?': '20000 €',
+    'Wie viel fasst eine Gießkanne für den Garten ungefähr?': '10 ℓ',
+    'Wie lange brauchen schnelle Schülerinnen und Schüler für einen 50-m-Lauf ungefähr?': '8 s',
+    'Wie hoch ist eine Zimmertür ungefähr?': '2 m',
+    'Wie schwer ist ein Auto ungefähr?': '1500 kg',
+    'Wie viel fasst eine Trinkflasche für die Schule ungefähr?': '500 mℓ',
+    'Wie viel kostet ein einfacher Schulrucksack ungefähr?': '50 €',
+    'Wie lange schläft ein Kind in deinem Alter in einer Nacht ungefähr?': '9 h',
+    'Wie schwer ist ein Apfel ungefähr?': '150 g',
+    'Wie viel kostet ein Liter Milch im Supermarkt ungefähr?': '1 €',
+    'Wie lange dauert ein Flug von München nach Berlin ungefähr?': '65 min',
+    'Wie lange braucht ein hart gekochtes Ei in kochendem Wasser ungefähr?': '10 min',
+    'Wie lang ist ein Klassenzimmer ungefähr?': '9 m',
+    'Wie hoch ist ein Schultisch ungefähr?': '75 cm',
+    'Wie viel fasst ein Esslöffel ungefähr?': '15 mℓ',
+    'Wie viel fasst eine Regentonne im Garten ungefähr?': '200 ℓ',
   };
   const zahl = (text: string): number => Number(text.split(' ')[0]?.replace(',', '.'));
 
@@ -491,8 +527,8 @@ describe('R01 (Review 6197936882): GRO-01-Hinweise ohne verräterische Optionsli
     }
   });
 
-  it('Gegenprobe: die Optionsliste des Vorgängers (M05-GRO-01#2#0) wird erkannt', () => {
-    const task = fromSeed('M05-GRO-01#2#0');
+  it('Gegenprobe: die Optionsliste des Vorgängers (Trinkglas, M05-GRO-01#2#1) wird erkannt', () => {
+    const task = fromSeed('M05-GRO-01#2#1');
     const richtig = (task.choices ?? []).find((choice) => choice.id === task.expectedChoiceId)?.text as string;
     expect(richtig).toBe('250 mℓ');
     const alterHinweis =

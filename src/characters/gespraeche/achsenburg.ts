@@ -465,7 +465,7 @@ const WEITERE_LEHRKRAEFTE: Readonly<Record<string, readonly string[]>> = {
   'herr-zins': ['In Zimmer null des Hotels liegt angeblich mein Erspartes. Es hat sich seither nicht verändert.', 'Herr Komma und ich teilen uns das Mittagessen. Er berechnet den Rabatt, ich den Nachschlag.'],
   'frau-kehrwert': ['Gärtner Herr Setzling pflanzt nach Gefühl. Ich pflanze nach Tabelle. Seine Gurken sind leider größer.', 'Im Hotel hatte ein Gast zwei Zimmer. Zwei! Ich konnte die ganze Nacht nicht schlafen.'],
   'herr-gerade': ['Diese Serpentinen! Wer hat sie erfunden? Jemand mit sehr viel Zeit und einem müden Esel.', 'Bei der Lese stand ein Pfosten schief. Winzerin Frau Rebe sagt, nur ich hätte es gesehen. Eben!'],
-  'herr-binom': ['Druckerin Frau Raster und ich, Farbe und Papier, wir verstehen uns blendend und prächtig.', 'Neulich fehlten Fliesen, zwölf Stück und keine weniger. Man vergisst so leicht die Mitte.'],
+  'herr-binom': ['Druckerin Frau Raster und ich, Farbe und Papier, wir verstehen uns blendend und prächtig.', 'Neulich blieb im Hof eine Lücke, eine Lücke. Man vergisst so leicht die Mitte.'],
   'frau-scheitel': ['Der tiefste Punkt der Stadt ist der Grund vom Baggersee. Ich war dort. Es ist nass.', 'Das Riesenrad mag ich nur an einer Stelle. Du ahnst, welche.'],
   'frau-raute': ['Händler Herr Fuge liefert genau, was man bestellt. Darum bestelle ich jetzt sehr, sehr genau.', 'Ein Quadrat ist auch nur eine Raute, die gerade steht. Sag das bitte nicht Herrn Winkel.'],
 };

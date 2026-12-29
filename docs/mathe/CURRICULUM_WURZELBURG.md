@@ -109,14 +109,14 @@ Wurzelburg hat 20 Lehrkräfte (N33): die 16 aus Achsenburg und vier neue (WB-E2,
 
 | Lehrkraft | Herkunft | Spezialgebiet in Wurzelburg | Kompetenzen (Hauptzuständigkeit) |
 |---|---|---|---|
-| Herr Ziffer | Zahlenheim | Zahlenmengen | 1 (GW9-01) |
+| Herr Ziffer | Zahlenheim | Zahlenmengen und Potenzen | 1 (GW9-01) |
 | Frau Wurzel | neu | Quadratwurzeln | 4 (GW9-02 bis 05) |
 | Frau Strahl | neu | Zentrische Streckung, Strahlensätze | 4 (GW9-06 bis 08, 10) |
-| Frau Maß | Zahlenheim | Flächen gestreckter Figuren | 1 (GW9-09) |
+| Frau Maß | Zahlenheim | Flächeninhalte und Streckungen | 1 (GW9-09) |
 | Herr Kathete | neu | Satz des Pythagoras | 3 (GW9-11, 12, 14) |
 | Frau Kubik | Zahlenheim | Pythagoras in Körpern | 1 (GW9-13) |
-| Herr Pfeil | Termstadt | Vektorbetrag, Parallelenscharen | 2 (GW9-15, 25) |
-| Herr Winkel | Zahlenheim | Sinus, Kosinus, Tangens | 1 (GW9-16) |
+| Herr Pfeil | Termstadt | Vektoren, Strecken und Geraden | 2 (GW9-15, 25) |
+| Herr Winkel | Zahlenheim | Dreiecke, Sinus, Kosinus, Tangens | 1 (GW9-16) |
 | Frau Kreisel | neu | Kreis und Kreisteile | 3 (GW9-17 bis 19) |
 | Herr Gerade | Achsenburg | Lineare Funktionen | 5 (GW9-20 bis 24) |
 | Herr Unbekannt | Zahlenheim | Lineare Gleichungssysteme | 5 (GW9-26 bis 30) |

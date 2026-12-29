@@ -1,4 +1,5 @@
 // BU-4: Anwendungen für Wurzelburg (Jgst. 9). Fachlich abgenommen (BU-F1).
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { ZwAntwort } from '../zwHelpers';
 import { bruchwert } from '../welten34/bau';
 import { bruchTex, familie, felder, ggt, klartext, summe, waehleText, zahl, ziehe } from '../grundwissen/bau';
@@ -30,9 +31,10 @@ export const m09anw01 = familie('M09-ANW-01', 'RS-M9-LB3', 9, [
       };
     },
     'steigung-in-prozent': (r) => {
-      const [p, d] = ziehe(r, (t) => [t.int(4, 24), t.pick([50, 150, 200, 250, 300, 400, 600])] as const, ([q, e]) => (q * e) % 100 === 0);
+      // Übliche Steigungen: Fahrwege bis etwa 15 %, Skipisten von 15 % bis 45 %.
+      const [was, von, bis] = r.pick([['Bergstraße', 6, 14], ['Zufahrt', 4, 15], ['Skipiste', 15, 45], ['Forststraße', 5, 14]] as const);
+      const [p, d] = ziehe(r, (t) => [t.int(von, bis), was === 'Zufahrt' ? t.pick([50, 150, 200]) : t.pick([50, 150, 200, 250, 300, 400, 600])] as const, ([q, e]) => (q * e) % 100 === 0);
       const h = (p * d) / 100;
-      const was = r.pick(['Bergstraße', 'Zufahrt', 'Skipiste', 'Forststraße'] as const);
       return {
         params: { d, h, was },
         text: `Eine ${was} überwindet auf ${d} m waagrechter Entfernung einen Höhenunterschied von ${h} m. Wie viel Prozent beträgt die Steigung?`,
@@ -99,7 +101,7 @@ export const m09anw01 = familie('M09-ANW-01', 'RS-M9-LB3', 9, [
       ]);
       const [a, b, diagonale] = [p * k, q * k, c * k];
       const [mehr, prozent] = [a + b - diagonale, ((p + q - c) * 100) / c];
-      const was = r.pick(['Eine Wiese', 'Ein Parkplatz', 'Ein Schulhof'] as const);
+      const was = r.pick(diagonale <= 100 ? ['Eine Wiese', 'Ein Parkplatz', 'Ein Schulhof'] : diagonale <= 200 ? ['Eine Wiese', 'Ein Parkplatz'] : ['Eine Wiese']);
       return {
         params: { a, b, was },
         text: `${was} ist ein Rechteck mit den Seitenlängen ${a} m und ${b} m. Du gehst an zwei Seiten entlang zur gegenüberliegenden Ecke statt geradeaus auf der Diagonalen. Wie viel Meter mehr sind das? Wie viel Prozent der Diagonale beträgt der Mehrweg?`,
@@ -115,10 +117,10 @@ export const m09anw01 = familie('M09-ANW-01', 'RS-M9-LB3', 9, [
     },
     'chance-und-wahrscheinlichkeit': (r) => {
       const [a, b] = ziehe(r, (t) => [t.int(1, 9), t.int(1, 9)] as const, ([p, q]) => p !== q && ggt(p, q) === 1);
-      const was = r.pick(['einen Sieg der Heimmannschaft', 'einen Gewinn beim Losen', 'einen trockenen Wandertag'] as const);
+      const was = r.pick(a < b ? ['einen Sieg der Heimmannschaft', 'einen Gewinn beim Losen', 'einen trockenen Wandertag'] : ['einen Sieg der Heimmannschaft', 'einen trockenen Wandertag']);
       return {
         params: { a, b, was },
-        text: `Die Chancen für ${was} stehen ${a} zu ${b}. Das heißt: Auf ${a === 1 ? 'einen günstigen Fall' : `${a} günstige Fälle`} ${b === 1 ? 'kommt ein ungünstiger' : `kommen ${b} ungünstige`}. Gib die Wahrscheinlichkeit als Bruch an.`,
+        text: `Die Chancen für ${was} stehen ${a} zu ${b}. Das heißt: Auf ${a === 1 ? 'einen günstigen Fall' : `${a} günstige Fälle`} ${b === 1 ? 'kommt ein ungünstiger' : `kommen ${b} ungünstige`}. Alle Fälle sind gleich wahrscheinlich. Gib die Wahrscheinlichkeit als Bruch an.`,
         antwort: bruchwert(a, a + b),
         tipps: ['Wie viele Fälle sind es insgesamt?', 'Im Nenner steht die Anzahl aller Fälle, nicht die der ungünstigen.'],
         loesung: [['Alle Fälle:', `${a} + ${b} = ${a + b}`], ['Wahrscheinlichkeit:', `P(E) = \\tfrac{${a}}{${a + b}}`]],
@@ -127,12 +129,13 @@ export const m09anw01 = familie('M09-ANW-01', 'RS-M9-LB3', 9, [
   },
   {
     'gewinn-ab-wann': (r) => {
-      const [v, m, f] = ziehe(r, (t) => [t.int(1, 6), t.int(2, 5), t.int(24, 180)] as const, ([, g, k]) => k % 2 === 0 && k / g >= 10);
+      // Materialkosten und Gewinn je Stück passen zur Ware.
+      const [wer, stueck, v0, v1, m0, m1] = r.pick([
+        ['Eine Schülerfirma bedruckt Taschen.', 'Tasche', 2, 5, 2, 5], ['Eine Klasse verkauft selbst gebaute Vogelhäuser.', 'Vogelhaus', 5, 9, 4, 8], ['Eine Schülerfirma stellt Kerzen her.', 'Kerze', 1, 3, 2, 4],
+      ] as const);
+      const [v, m, f] = ziehe(r, (t) => [t.int(v0, v1), t.int(m0, m1), t.int(24, 180)] as const, ([, g, k]) => k % 2 === 0 && k / g >= 10);
       const p = v + m;
       const x = Math.floor(f / m) + 1;
-      const [wer, stueck] = r.pick([
-        ['Eine Schülerfirma bedruckt Taschen.', 'Tasche'], ['Eine Klasse verkauft selbst gebaute Vogelhäuser.', 'Vogelhaus'], ['Eine Schülerfirma stellt Kerzen her.', 'Kerze'],
-      ] as const);
       const [jeS, mehrzahl] = { Tasche: ['jede Tasche', 'Taschen'], Vogelhaus: ['jedes Vogelhaus', 'Vogelhäuser'], Kerze: ['jede Kerze', 'Kerzen'] }[stueck] as [string, string];
       const [K, E] = [summe([v, 'x'], [f, '']), `${p}x`];
       return {

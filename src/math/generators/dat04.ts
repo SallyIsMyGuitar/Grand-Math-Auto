@@ -21,13 +21,15 @@ interface Kontext {
   readonly zeilen: readonly [string, string];
   readonly spalten: readonly [string, string];
   readonly ding: string;
+  /** Kleinste und größte sinnvolle Gesamtzahl. */
+  readonly gesamt: readonly [number, number];
   /** Beschreibung eines Feldes in Worten (Zeile z, Spalte s; 2 = gesamt). */
   readonly feld: (z: number, s: number) => string;
 }
 
-function kontext(id: string, einleitung: string, zeilen: [string, string], spalten: [string, string], ding: string, zw: [string, string], sw: [string, string], alle: string): Kontext {
+function kontext(id: string, einleitung: string, zeilen: [string, string], spalten: [string, string], ding: string, zw: [string, string], sw: [string, string], alle: string, gesamt: readonly [number, number]): Kontext {
   return {
-    id, einleitung, zeilen, spalten, ding,
+    id, einleitung, zeilen, spalten, ding, gesamt,
     feld: (z, s) => {
       if (z === 2 && s === 2) return `${alle} insgesamt`;
       if (z === 2) return `${alle}, die ${sw[s]}`;
@@ -38,10 +40,10 @@ function kontext(id: string, einleitung: string, zeilen: [string, string], spalt
 }
 
 const KONTEXTE: readonly Kontext[] = [
-  kontext('haustier', 'In der Klasse 7c wurde gefragt, wer ein Haustier hat.', ['Mädchen', 'Jungen'], ['mit Haustier', 'ohne Haustier'], 'Kinder', ['Mädchen', 'Jungen'], ['ein Haustier haben', 'kein Haustier haben'], 'Kinder'),
-  kontext('schwimmen', 'Im Schwimmkurs des Freibads wurde notiert, wer schon schwimmen kann.', ['Kinder', 'Erwachsene'], ['Schwimmer', 'Nichtschwimmer'], 'Personen', ['Kinder', 'Erwachsene'], ['schwimmen können', 'nicht schwimmen können'], 'Personen'),
-  kontext('fahrrad', 'An der Schule wurde gezählt, wer mit dem Fahrrad kommt.', ['7. Klassen', '8. Klassen'], ['mit Fahrrad', 'ohne Fahrrad'], 'Kinder', ['Kinder der 7. Klassen', 'Kinder der 8. Klassen'], ['mit dem Fahrrad kommen', 'nicht mit dem Fahrrad kommen'], 'Kinder'),
-  kontext('verein', 'Im Sportverein spielt jedes Kind entweder Fußball oder Handball.', ['Mädchen', 'Jungen'], ['Fußball', 'Handball'], 'Kinder', ['Mädchen', 'Jungen'], ['Fußball spielen', 'Handball spielen'], 'Kinder'),
+  kontext('haustier', 'In der Klasse 7c wurde gefragt, wer ein Haustier hat.', ['Mädchen', 'Jungen'], ['mit Haustier', 'ohne Haustier'], 'Kinder', ['Mädchen', 'Jungen'], ['ein Haustier haben', 'kein Haustier haben'], 'Kinder', [18, 32]),
+  kontext('schwimmen', 'Im Schwimmkurs des Freibads wurde notiert, wer schon schwimmen kann.', ['Kinder', 'Erwachsene'], ['Schwimmer', 'Nichtschwimmer'], 'Personen', ['Kinder', 'Erwachsene'], ['schwimmen können', 'nicht schwimmen können'], 'Personen', [8, 40]),
+  kontext('fahrrad', 'Auf dem Pausenhof wurden Kinder gefragt, ob sie mit dem Fahrrad zur Schule kommen.', ['7. Klassen', '8. Klassen'], ['mit Fahrrad', 'ohne Fahrrad'], 'Kinder', ['Kinder der 7. Klassen', 'Kinder der 8. Klassen'], ['mit dem Fahrrad kommen', 'nicht mit dem Fahrrad kommen'], 'Kinder', [20, 76]),
+  kontext('verein', 'Im Sportverein spielt jedes Kind entweder Fußball oder Handball.', ['Mädchen', 'Jungen'], ['Fußball', 'Handball'], 'Kinder', ['Mädchen', 'Jungen'], ['Fußball spielen', 'Handball spielen'], 'Kinder', [20, 76]),
 ];
 
 type Gitter = number[][]; // 3 × 3, Index 2 = Summe
@@ -117,6 +119,7 @@ function aufgabe(rand: RandomSource, variant: string, anzahlUnbekannt: number, t
   for (let versuch = 0; versuch < 200; versuch++) {
     const k = rand.pick(KONTEXTE);
     const g = tafel(rand);
+    if (g[2]![2]! < k.gesamt[0] || g[2]![2]! > k.gesamt[1]) continue;
     const gewaehlt = waehle(rand, ZELLEN.map(([z, s]) => key(z, s)), anzahlUnbekannt);
     const ziel = gewaehlt[0]!;
     const unbekannt = new Set(ausText ? ZELLEN.map(([z, s]) => key(z, s)).filter((x) => !new Set(gewaehlt.slice(1)).has(x) || x === ziel) : gewaehlt);

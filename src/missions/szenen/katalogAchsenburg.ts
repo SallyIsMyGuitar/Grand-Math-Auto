@@ -7,6 +7,7 @@ import type { GeneratorId } from '../../math/types';
 import type { Einkleider, Szene } from './einkleidung';
 import { satz, SZENEN as SZENEN_BASIS } from './katalog';
 import { SZENEN_WELTEN } from './katalogWelten';
+import { inEinheit } from './katalogWurzelburg';
 
 /** Bisherige Szene mit nur einer ihrer Familien (`behalten`), ergänzt um die neue Familie. */
 export function mit(bisher: string, name: string, behalten: GeneratorId, neu: Szene['einkleider']): Szene {
@@ -45,7 +46,7 @@ export const SZENEN_ACHSENBURG: Readonly<Record<string, Szene>> = {
   'ab-gueterbahnhof': mit('lager', 'Güterbahnhof', 'M06-GEO-06', { 'M08-RAU-01': satz('Herr Waggon zeichnet seine Kisten im Schrägbild.', 'Auf dem Ladeplan ist eine Kiste im Schrägbild zu sehen.') }),
   'ab-bank': mit('bank', 'Bank', 'M05-INT-01', { 'M07-ZIN-01': satz('Frau Konto erklärt am Schalter, wie Zinsen entstehen.', 'In der Bank liegt ein Beispiel zum Sparen aus.') }),
   'ab-hotel': mit('hotel', 'Hotel Nullstelle', 'M05-KOM-01', { 'M08-FKT-01': satz('Zu jedem Gast gehört genau ein Zimmer. So merkt sich Herr Schlüssel, was eine Funktion ist.', 'An der Rezeption liegt ein Rätsel zu Funktionen.') }),
-  'ab-rittersaal': mit('rittersaal', 'Burg Achsenburg', 'M05-GEO-03', { 'M08-DRE-01': satz('Die Balken im Dach der Burg bilden Dreiecke.', 'Frau Zinne untersucht einen dreieckigen Giebel.') }),
+  'ab-rittersaal': mit('rittersaal', 'Burg Achsenburg', 'M05-GEO-03', { 'M08-DRE-01': inEinheit('m', 'Die Balken im Dach der Burg bilden Dreiecke.', 'Frau Zinne untersucht einen dreieckigen Giebel.') }),
   'ab-verlies': mit('verlies', 'Burgverlies', 'M06-ALG-01', { 'M08-POT-01': satz('In die Mauer des Verlieses ist ein Term mit Potenzen geritzt.', 'Herr Meißel legt eine alte Rechnung im Stein frei.') }),
   'ab-seilbahn': mit('seilbahn', 'Standseilbahn', 'M05-DAT-03', { 'M08-GER-01': satz('Die Bahn hat überall dieselbe Steigung, wie eine Gerade.', 'Herr Seil zeichnet den Hang als Gerade.') }),
   'ab-fernrohr': mit('sterne', 'Fernrohr', 'M05-GRO-04', { 'M08-EXT-01': satz('Jeder Stern hat auf seiner Bahn einen höchsten Punkt, manche Terme auch.', 'Frau Linse sucht den Extremwert eines Terms.') }),
@@ -69,7 +70,7 @@ export const SZENEN_ACHSENBURG: Readonly<Record<string, Szene>> = {
   'ab-parkcafe': mit('eisdiele', 'Parkcafé', 'M05-GRO-05', { 'M08-ALG-01': satz('Kakao zu Kakao, Schorle zu Schorle: So fasst Herr Tablett auch Terme zusammen.', 'Auf dem Bestellblock steht ein Term.') }),
   'ab-sportheim': mit('vereinsheim', 'Sportheim', 'M05-INT-01', { 'M08-EXT-01': satz('Jeder hohe Ball hat einen höchsten Punkt. Frau Eckfahne sucht solche Punkte auch bei Termen.', 'An der Taktiktafel steht ein quadratischer Term.') }),
   'ab-fliesen': mit('fliesen', 'Fliesenhandel', 'M06-GEO-04', { 'M08-VIE-01': satz('Herr Fuge sortiert Fliesen nach ihrer Form.', 'Eine Kundin beschreibt am Telefon eine Fliese.') }),
-  'ab-baumarkt': mit('baumarkt', 'Baumarkt', 'M06-GEO-05', { 'M08-DRE-02': satz('Frau Schraubzwinge baut einen dreieckigen Rahmen aus Latten.', 'Für ein Dreieck aus Holz fehlt auf dem Bauplan noch etwas.') }),
+  'ab-baumarkt': mit('baumarkt', 'Baumarkt', 'M06-GEO-05', { 'M08-DRE-02': inEinheit('dm', 'Frau Schraubzwinge baut einen dreieckigen Rahmen aus Latten.', 'Für ein Dreieck aus Holz fehlt auf dem Bauplan noch etwas.') }),
   'ab-uhrwerk': mit('uhrwerk', 'Uhrwerk im Rathausturm', 'M05-WIN-01', { 'M07-IND-01': zuordnungen('Halb so viele Zähne, doppelt so viele Umdrehungen: Frau Unruh kennt solche Zusammenhänge.', 'Zwischen den Zahnrädern hängt eine Tafel mit Zuordnungen.') }),
   'ab-mosaik': mit('fliesen', 'Fliesenmosaik-Hof', 'M06-SYM-01', { 'M07-WIN-02': satz('Frau Splitt schneidet eine Fliese zu und braucht noch einen Winkel.', 'Im Mosaik fehlt ein Stück. Sein Winkel lässt sich berechnen.') }),
   'ab-requisiten': mit('requisiten', 'Requisitenkeller', 'M05-KOM-01', { 'M07-PRO-01': ware(['Ein Samtmantel', 40, 200], ['Eine Ritterrüstung', 200, 800], ['Eine Nebelmaschine', 80, 400], ['Eine Perücke', 20, 100]) }),

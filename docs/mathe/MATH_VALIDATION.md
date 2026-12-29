@@ -181,3 +181,16 @@ Geprüft wird mit `validateTaskAnswer`; Rohformat und Regeln:
 | `number` mit `eingabe.art = 'gegenbeispiel'` und `mehrAls` | Zahl | Zusätzlich muss die Zahl größer als `mehrAls` sein, damit sie die Voraussetzung der Behauptung erfüllt. |
 
 Gibt es mehrere schlüssige Belegungen, stehen alle in `zulaessig`; der Aufgabentext weist darauf hin (AK4). Die Musterlösung zeigt die ganze Begründung.
+
+## Anzahlen und gemessene Größen beim Schätzen (QM-E1, 28.12.2026)
+Jede Schätzaufgabe gibt in ihren Daten an, ob eine **Anzahl** (Personen, Fahrzeuge, Schritte …) oder eine **gemessene Größe** (Länge, Masse, Zeitdauer …) gesucht ist. Der Aufgabentext wird dafür nie ausgewertet.
+
+| Gesucht | Eingabe | Ergebnis |
+|---|---|---|
+| Anzahl, Bereich enthält 750 | 750 oder 750,0 | correct |
+| Anzahl | 750,5 | needs_form mit Hinweis auf eine ganze Zahl |
+| Größe | Dezimalzahl im Bereich | correct |
+
+Eingaben werden nicht gerundet. Der Bereich folgt aus den Annahmen in Hinweis und Musterlösung (QM-E2). Tests: `tests/unit/eingabepruefung.test.ts`, `tests/unit/qualitaet-gen56.test.ts`.
+
+**Denkanstöße (QM-E6):** `src/math/rueckmeldung.ts` ergänzt bei `incorrect` einen Text je Aufgabenfamilie und bei eindeutig erkennbaren Fehlern eine genauere Meldung. Das Prüfergebnis bleibt unverändert.

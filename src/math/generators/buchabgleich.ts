@@ -112,11 +112,11 @@ export const m08sac01 = familie('M08-SAC-01', 'RS-M8-LB3', 8, [
       const [v, w, d, t] = ziehe(r, (q) => {
         const [zuFuss, rad, vorsprung] = [10 * q.int(6, 10), 10 * q.int(18, 30), q.int(4, 18)] as const;
         return [zuFuss, rad, vorsprung, (zuFuss * vorsprung) / (rad - zuFuss)] as const;
-      }, ([, , vor, zeit]) => Number.isInteger(zeit) && zeit >= 2 && zeit !== vor);
+      }, ([, rad, vor, zeit]) => Number.isInteger(zeit) && zeit >= 2 && zeit !== vor && rad * zeit <= 4000);
       const [a, b] = r.pick([['Mia', 'Jonas'], ['Emir', 'Lena'], ['Clara', 'Ben']] as const);
       return {
         params: { v, w, d, t, einheit: 'min' },
-        text: `${a} geht zu Fuß zur Schule und legt in jeder Minute ${v} m zurück. ${d} Minuten später fährt ${b} mit dem Rad auf demselben Weg los und schafft ${w} m in jeder Minute. Nach wie vielen Minuten Fahrt holt ${b} ${a} ein?`,
+        text: `${a} geht zu Fuß zur Schule und legt in jeder Minute ${v} m zurück. ${d} Minuten später fährt ${b} mit dem Rad auf demselben Weg los und schafft ${w} m in jeder Minute. Der Schulweg ist so lang, dass ${b} ${a} unterwegs einholt. Nach wie vielen Minuten Fahrt holt ${b} ${a} ein?`,
         antwort: zahl(t),
         tipps: [`Bezeichne die Fahrzeit von ${b} in Minuten mit x. Wie lange ist ${a} dann schon unterwegs?`, ['Beim Einholen haben beide denselben Weg zurückgelegt:', `${w}x = ${v}(x + ${d})`]],
         loesung: [

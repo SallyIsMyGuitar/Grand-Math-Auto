@@ -23,6 +23,9 @@ interface Rechnung {
   readonly tipps: readonly [Zeile, Zeile];
 }
 
+/** Offene Frage: Weil auch „Alle Zeilen sind richtig.“ stimmen kann, darf der Text keinen Fehler voraussetzen. */
+const PRUEFFRAGE = 'Prüfe die Rechnung. Sind alle Zeilen richtig? Falls nicht, wähle die erste fehlerhafte Zeile aus.';
+
 /** Etwa jede fünfte Rechnung ist richtig: Auch „kein Fehler“ muss eine ernsthafte Möglichkeit sein. */
 function rechnungPruefen(r: RandomSource, a: Rechnung): Entwurf {
   const fehlweg = r.int(1, 5) === 1 ? null : r.pick(a.fehlwege);
@@ -33,7 +36,7 @@ function rechnungPruefen(r: RandomSource, a: Rechnung): Entwurf {
   const optionen = [...zeilen.map((_, i) => ({ text: `Zeile ${i + 1}`, correct: fehlweg?.zeile === i + 1 })), { text: 'Alle Zeilen sind richtig.', correct: fehlweg === null }];
   return {
     params: { ...a.params, fehlerzeile: fehlweg?.zeile ?? 0, zeilen: zeilen.join(' ; '), start: a.start ?? '' },
-    text: `${a.text} Prüfe die Rechnung: In welcher Zeile steckt ein Fehler?`,
+    text: `${a.text} ${PRUEFFRAGE}`,
     formel: `\\begin{aligned} ${reihe.join(' \\\\ ')} \\end{aligned}`,
     ...(a.figur ? { figur: a.figur } : {}),
     antwort: { art: 'auswahl', optionen, geordnet: true },

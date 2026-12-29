@@ -7,7 +7,7 @@ const LB5 = 'RS-M6-LB5';
 /** Linearer Term ax + b. */
 const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
 /** Einsetzen von x in ax + b, ausgeschrieben: 3 · (−2) + 5. */
-const eingesetzt = (a: number, b: number, x: number): string => `${a === 1 ? '' : a === -1 ? '-' : `${a} \\cdot `}${a === 1 ? x : kl(x)}${b === 0 ? '' : ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}`}`;
+const eingesetzt = (a: number, b: number, x: number): string => `${a === 1 || (a === -1 && x === 0) ? '' : a === -1 ? '-' : `${a} \\cdot `}${a === 1 ? x : kl(x)}${b === 0 ? '' : ` ${b < 0 ? '-' : '+'} ${Math.abs(b)}`}`;
 const G = { N: '\\mathbb{N}', Z: '\\mathbb{Z}', Q: '\\mathbb{Q}' } as const;
 const GTEXT = { N: 'ℕ', Z: 'ℤ', Q: 'ℚ' } as const;
 const mengeTex = (l: readonly number[]): string => `\\{${l.join(';\\ ')}\\}`;
@@ -36,6 +36,13 @@ const SACH = [
   ['x ist die Anzahl der verkauften Eintrittskarten an einem Tag, an dem mindestens eine Karte verkauft wurde.', 'N', 'Karten werden nur ganz verkauft. Es kommen also nur natürliche Zahlen vor.'],
   ['x ist die Nummer des Stockwerks in einem Haus. Das Erdgeschoss hat die Nummer 0, Kellergeschosse haben negative Nummern.', 'Z', 'Es kommen auch die Null und negative ganze Zahlen vor, aber keine Brüche.'],
   ['x ist eine Temperatur in °C, die auf Zehntel genau gemessen wird.', 'Q', 'Es kommen auch negative Zahlen und Dezimalzahlen vor.'],
+  ['x ist die Anzahl der Bücher in einem Paket. Im Paket ist mindestens ein Buch.', 'N', 'Anzahlen von Büchern sind ganzzahlig. Weil mindestens ein Buch dabei ist, kommt die Null nicht vor.'],
+  ['x ist die Anzahl der Tore einer Mannschaft in einem Spiel, in dem sie mindestens ein Tor geschossen hat.', 'N', 'Tore werden ganz gezählt. Weil mindestens ein Tor gefallen ist, kommt die Null nicht vor.'],
+  ['x ist der Punktestand bei einem Quiz. Es gibt nur ganze Punkte. Der Spielstand beginnt bei 0 und kann auch negativ werden.', 'Z', 'Es kommen auch die Null und negative ganze Zahlen vor, aber keine Brüche.'],
+  ['x ist die Tordifferenz einer Mannschaft: geschossene Tore minus Gegentore.', 'Z', 'Die Differenz kann positiv, null oder negativ sein. Brüche kommen nicht vor.'],
+  ['x gibt an, um wie viele Felder eine Spielfigur vorrückt. Muss sie zurück, ist x negativ. Bleibt sie stehen, ist x = 0.', 'Z', 'Es kommen auch die Null und negative ganze Zahlen vor, aber keine Brüche.'],
+  ['x ist die Höhe eines Ortes in Metern über dem Meeresspiegel. Sie wird auf Zehntelmeter genau angegeben und ist unter dem Meeresspiegel negativ.', 'Q', 'Es kommen auch negative Zahlen und Dezimalzahlen vor.'],
+  ['x ist die Änderung eines Wasserstands in Metern, auf Hundertstel genau gemessen. Sinkt das Wasser, ist x negativ.', 'Q', 'Es kommen auch negative Zahlen und Dezimalzahlen vor.'],
   ['x ist der Kontostand in Euro. Er kann auch negativ sein und Centbeträge enthalten.', 'Q', 'Es kommen auch negative Zahlen und Dezimalzahlen vor.'],
 ] as const;
 

@@ -5,6 +5,7 @@ Dieses Dokument beschreibt, wie Grand Math Auto geprüft wird: Testebenen, Build
 ## Ebenen
 - Unit (Vitest): Generatoren, Antwortvalidierung, Missionszustände, XP/Ränge/Sterne, Spielstandscode, Verkehr, Fußgänger, Innenräume, Kartendaten und Asset-Pipeline.
 - Generatorprüfung: feste Seeds, Grenzwerte, Zufallsstichproben und unabhängige mathematische Referenzfälle; keine unzulässigen Parameter oder falschen Lösungen. Prüfanzahl je Familie im Test festgelegt.
+- Unabhängige Kontrollrechnung (QM-1): `tests/unit/kontrolle-*.test.ts` berechnet Antworten aus Aufgabentext und Abbildung mit eigenen Formeln, prüft Auswahlmöglichkeiten auf Eindeutigkeit und rechnet alle Kernaufgaben nach. Diese Dateien nutzen keine Rechenfunktionen der Generatoren.
 - Browser (Playwright): Start und Weltenauswahl, HUD, Steuerung, Dialoge, Aufträge mit Hinweisen und Musterlösung, Abenteuerbuch, Spielstandscode, Gebäude, Fokus/Pause, Tastatur und Touch. WebKit-Emulation ersetzt kein echtes iPad.
 - Manuell: echte Schüler-iPads, Safari, Querformat, Mehrfingertouch, Bildschirmtastatur, Leistung und Ladezeit. Desktop ergänzend.
 - Fachreview: Prüfvorlagen je Auftrag (`scripts/pruefvorlage.mjs`), Gesamtbestand je Welt und Q01–Q18 (`scripts/fachfreigabe.mjs`) und fachliche Freigabe durch den Game Director.
@@ -19,6 +20,9 @@ Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; ke
 - `npm run check`: Typprüfung, Unit-Tests, Build.
 - `GMA_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e:chromium` (bzw. `:canvas`, `:webkit`) nach `npm run build:e2e`.
 - `GMA_DAUER_MIN=30 npm run test:dauer`: Dauertest in einem Tab über alle vier Welten (Orte abfahren, Aufträge lösen, Code kopieren), am Ende Neuladen und Laden in einem neuen Tab. Läuft im glatten Stil wie die ausgelieferte Fassung und vergleicht JS-Speicher, DOM-Knoten, Listener, Texturen und berechneten Texturspeicher mit Runde 2. Nicht in der CI; `GMA_DAUER_BERICHT=<Datei>` schreibt die Messwerte. Aussagekräftig für Lecks und Spielstandsverlust, nicht für Grafikspeicher oder Bildrate eines iPads.
+
+- `GMA_SPIELTEST_MIN=31 npm run test:spieltest`: automatisierter Spieltest über alle vier Welten mit den regulären Missionsinhalten (Lehrkräfte ansprechen, Aufträge, falsche Antworten, Hinweise, Musterlösung, Spezialmissionen, Abenteuerbuch, Spielstandscode, Weltenwechsel). Ergebnis mit Bildern und Protokoll in `GMA_SPIELTEST_AUSGABE`. Läuft nicht in der CI.
+- `node scripts/aufgabenvielfalt.mjs --seeds=100 [--rezept=<id>] [--teil=1/4] [--bericht=<datei>]`: misst Wiederholungen und Varianten je Auftrag.
 
 ## Builds und Browser-Projekte (bitte nicht vermischen)
 | Variante | Befehl / Projekt | Inhalt | Wofür |

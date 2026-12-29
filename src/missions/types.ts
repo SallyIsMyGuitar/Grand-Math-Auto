@@ -36,6 +36,11 @@ export interface RecipeEntry {
    * passende Varianten). Ohne Angabe bleibt die Aufgabe unverändert.
    */
   readonly szene?: string;
+  /**
+   * QM-D1: feste Kernaufgabe einer Geschichte (`src/missions/kernaufgaben`) statt einer erzeugten Aufgabe. Sie greift die
+   * Zahlen der Handlung auf, kommt in der Aufgabenfolge genau einmal und nach den erzeugten Aufgaben vor.
+   */
+  readonly kern?: string;
 }
 
 /**

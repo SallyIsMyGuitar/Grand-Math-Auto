@@ -223,6 +223,8 @@ function dreieckBeides(rand: RandomSource): ZwDraft {
   let recht: [boolean, boolean, boolean] = [false, false, false];
   let seiten: { von: string; bis: string; text: string }[];
   let begruendung: string;
+  /** Angegebene Maße; sie gehören zur Aufgabe und unterscheiden sie von anderen Dreiecken derselben Art. */
+  let masse: number[];
   if (k === 'recht-ungleich') {
     const [p, q, r] = rand.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13]] as const);
     // rechter Winkel bei C: a = |BC| = p, b = |CA| = q, c = |AB| = r
@@ -231,17 +233,20 @@ function dreieckBeides(rand: RandomSource): ZwDraft {
     recht = [false, false, true];
     seiten = [{ von: 'B', bis: 'C', text: `${p} cm` }, { von: 'C', bis: 'A', text: `${q} cm` }, { von: 'A', bis: 'B', text: `${r} cm` }];
     begruendung = `Bei C liegt ein rechter Winkel; die Seiten ${p} cm, ${q} cm und ${r} cm sind verschieden lang.`;
+    masse = [p, q, r];
   } else if (k === 'gleichseitig') {
     const x = rand.int(3, 7);
     pts = dreieckAusSeiten(x, x, x, dreh);
     winkelTexte = ['60°', '60°', '60°'];
     seiten = [{ von: 'B', bis: 'C', text: `${x} cm` }, { von: 'C', bis: 'A', text: `${x} cm` }, { von: 'A', bis: 'B', text: `${x} cm` }];
     begruendung = 'Alle drei Seiten sind gleich lang.';
+    masse = [x, x, x];
   } else {
     // gleichschenklig mit Spitze C: α = β
     const spitze = k === 'gs-recht' ? 90 : k === 'gs-spitz' ? rand.pick([30, 40, 50, 70, 80]) : rand.pick([100, 110, 120, 130, 140]);
     const basisW = (180 - spitze) / 2;
     const schenkel = rand.int(4, 7);
+    masse = [schenkel, schenkel, spitze];
     const c = 2 * schenkel * Math.sin(((spitze / 2) * Math.PI) / 180);
     pts = dreieckAusSeiten(schenkel, schenkel, c, dreh);
     winkelTexte = [`${basisW}°`, `${basisW}°`, k === 'gs-recht' ? null : `${spitze}°`];
@@ -252,7 +257,7 @@ function dreieckBeides(rand: RandomSource): ZwDraft {
   const falsch = waehle(rand, (Object.keys(KOMBI_TEXT) as Kombi[]).filter((x) => x !== k), 3);
   return {
     variant: 'dreieck-seiten-und-winkel',
-    params: { kombi: k, dreh },
+    params: { kombi: k, masse, dreh },
     prompt: 'Wähle aus: Welche Bezeichnung passt zum Dreieck ABC? Achte auf die Seiten und auf die Winkel.',
     figure: skizze({ punkte: pts, polygone: [{ punkte: ['A', 'B', 'C'], flaeche: true }], winkel: dreiecksWinkel(winkelTexte, recht).filter((w) => w.beschriftung !== null || w.recht), streckenText: seiten }),
     antwort: { art: 'auswahl', optionen: optionen(`Das Dreieck ist ${KOMBI_TEXT[k]}.`, falsch.map((x) => `Das Dreieck ist ${KOMBI_TEXT[x]}.`)) },

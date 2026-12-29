@@ -91,7 +91,7 @@ function anzahlDreieck(rand: RandomSource): ZwDraft {
 function achseHalbiert(rand: RandomSource): ZwDraft {
   const fall = rand.pick(['basiswinkel', 'basiswinkel', 'spitze', 'basis', 'rechtwinklig'] as const);
   if (fall === 'rechtwinklig') {
-    const a = rand.int(3, 9);
+    const a = rand.int(3, 18);
     return {
       variant: 'basiswinkel-45',
       params: { a },
@@ -126,7 +126,7 @@ function achseHalbiert(rand: RandomSource): ZwDraft {
       solution: [satz('Die Symmetrieachse halbiert den Winkel an der Spitze.'), { text: 'Teilwinkel:', formula: `${g}^\\circ : 2 = ${g / 2}^\\circ` }],
     };
   }
-  const c = rand.int(3, 15) * 2;
+  const c = rand.int(2, 30) * 2;
   return {
     variant: 'basis-halbiert',
     params: { c },

@@ -128,7 +128,7 @@ function bildpunktWaehlen(rand: RandomSource): ZwDraft {
 }
 
 function strecke(rand: RandomSource): ZwDraft {
-  const k = rand.int(2, 12);
+  const k = rand.int(2, 25);
   return {
     variant: 'abstand-bildpunkt',
     params: { k },

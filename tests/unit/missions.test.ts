@@ -302,7 +302,7 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
     expect(fps(generateMissionTasks(TEACHER, 'k', fake))).toEqual(fps(tasks));
   });
 
-  it('bricht bei erschöpftem Aufgabenraum nach genau 20 Versuchen der zweiten Aufgabe mit space_exhausted ab', () => {
+  it('bricht bei erschöpftem Aufgabenraum nach genau 40 Versuchen der zweiten Aufgabe mit space_exhausted ab', () => {
     const calls: string[] = [];
     // Jeder Versuch liefert denselben Fingerprint: Aufgabe 0 gelingt sofort, Aufgabe 1 kollidiert immer.
     const colliding = (id: string, level: 1 | 2 | 3, seed: string): MathTask => {
@@ -318,8 +318,8 @@ describe('Aufgabengenerierung (P2.3.1-B)', () => {
     expect(error).toBeInstanceOf(MissionGenerationError);
     expect((error as MissionGenerationError).reason).toBe('space_exhausted');
     expect(calls.filter((x) => x.includes('#0#'))).toHaveLength(1);
-    expect(calls.filter((x) => x.includes('#1#'))).toHaveLength(20); // fester Sollwert, nicht MAX_ATTEMPTS_PER_TASK
-    expect(calls).toHaveLength(21);
+    expect(calls.filter((x) => x.includes('#1#'))).toHaveLength(40); // fester Sollwert, nicht MAX_ATTEMPTS_PER_TASK
+    expect(calls).toHaveLength(41);
   });
 
   it('meldet Generatorfehler und startet keine unvollständige Mission', () => {

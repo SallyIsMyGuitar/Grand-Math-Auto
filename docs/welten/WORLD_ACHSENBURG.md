@@ -83,22 +83,22 @@ Festgelegt wird die Größe erst nach dem offenen iPad-Test zum Grafikspeicher (
 ## 6. Lehrkraftstandorte
 | Lehrkraft | Spezialgebiet in Achsenburg | Fester Standort im Freien | Stadtbereich |
 |---|---|---|---|
-| Herr Pfeil | Vertiefung Vektoren und Koordinaten | Güterbahnhof | Bahnhofsviertel |
-| Herr Zins | Vertiefung Zinsrechnung | Bank | Bahnhofsviertel |
+| Herr Pfeil | Vektoren, Punkte und Geraden | Güterbahnhof | Bahnhofsviertel |
+| Herr Zins | Prozente und Zinsen | Bank | Bahnhofsviertel |
 | Herr Winkel | Dreiecke: Existenz und Kongruenz | Burghof | Burgberg |
-| Frau Zirkel | Dreieckskonstruktionen | Aussichtspunkt | Burgberg |
-| Herr Gerade (neu) | Funktionen und Ursprungsgeraden | Weinbergterrassen | Weinberge |
+| Frau Zirkel | Konstruktionen an Dreieck und Kreis | Aussichtspunkt | Burgberg |
+| Herr Gerade (neu) | Funktionen und Geraden | Weinbergterrassen | Weinberge |
 | Frau Zufall | Zufallsexperimente, Vierfeldertafel, Baumdiagramm | Losbude | Jahrmarkt und Messe |
 | Herr Unbekannt | Terme, Gleichungen mit Produkten | Rathaus | Altstadt |
-| Herr Komma | Relative Häufigkeit | Kaufhaus | Altstadt |
+| Herr Komma | Relative Häufigkeit und Prozente | Kaufhaus | Altstadt |
 | Frau Bruchmann | Bruchterme und Bruchgleichungen | Café | Altstadt |
 | Herr Ziffer | Potenzen in Produkten | Schulzentrum | Gitterviertel |
 | Herr Binom (neu) | Ausmultiplizieren, Ausklammern, binomische Formeln | Druckerei | Gitterviertel |
-| Frau Maß | Vertiefung Größen und Flächen | Kieswerk | Baggersee und Kieswerk |
+| Frau Maß | Flächeninhalte von Vielecken | Kieswerk | Baggersee und Kieswerk |
 | Frau Kehrwert | Funktionsbegriff | Gärtnerei | Baggersee und Kieswerk |
-| Frau Scheitel (neu) | Extremwerte quadratischer Terme | Sportplatz | Stadtpark und Sportplatz |
-| Frau Raute (neu) | Vierecke | Fliesenhandel | Gewerbegebiet |
-| Frau Kubik | Schrägbilder von Prismen und Pyramiden | Baumarkt | Gewerbegebiet |
+| Frau Scheitel (neu) | Extremwerte quadratischer Terme, binomische Formeln | Sportplatz | Stadtpark und Sportplatz |
+| Frau Raute (neu) | Vierecke und Winkel | Fliesenhandel | Gewerbegebiet |
+| Frau Kubik | Schrägbilder und Oberflächen von Prismen und Pyramiden | Baumarkt | Gewerbegebiet |
 
 Verteilung: Altstadt 3, Bahnhofsviertel 2, Burgberg 2, Gitterviertel 2, Baggersee 2, Gewerbegebiet 2, Weinberge 1, Jahrmarkt 1, Stadtpark 1. Die Namen der vier neuen Lehrkräfte sind vorläufig (AB-E2), ebenso die der Termstadt-Neuen (W-E5). Fachliche Zuordnung: `docs/mathe/CURRICULUM_ACHSENBURG.md` Abschnitt 4.
 

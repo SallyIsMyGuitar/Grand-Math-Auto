@@ -79,7 +79,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: 'RS-M5-LB4',
     title: 'Größen und Maßstab',
     description:
-      'Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab. Dazu kommen Hohlmaße und Schätzaufgaben.',
+      'Frau Maß hat alles genau vermessen: Wähle passende Einheiten, rechne Größen um, rechne mit ihnen und arbeite mit dem Maßstab. Dazu kommen Hohlmaße, Fahrzeiten und Schätzaufgaben.',
     stage: 1,
     pool: recipeEntries(
       [
@@ -136,7 +136,7 @@ export const missionRecipes: readonly MissionRecipe[] = [
     topicId: 'RS-M6-LB5',
     title: 'Terme und Gleichungen',
     description:
-      'Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen. Dazu kommen Wertetabellen und Lösungsmengen.',
+      'Herr Unbekannt hat Rätsel mit Variablen für dich: Berechne Termwerte, finde gleichwertige Terme und löse einfache Gleichungen. Dazu kommen Wertetabellen, Lösungsmengen und Muster.',
     stage: 1,
     pool: recipeEntries(
       [

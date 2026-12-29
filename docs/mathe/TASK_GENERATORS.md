@@ -1,5 +1,5 @@
 # Aufgabengeneratoren
-Status: Generatorvertrag und Beschreibung der Generatorfamilien (129 in allen vier Welten). Die Aufgaben aller Familien sind fachlich freigegeben (97 mit FF-F4, 32 mit GK-F1); danach geänderte Aufgaben in `M05-GW-08`, `M06-GW-08` und `M06-GW-17` erneut mit CR-F1; Kompetenzen und Aufträge haben einen eigenen Stand, siehe `README.md`, „Prüfstand“. Die Statusabschnitte unten geben den Stand ihres Datums wieder.
+Status: Generatorvertrag und Beschreibung der Generatorfamilien (150 in allen vier Welten). Die Aufgaben aller Familien sind fachlich freigegeben (97 mit FF-F4, 32 mit GK-F1, 8 mit LA-F1, 13 mit BU-F1; Änderungen aus QM-1 mit QM-F1); danach geänderte Aufgaben in `M05-GW-08`, `M06-GW-08` und `M06-GW-17` erneut mit CR-F1; Kompetenzen und Aufträge haben einen eigenen Stand, siehe `README.md`, „Prüfstand“. Die Statusabschnitte unten geben den Stand ihres Datums wieder.
 
 > **Geltung:** Gültig sind der Generatorvertrag, die Vorlage je Familie, Determinismus, Fingerprint, gestufte Hinweise (zwei Hinweise, dann Musterlösung; D26) und die Familienbeschreibungen als Implementierungsstand. Stufen werden je Lehrkraft durch Sterne freigeschaltet (N12, N68); das Feld `profile` hat immer den Wert „alle“ (N23). **Begriff:** Die Stufen 1–3 einer Generatorfamilie (`level`) heißen „Generatorniveau“; sie sind nicht dasselbe wie die drei Schwierigkeitsstufen einer Lehrkraft nach N37. In den Familienbeschreibungen unten bezeichnen „Stufe“ und „Schwierigkeitsstufe“ das Generatorniveau; der Wortlaut bleibt als Implementierungsnachweis unverändert.
 
@@ -381,3 +381,12 @@ Prüfung: `tests/unit/begruenden.test.ts`, `tests/e2e/overlay/begruenden.spec.ts
 `src/math/generators/buchabgleich/anwendungen.ts` (BU-4) enthält `M09-ANW-01` (Anwendungen, neun Varianten), fachlich abgenommen (BU-F1). Die Tests zählen Drehfolgen und Trefferzahlen vollständig aus und setzen die Lösung in jedes angebotene Gleichungssystem ein.
 
 `src/math/generators/buchabgleich/rueckwaerts.ts` (BU-5) enthält `M05-RUE-01`, `M05-ALT-01`, `M06-ALT-01` und `M07-RUE-01` (Rückwärts rechnen und Alltag, 16 Varianten), fachlich abgenommen (BU-F1). Der Test rechnet jede Situation vorwärts nach.
+
+## Pflichten neuer Familien seit QM-1 (28.12.2026)
+- **Denkanstoß:** Eintrag in `src/math/rueckmeldungTexte.ts`; `tests/unit/rueckmeldung.test.ts` verlangt ihn für jede Familie.
+- **Rechenkern:** Namen, Farben und austauschbare Gegenstände dürfen den Rechenkern nicht ändern (`src/math/rechenkern.ts`); je Variante mindestens etwa zehn verschiedene Rechnungen.
+- **Kontrollrechnung:** eigene Regel in `tests/unit/kontrolle-*.test.ts`, die die Antwort aus dem Aufgabentext berechnet, nicht aus dem Generator.
+- **Schätzen:** Anzahl oder gemessene Größe angeben, Bereich aus den genannten Annahmen ableiten.
+- Vielfalt messen: `node scripts/aufgabenvielfalt.mjs --seeds=100`.
+
+Die in QM-1 geänderten Aufgaben sind mit QM-F1 (28.12.2026) fachlich freigegeben.

@@ -108,7 +108,7 @@ function zufallsNetz(rand: RandomSource, koerper: 'wuerfel' | 'quader'): NetzPar
 function netz(rand: RandomSource, koerper: 'wuerfel' | 'quader', dezimal = false): GeoDraft {
   const p = zufallsNetz(rand, koerper);
   if (koerper === 'wuerfel') {
-    const a = ang(rand.int(2, 9), 'cm');
+    const a = ang(rand.int(2, 12), 'cm');
     const v = wuerfelSchritte(a);
     return {
       variant: 'netz-wuerfel',
@@ -177,9 +177,9 @@ function karton(rand: RandomSource): GeoDraft {
 
 function wuerfelUmrechnung(rand: RandomSource): GeoDraft {
   const wahl = rand.pick([
-    { au: 'dm', ziel: 'cm²', k: [2, 3, 4, 5] },
+    { au: 'dm', ziel: 'cm²', k: [2, 3, 4, 5, 6] },
     { au: 'cm', ziel: 'dm²', k: [10, 20, 30, 40, 50] },
-    { au: 'm', ziel: 'dm²', k: [2, 3, 4] },
+    { au: 'm', ziel: 'dm²', k: [2, 3, 4, 5] },
   ] as const);
   const a = ang(rand.pick(wahl.k), wahl.au);
   const zielL = laengeVon(wahl.ziel);

@@ -11,3 +11,4 @@ export * from './registry';
 export * from './geometry';
 export * from './zuordnung';
 export * from './prozent';
+export * from './rechenkern';

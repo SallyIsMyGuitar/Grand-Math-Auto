@@ -1,5 +1,17 @@
 # Changelog
 
+## Unveröffentlicht – Mathematische Qualitätssicherung und Missionen (QM-1, 28.12.2026)
+Bericht mit Messwerten und offenen Punkten: `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md`. Die neuen Inhalte sind geprüft und vom Game Director fachlich freigegeben (28.12.2026, `DECISIONS.md` QM-F1).
+- **Schätzaufgaben:** Gesuchte Anzahlen (Autos, Personen, Schritte …) verlangen eine ganze Zahl; 750,5 Autos ergeben eine Rückmeldung zur Form, 750,0 gilt. Die Annahmen stehen in Hinweis und Lösung, der akzeptierte Bereich folgt aus ihnen.
+- **Abwechslung:** Ein Auftrag stellt dieselbe Rechnung nicht mehr mit anderem Namen noch einmal. Varianten wechseln stärker ab, viele Familien der Jahrgangsstufen 7 bis 9 haben mehr Zahlen.
+- **Rückmeldungen:** Falsche Antworten bekommen einen Denkanstoß passend zur Aufgabe, eindeutig erkennbare Fehler eine genauere Meldung. Die Lösung wird nicht verraten.
+- **Spezialmissionen und Geschichten:** Alle 70 stellen jetzt mindestens eine Kernaufgabe mit den Zahlen der Handlung (96 insgesamt); vorher verratene Ergebnisse stehen nicht mehr im Dialog. Sechs Missionen haben neue Titel, darunter „Die Lücke im Hof“ (vorher „Zwölf Fliesen fehlen“).
+- **Aufträge:** Titel und Beschreibungen nennen, was tatsächlich drankommt; Herr Gerade in Achsenburg heißt „Funktionen und Geraden“.
+- **Fehlersuche:** Die Aufgabenstellung setzt keinen Fehler mehr voraus, wenn „Alle Zeilen sind richtig“ zur Wahl steht.
+- **Sachaufgaben:** fehlende Annahmen ergänzt, unrealistische Größen berichtigt (zum Beispiel Haustiere einer Jahrgangsstufe statt einer Klasse).
+- **Behobene Aufgabenfehler:** zweite richtige Auswahlmöglichkeit in `M06-KON-01` und `M07-DET-01`, überzählige Malpunkte in `M09-ANW-01` und `M08-EXT-01`, fehlende Einschränkungen und Einheiten in mehreren Familien.
+- **Lehrkräfte ansprechen:** Poller sperren kein Gespräch mehr (Herr Unbekannt und Herr Ziffer in Wurzelburg).
+
 ## Unveröffentlicht – Abnahme des Ausbaus eingetragen (AW-F1, AW-F2, 25.12.2026)
 - Gesprächstexte, neue Gebäude, Geräusche, Belohnungsspiele in Termstadt, Achsenburg und Wurzelburg und das Symbol sind abgenommen; ältere Vermerke „Abnahme offen“ dazu in den Abschnitten darunter sind damit erledigt. Nur Dokumentation und Kommentare, im Spiel ändert sich nichts.
 

@@ -835,7 +835,7 @@ describe('Regressionen P2.2.1.2 (Review-Abschlussbefunde R06 und R08)', () => {
   it('R08: M05-INT-01 – Gegenzahlen erhalten den Aufhebungshinweis (Review-Seeds review/48, review/131, review/110)', () => {
     const cases: [1 | 2 | 3, string][] = [
       [1, 'review/48'],
-      [2, 'review/109'], // seit AN-E2 neu gesucht; vorher review/131
+      [2, 'review/71'], // neu gesucht nach engerem Temperaturbereich; vorher review/109
       [3, 'review/110'],
     ];
     for (const [level, seed] of cases) {

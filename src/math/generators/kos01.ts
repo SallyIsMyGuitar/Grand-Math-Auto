@@ -11,6 +11,9 @@ import type { ZwDraft } from './zwHelpers';
 import { optionen, punkt, satz, skizze, waehle, z, zk, zwGenerator } from './zwHelpers';
 
 const GENERATOR_ID = 'M05-KOS-01';
+
+/** „1 Einheit“, „3 Einheiten“ (Betrag). */
+const einheiten = (n: number): string => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'Einheit' : 'Einheiten'}`;
 const BEREICH = { xMin: -5, xMax: 5, yMin: -5, yMax: 5 };
 
 const koordTex = (n: string, x: number, y: number): string => `${n}(${zk(x)} \\mid ${zk(y)})`;
@@ -63,7 +66,7 @@ function punktWaehlen(rand: RandomSource): ZwDraft {
     figure: skizze({ koordinaten: BEREICH, punkte: reihenfolge.map((k, i) => punkt(namen[i]!, pts[k]!.x, pts[k]!.y)) }),
     antwort: { art: 'auswahl', optionen: optionen(richtig, namen.filter((n) => n !== richtig)) },
     hint1: { text: 'Die erste Zahl ist die x-Koordinate (nach rechts bzw. links), die zweite die y-Koordinate (nach oben bzw. unten).', formula: null },
-    hint2: { text: `Gehe vom Ursprung O aus ${Math.abs(x)} Einheiten nach ${x > 0 ? 'rechts' : 'links'} und dann ${Math.abs(y)} Einheiten nach ${y > 0 ? 'oben' : 'unten'}.`, formula: null },
+    hint2: { text: `Gehe vom Ursprung O aus ${einheiten(x)} nach ${x > 0 ? 'rechts' : 'links'} und dann ${einheiten(y)} nach ${y > 0 ? 'oben' : 'unten'}.`, formula: null },
     solution: [satz(`Vom Ursprung ${Math.abs(x)} nach ${x > 0 ? 'rechts' : 'links'} und ${Math.abs(y)} nach ${y > 0 ? 'oben' : 'unten'}: Dort liegt ${richtig}.`), { text: 'Also:', formula: koordTex(richtig, x, y) }],
   };
 }
@@ -97,7 +100,7 @@ function koordinatenWaehlen(rand: RandomSource): ZwDraft {
     },
     hint1: { text: 'Zuerst kommt die x-Koordinate, dann die y-Koordinate.', formula: null },
     hint2: { text: 'Achte auf die Vorzeichen: links vom Ursprung und unterhalb des Ursprungs sind die Koordinaten negativ.', formula: null },
-    solution: [satz(`Q liegt ${Math.abs(x)} Einheiten ${x > 0 ? 'rechts' : 'links'} und ${Math.abs(y)} Einheiten ${y > 0 ? 'oberhalb' : 'unterhalb'} des Ursprungs.`), { text: 'Also:', formula: koordTex('Q', x, y) }],
+    solution: [satz(`Q liegt ${einheiten(x)} ${x > 0 ? 'rechts' : 'links'} und ${einheiten(y)} ${y > 0 ? 'oberhalb' : 'unterhalb'} des Ursprungs.`), { text: 'Also:', formula: koordTex('Q', x, y) }],
   };
 }
 
@@ -113,7 +116,7 @@ function verschieben(rand: RandomSource): ZwDraft {
   return {
     variant: 'verschieben',
     params: { x, y, richtung, n },
-    prompt: `Der Punkt P wird um ${n} Einheiten nach ${richtung} verschoben. Gib die ${fragX ? 'x' : 'y'}-Koordinate des neuen Punktes P′ an.`,
+    prompt: `Der Punkt P wird um ${einheiten(n)} nach ${richtung} verschoben. Gib die ${fragX ? 'x' : 'y'}-Koordinate des neuen Punktes P′ an.`,
     promptFormula: koordTex('P', x, y),
     antwort: { art: 'zahl', wert: ergebnis },
     hint1: { text: `Eine Verschiebung nach ${richtung} ändert nur die ${fragX ? 'x' : 'y'}-Koordinate.`, formula: null },

@@ -1,5 +1,7 @@
 # Prüfvorlage: Spezialmissionen und Aufträge in Achsenburg und Wurzelburg
 
+> **Seit 28.12.2026 überholt (QM-1):** Dialoge, Titel und Aufgaben wurden überarbeitet. Die aktuelle Fassung mit Kernaufgaben steht in [`PRUEFVORLAGE_KERNAUFGABEN.md`](PRUEFVORLAGE_KERNAUFGABEN.md) und ist fachlich freigegeben (QM-F1). Der Text unten zeigt den früher abgenommenen Stand.
+
 **Status:** **Abgenommen** (LA-F1, 23.12.2026), ausgenommen die mit NA-E2 geänderten Aufträge und Aufgabenfamilien in Achsenburg (24.12.2026, noch abzunehmen). Erzeugt aus `src/missions/spezialWelten.ts` und `src/missions/welten34Recipes.ts`; maßgeblich ist der Code. Beispielaufgaben mit Lösungen: `node scripts/pruefvorlage.mjs <ordner> <rezept-id>`.
 
 ## Achsenburg

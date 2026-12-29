@@ -187,9 +187,9 @@ const baeckerei: Szene = {
       {
         einheiten: ['min', 'h'],
         bereich: [5, 300, 'min'],
-        summe: (a, b) => `Ein Brot backt zuerst ${a} bei großer Hitze und danach noch ${b} bei kleinerer Hitze. Wie lange backt es insgesamt?`,
+        summe: (a, b) => `Der Ofen läuft zuerst ${a} für die Brote und danach noch ${b} für die Brezen. Wie lange läuft er insgesamt?`,
         differenz: (a, b) => `Ein Hefeteig muss ${a} ruhen. ${b} sind schon vorbei. Wie lange muss er noch ruhen?`,
-        vielfaches: (a, f) => `Ein Blech backt ${a}. Die Bleche kommen nacheinander in den Ofen. Wie lange dauert es für ${f} Bleche?`,
+        vielfaches: (a, f) => `Jedes Blech backt ${a}. Die Bleche kommen nacheinander in den Ofen. Wie lange dauert es für ${f} Bleche?`,
         teilung: (a, d) => `In ${a} backt der Ofen nacheinander ${d} Bleche, jedes gleich lang. Wie lange backt ein Blech?`,
       },
     ]),
@@ -267,7 +267,7 @@ const rathaus: Szene = {
       verteilen: (g, n) =>
         g > 0
           ? `Eine Spende von ${g} € wird gleichmäßig auf ${n} Vereine der Stadt verteilt. Wie viel Euro bekommt jeder Verein?`
-          : `Die Kosten für einen Ausflug des Stadtrats stehen mit ${eur(g)} im Kassenbuch. Sie werden gleichmäßig auf ${n} Monate verteilt. Welcher Betrag steht für jeden Monat im Kassenbuch?`,
+          : `Die Kosten für die Blumen im Rathaus stehen mit ${eur(g)} im Kassenbuch. Sie werden gleichmäßig auf ${n} Monate verteilt. Welcher Betrag steht für jeden Monat im Kassenbuch?`,
     }))),
     'M05-GRO-04': massstab({
       aufPlan: 'Auf dem Bauplan des Rathauses',
@@ -301,14 +301,14 @@ const kirche: Szene = {
         einheiten: ['s', 'min', 'h'],
         bereich: [1, 60, 'min'],
         summe: (a, b) => `Die Glocken läuten morgens ${a} und abends ${b}. Wie lange läuten sie insgesamt?`,
-        differenz: (a, b) => `Das Orgelkonzert dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
+        differenz: (a, b) => `Ein Orgelstück dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
         vielfaches: (a, f) => `Die Glocken läuten jeden Mittag ${a}. Wie lange läuten sie an ${f} Tagen zusammen?`,
         teilung: (a, d) => `Ein Orgelstück dauert ${a} und hat ${d} gleich lange Teile. Wie lange dauert ein Teil?`,
       },
       {
         einheiten: ['mm', 'cm', 'dm', 'm'],
         bereich: [10, 2000, 'cm'],
-        summe: (a, b) => `Für das Pfarrfest werden zwei Girlanden aufgehängt, eine ist ${a} lang, die andere ${b}. Wie lang sind beide zusammen?`,
+        summe: (a, b) => `Für den Blumenschmuck werden zwei Bänder gebraucht. Eines ist ${a} lang, das andere ${b}. Wie lang sind beide zusammen?`,
         vielfaches: (a, f) => `Für jeden Blumenschmuck in der Kirche braucht man ${a} Band. Wie viel Band braucht man für ${f} Blumenschmucke?`,
         teilung: (a, d) => `${a} Band werden in ${d} gleich lange Stücke geschnitten. Wie lang ist jedes Stück?`,
       },
@@ -461,7 +461,7 @@ const bibliothek: Szene = {
       { einheiten: ['g', 'kg'], bereich: [500, 20000, 'g'], satz: (a) => `Ein Stapel Bücher wiegt ${a}.` },
       { einheiten: ['d', 'h'], bereich: [1, 42, 'd'], satz: (a) => `Die Leihfrist für ein Hörbuch beträgt ${a}.` },
       { einheiten: ['s', 'min', 'h'], bereich: [10, 120, 'min'], satz: (a) => `Die Vorlesestunde dauert ${a}.` },
-      { einheiten: ['ct', '€'], bereich: [10, 2000, 'ct'], satz: (a) => `Die Mahngebühr beträgt ${a}.` },
+      { einheiten: ['ct', '€'], bereich: [10, 2000, 'ct'], satz: (a) => `Die Gebühr für zu spät zurückgegebene Bücher beträgt ${a}.` },
       { einheiten: ['ℓ', 'mℓ'], bereich: [500, 10000, 'mℓ'], satz: (a) => `In der Gießkanne sind ${a} Wasser.` },
     ]),
     'M06-ALG-01': raetselTerm,
@@ -481,10 +481,10 @@ const supermarkt: Szene = {
     ])),
     'M06-PROP-03': prozent({
       '€': {
-        prozentwert: (gw, p) => `Ein Staubsauger kostet ${gw}. In der Aktionswoche gibt es ${p} % Rabatt. Wie viel Euro spart man?`,
-        grundwert: (pw, p) => `Bei einer Kaffeemaschine aus dem Prospekt spart man ${pw}; das sind ${p} % des Preises. Wie viel Euro kostet die Kaffeemaschine ohne Rabatt?`,
-        prozentzahl: (gw, pw) => `Ein Fahrrad aus dem Prospekt kostet ${gw}. Im Angebot ist es ${pw} günstiger. Wie viel Prozent des Preises spart man?`,
-        aussage: (gw, pw, p) => `Der Wocheneinkauf einer Familie kostet ${gw}. Mit einem Gutschein spart sie ${pw}; das sind ${p} % des Einkaufs.`,
+        prozentwert: (gw, p) => `Ein Elektrogerät aus dem Prospekt kostet ${gw}. In der Aktionswoche gibt es ${p} % Rabatt. Wie viel Euro spart man?`,
+        grundwert: (pw, p) => `Bei einem Elektrogerät aus dem Prospekt spart man ${pw}; das sind ${p} % des Preises. Wie viel Euro kostet das Gerät ohne Rabatt?`,
+        prozentzahl: (gw, pw) => `Ein Gartenmöbel-Angebot aus dem Prospekt kostet sonst ${gw}. In dieser Woche ist es ${pw} günstiger. Wie viel Prozent des Preises spart man?`,
+        aussage: (gw, pw, p) => `Der Großeinkauf für ein Fest kostet ${gw}. Mit einem Gutschein spart die Familie ${pw}; das sind ${p} % des Einkaufs.`,
       },
     }),
     'M05-GRO-03': rechnen([
@@ -493,7 +493,7 @@ const supermarkt: Szene = {
         bereich: [1, 1000, 'kg'],
         summe: (a, b) => `Auf dem Lieferschein stehen ${a} Mehl und ${b} Zucker. Wie viel ist das zusammen?`,
         differenz: (a, b) => `Geliefert wurden ${a} Bananen. ${b} davon liegen schon im Regal. Wie viel ist noch im Lager?`,
-        vielfaches: (a, f) => `Eine Palette Mineralwasser wiegt ${a}. Wie viel wiegen ${f} Paletten?`,
+        vielfaches: (a, f) => `Eine Kiste mit Obst wiegt ${a}. Wie viel wiegen ${f} solche Kisten?`,
         teilung: (a, d) => `${a} Äpfel werden gleichmäßig auf ${d} Kisten verteilt. Wie viel kommt in jede Kiste?`,
       },
       {
@@ -501,7 +501,7 @@ const supermarkt: Szene = {
         bereich: [1, 100, 'ℓ'],
         summe: (a, b) => `Geliefert werden ${a} Milch und ${b} Saft. Wie viel ist das zusammen?`,
         differenz: (a, b) => `Im Kühlregal stehen ${a} Milch. ${b} werden verkauft. Wie viel Milch ist noch da?`,
-        vielfaches: (a, f) => `Ein Karton enthält ${a} Saft. Wie viel enthalten ${f} Kartons?`,
+        vielfaches: (a, f) => `Ein Karton enthält ${a} Saft. Wie viel enthalten ${f} gleiche Kartons?`,
         teilung: (a, d) => `${a} Saft verteilen sich gleichmäßig auf ${d} Kartons. Wie viel ist in jedem Karton?`,
       },
       {
@@ -509,7 +509,7 @@ const supermarkt: Szene = {
         bereich: [10, 20000, 'ct'],
         summe: (a, b) => `Ein Einkauf kostet ${a}, ein zweiter ${b}. Wie viel kosten beide zusammen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Einkauf kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Eine Kiste Saft kostet ${a}. Wie viel kosten ${f} Kisten?`,
+        vielfaches: (a, f) => `Eine Packung Tee kostet ${a}. Wie viel kosten ${f} gleiche Packungen?`,
         teilung: (a, d) => `${a} Wechselgeld werden gleichmäßig auf ${d} Kassen verteilt. Wie viel kommt in jede Kasse?`,
       },
     ]),
@@ -573,7 +573,7 @@ const lager: Szene = {
       {
         einheiten: ['g', 'kg'],
         bereich: [50, 30000, 'g'],
-        summe: (a, b) => `In einem Paket liegen ein Buch mit ${a} und ein Spiel mit ${b}. Wie schwer ist der Inhalt zusammen?`,
+        summe: (a, b) => `Zwei Pakete wiegen ${a} und ${b}. Wie schwer sind sie zusammen?`,
         differenz: (a, b) => `Ein Paket darf höchstens ${a} wiegen. Es wiegt schon ${b}. Wie viel darf noch hinein?`,
         vielfaches: (a, f) => `Ein Päckchen wiegt ${a}. Wie viel wiegen ${f} gleiche Päckchen?`,
         teilung: (a, d) => `${a} Schrauben werden gleichmäßig in ${d} Kartons gepackt. Wie viel wiegt der Inhalt jedes Kartons?`,
@@ -583,7 +583,7 @@ const lager: Szene = {
         bereich: [5, 600, 'min'],
         summe: (a, b) => `Das Beladen dauert ${a}, die Fahrt zum Kunden ${b}. Wie lange dauert beides zusammen?`,
         differenz: (a, b) => `Die Liefertour dauert ${a}. ${b} sind schon geschafft. Wie lange dauert sie noch?`,
-        vielfaches: (a, f) => `Das Ausladen an einer Haltestelle dauert ${a}. Wie lange dauert es an ${f} Haltestellen?`,
+        vielfaches: (a, f) => `Das Ausladen dauert bei jedem Kunden ${a}. Wie lange dauert es bei ${f} Kunden zusammen?`,
         teilung: (a, d) => `Für ${d} gleich lange Lieferungen braucht die Fahrerin ${a}. Wie lange dauert eine Lieferung?`,
       },
     ]),
@@ -593,7 +593,7 @@ const lager: Szene = {
       { einheiten: ['t', 'kg'], bereich: [100, 10000, 'kg'], satz: (a) => `Der Lieferwagen hat ${a} geladen.` },
       { einheiten: ['kg', 'g'], bereich: [100, 30000, 'g'], satz: (a) => `Ein Paket wiegt ${a}.` },
       { einheiten: ['h', 'min'], bereich: [10, 600, 'min'], satz: (a) => `Die Liefertour dauert ${a}.` },
-      { einheiten: ['min', 's'], bereich: [10, 1800, 's'], satz: (a) => `Das Einscannen aller Pakete dauert ${a}.` },
+      { einheiten: ['min', 's'], bereich: [60, 1800, 's'], satz: (a) => `Das Einscannen aller Pakete dauert ${a}.` },
       { einheiten: ['€', 'ct'], bereich: [100, 5000, 'ct'], satz: (a) => `Das Porto für ein Paket kostet ${a}.` },
       { einheiten: ['hℓ', 'ℓ', 'mℓ'], bereich: [5, 100, 'ℓ'], satz: (a) => `Im Tank des Lieferwagens sind ${a} Diesel.` },
     ]),
@@ -679,27 +679,27 @@ const tankstelle: Szene = {
         aussage: (gw, pw, p) => `Die Tankstelle nimmt an einem Tag im Shop ${gw} ein; ${pw} davon stammen aus dem Verkauf von Zeitungen, das sind ${p} % der Einnahmen.`,
       },
       'ℓ': {
-        prozentwert: (gw, p) => `Der Erdtank der Tankstelle fasst ${gw} Diesel. ${p} % davon sind schon verkauft. Wie viel Liter sind das?`,
-        grundwert: (pw, p) => `Im Erdtank sind noch ${pw} Benzin; das sind ${p} % seiner Füllmenge. Wie viel Liter fasst der Tank?`,
-        prozentzahl: (gw, pw) => `Ein Erdtank der Tankstelle fasst ${gw}. Es sind ${pw} eingefüllt. Wie viel Prozent des Tanks sind gefüllt?`,
-        aussage: (gw, pw, p) => `Ein Erdtank der Tankstelle fasst ${gw}; ${pw} sind eingefüllt, das sind ${p} % der Füllmenge.`,
+        prozentwert: (gw, p) => `Ein Tank der Tankstelle fasst ${gw} Diesel. ${p} % davon sind schon verkauft. Wie viel Liter sind das?`,
+        grundwert: (pw, p) => `In einem Tank der Tankstelle sind noch ${pw} Benzin; das sind ${p} % seiner Füllmenge. Wie viel Liter fasst der Tank?`,
+        prozentzahl: (gw, pw) => `Ein Tank der Tankstelle fasst ${gw}. Es sind ${pw} eingefüllt. Wie viel Prozent des Tanks sind gefüllt?`,
+        aussage: (gw, pw, p) => `Ein Tank der Tankstelle fasst ${gw}; ${pw} sind eingefüllt, das sind ${p} % der Füllmenge.`,
       },
     }),
     'M05-GRO-03': rechnen([
       {
         einheiten: ['ℓ'],
         bereich: [1, 80, 'ℓ'],
-        summe: (a, b) => `Ein Auto tankt zuerst ${a} und auf der Rückfahrt noch einmal ${b}. Wie viel hat es insgesamt getankt?`,
+        summe: (a, b) => `In einen Behälter werden zuerst ${a} Diesel und später noch einmal ${b} gefüllt. Wie viel ist das zusammen?`,
         differenz: (a, b) => `In einem Kanister waren ${a} Benzin. ${b} werden in einen Rasenmäher gefüllt. Wie viel ist noch im Kanister?`,
-        vielfaches: (a, f) => `Ein Kanister fasst ${a}. Wie viel fassen ${f} Kanister?`,
+        vielfaches: (a, f) => `Ein Kanister fasst ${a}. Wie viel fassen ${f} gleiche Kanister?`,
         teilung: (a, d) => `${a} Scheibenwasser werden gleichmäßig auf ${d} Kanister verteilt. Wie viel kommt in jeden Kanister?`,
       },
       {
         einheiten: ['€', 'ct'],
         bereich: [50, 15000, 'ct'],
-        summe: (a, b) => `Ein Kunde tankt für ${a} und kauft im Shop für ${b} ein. Wie viel muss er insgesamt zahlen?`,
+        summe: (a, b) => `Ein Kunde kauft im Shop der Tankstelle zuerst für ${a} und später noch einmal für ${b} ein. Wie viel zahlt er insgesamt?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Einkauf kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Ein Gutschein für die Waschstraße kostet ${a}. Wie viel kosten ${f} Gutscheine?`,
+        vielfaches: (a, f) => `Ein Artikel im Shop kostet ${a}. Wie viel kosten ${f} gleiche Artikel?`,
         teilung: (a, d) => `${a} Trinkgeld werden gleichmäßig auf ${d} Mitarbeitende verteilt. Wie viel bekommt jede und jeder?`,
       },
     ]),
@@ -723,14 +723,14 @@ const tordifferenz: GanzzahlKontext = {
 const vereinskasse = kasse({
   kasse: 'Die Mannschaftskasse',
   einnahme: (n, je) => `${n} Spielerinnen und Spieler zahlen je ${je} € in die Mannschaftskasse ein.`,
-  ausgabe: (n, je) => `Für ${n} Pizzen nach dem Training werden je ${je} € aus der Mannschaftskasse bezahlt.`,
+  ausgabe: (n, je) => `Für ${n} Kästen Wasser werden je ${je} € aus der Mannschaftskasse bezahlt.`,
   einzelEinnahme: (b) => `Beim Kuchenverkauf kommen ${b} € dazu.`,
   einzelAusgabe: (b) => `Für neue Bälle werden ${b} € ausgegeben.`,
   vergleich: (a, b) => `Die Kasse der Mädchenmannschaft steht bei ${eur(a)}, die der Jungenmannschaft bei ${eur(b)}. Um wie viel Euro steht die Mädchenmannschaft besser da?`,
   verteilen: (g, n) =>
     g > 0
       ? `Der Verein verteilt eine Spende von ${g} € gleichmäßig auf ${n} Jugendmannschaften. Wie viel Euro bekommt jede Mannschaft?`
-      : `Die Kosten für den Bus zum Turnier stehen mit ${eur(g)} im Kassenbuch. Sie werden gleichmäßig auf ${n} Mannschaften aufgeteilt. Welcher Betrag steht für jede Mannschaft im Kassenbuch?`,
+      : `Die Kosten für neue Trinkflaschen stehen mit ${eur(g)} im Kassenbuch. Sie werden gleichmäßig auf ${n} Mannschaften aufgeteilt. Welcher Betrag steht für jede Mannschaft im Kassenbuch?`,
 });
 
 const vereinsheim: Szene = {
@@ -801,11 +801,11 @@ const freibad: Szene = {
   einkleider: {
     'M05-INT-01': ganzzahl({
       plus: (a, b) =>
-        b === 0 || a < -15 || Math.abs(b) > 12
+        b === 0 || a < -15 || Math.abs(b) > 12 || a + b < -15 || a + b > 25
           ? null
-          : `Am ersten Arbeitstag im Frühjahr zeigt das Thermometer am Freibad morgens ${grad(a)}. Bis zum Mittag ${b > 0 ? `steigt die Temperatur um ${b} °C` : `fällt die Temperatur um ${-b} °C`}. Welche Temperatur zeigt das Thermometer mittags?`,
+          : `${a < 0 || a + b < 0 ? 'An einem Wintertag' : 'An einem Apriltag'} zeigt das Thermometer am Freibad morgens ${grad(a)}. Bis zum Mittag ${b > 0 ? `steigt die Temperatur um ${b} °C` : `fällt die Temperatur um ${-b} °C`}. Welche Temperatur zeigt das Thermometer mittags?`,
       minus: (a, b) =>
-        a < b || b < -15
+        a < b || b < -15 || a - b > 18
           ? null
           : `Mittags zeigt das Thermometer am Freibad ${grad(a)}, in der Nacht davor waren es ${grad(b)}. Um wie viel Grad war es mittags wärmer als in der Nacht?`,
     }),
@@ -868,15 +868,15 @@ const scheune: Szene = {
         bereich: [100, 30000, 'kg'],
         summe: (a, b) => `Auf dem Anhänger liegen zwei Ladungen Heu mit ${a} und ${b}. Wie schwer ist das Heu zusammen?`,
         differenz: (a, b) => `In der Scheune lagern ${a} Stroh. ${b} werden eingestreut. Wie viel Stroh bleibt übrig?`,
-        vielfaches: (a, f) => `Ein Heuballen wiegt ${a}. Wie viel wiegen ${f} Heuballen?`,
-        teilung: (a, d) => `${a} Futter werden gleichmäßig auf ${d} Tröge verteilt. Wie viel kommt in jeden Trog?`,
+        vielfaches: (a, f) => `Eine Ladung Heu wiegt ${a}. Wie viel wiegen ${f} gleich schwere Ladungen?`,
+        teilung: (a, d) => `${a} Futter werden gleichmäßig auf ${d} Anhänger verteilt. Wie viel kommt auf jeden Anhänger?`,
       },
       {
         einheiten: ['g', 'kg'],
         bereich: [10, 1500, 'g'],
-        summe: (a, b) => `Ein Kaninchen frisst morgens ${a} Heu und abends ${b}. Wie viel frisst es an einem Tag?`,
+        summe: (a, b) => `Für die Kaninchen werden morgens ${a} Heu und abends ${b} gebraucht. Wie viel ist das an einem Tag?`,
         differenz: (a, b) => `In einem Futtersack sind ${a} Körner. ${b} werden an die Hühner verfüttert. Wie viel ist noch im Sack?`,
-        vielfaches: (a, f) => `Ein Huhn frisst am Tag ${a} Körnerfutter. Wie viel fressen ${f} Hühner am Tag?`,
+        vielfaches: (a, f) => `In jeden Futternapf kommen ${a} Körner. Wie viel Futter braucht man für ${f} Näpfe?`,
         teilung: (a, d) => `${a} Körner werden gleichmäßig auf ${d} Futterschalen verteilt. Wie viel kommt in jede Schale?`,
       },
     ]),
@@ -957,7 +957,7 @@ const laden: Szene = {
         bereich: [10, 10000, 'ct'],
         summe: (a, b) => `Ein Kunde kauft Lebensmittel für ${a} und Putzmittel für ${b}. Wie viel muss er zahlen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Einkauf kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Ein Glas Honig kostet ${a}. Wie viel kosten ${f} Gläser?`,
+        vielfaches: (a, f) => `Eine Packung kostet ${a}. Wie viel kosten ${f} gleiche Packungen?`,
         teilung: (a, d) => `${a} Wechselgeld werden gleichmäßig auf ${d} Kassenfächer verteilt. Wie viel kommt in jedes Fach?`,
       },
       {
@@ -965,7 +965,7 @@ const laden: Szene = {
         bereich: [50, 5000, 'g'],
         summe: (a, b) => `An der Theke werden ${a} Käse und ${b} Wurst abgewogen. Wie viel wiegt beides zusammen?`,
         differenz: (a, b) => `Ein Laib Käse wiegt ${a}. ${b} werden abgeschnitten. Wie viel wiegt der Rest?`,
-        vielfaches: (a, f) => `Ein Päckchen Butter wiegt ${a}. Wie viel wiegen ${f} Päckchen?`,
+        vielfaches: (a, f) => `Eine Packung Käse wiegt ${a}. Wie viel wiegen ${f} gleiche Packungen?`,
         teilung: (a, d) => `${a} Bonbons werden gleichmäßig auf ${d} Tüten verteilt. Wie viel wiegt der Inhalt jeder Tüte?`,
       },
     ]),
@@ -999,7 +999,7 @@ const marktObst: Szene = {
         bereich: [100, 10000, 'g'],
         summe: (a, b) => `Am Obststand werden ${a} Kirschen und ${b} Erdbeeren abgewogen. Wie viel ist das zusammen?`,
         differenz: (a, b) => `In einer Kiste sind ${a} Äpfel. ${b} werden verkauft. Wie viel ist noch in der Kiste?`,
-        vielfaches: (a, f) => `Eine Schale Himbeeren wiegt ${a}. Wie viel wiegen ${f} Schalen?`,
+        vielfaches: (a, f) => `Eine Kiste Himbeeren wiegt ${a}. Wie viel wiegen ${f} gleich schwere Kisten?`,
         teilung: (a, d) => `${a} Pflaumen werden gleichmäßig auf ${d} Tüten verteilt. Wie viel kommt in jede Tüte?`,
       },
       {
@@ -1007,7 +1007,7 @@ const marktObst: Szene = {
         bereich: [50, 3000, 'ct'],
         summe: (a, b) => `Ein Kunde kauft Obst für ${a} und Gemüse für ${b}. Wie viel muss er zahlen?`,
         differenz: (a, b) => `Eine Kundin zahlt mit ${a}. Ihr Obst kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Eine Schale Erdbeeren kostet ${a}. Wie viel kosten ${f} Schalen?`,
+        vielfaches: (a, f) => `Eine Obstkiste kostet ${a}. Wie viel kosten ${f} gleiche Obstkisten?`,
       },
     ]),
     'M06-PROP-02': dreisatz([
@@ -1061,7 +1061,7 @@ const marktHonig: Szene = {
       { einheiten: ['g', 'kg'], bereich: [100, 3000, 'g'], satz: (a) => `Ein großes Glas Honig wiegt ${a}.` },
       { einheiten: ['ℓ', 'mℓ'], bereich: [1000, 30000, 'mℓ'], satz: (a) => `Ein Eimer Honig enthält ${a}.` },
       { einheiten: ['€', 'ct'], bereich: [100, 2000, 'ct'], satz: (a) => `Ein Glas Honig kostet ${a}.` },
-      { einheiten: ['s', 'min', 'h'], bereich: [10, 7200, 's'], satz: (a) => `Das Abfüllen eines Eimers Honig dauert ${a}.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [60, 7200, 's'], satz: (a) => `Das Abfüllen eines Eimers Honig dauert ${a}.` },
       { einheiten: ['d', 'h'], bereich: [1, 14, 'd'], satz: (a) => `Frisch geschleuderter Honig ruht vor dem Abfüllen ${a}.` },
       { einheiten: ['cm', 'mm'], bereich: [50, 500, 'mm'], satz: (a) => `Eine Bienenwachskerze ist ${a} lang.` },
     ]),
@@ -1152,11 +1152,11 @@ const wassertiefe: GanzzahlKontext = {
 /** Temperaturen im Eiskeller und draußen. */
 const kellertemperatur: GanzzahlKontext = {
   plus: (a, b) =>
-    b === 0 || a < -20 || a > 25 || Math.abs(b) > 15 || a + b < -20 || a + b > 25
+    b === 0 || a < -20 || a > 8 || Math.abs(b) > 15 || a + b < -20 || a + b > 8
       ? null
-      : `Im Eiskeller zeigt das Thermometer ${grad(a)}. Die Tür bleibt offen, und die Temperatur ${b > 0 ? `steigt um ${b} °C` : `fällt um ${-b} °C`}. Welche Temperatur zeigt das Thermometer danach?`,
+      : `Im Eiskeller zeigt das Thermometer ${grad(a)}. ${b > 0 ? `Die Tür bleibt offen, und die Temperatur steigt um ${b} °C` : `Dann werden neue Eisblöcke hineingebracht, und die Temperatur fällt um ${-b} °C`}. Welche Temperatur zeigt das Thermometer danach?`,
   minus: (a, b) =>
-    a < b || a > 30 || b < -20
+    a < b || a > 30 || b < -20 || b > 8
       ? null
       : `Draußen vor dem Eiskeller sind es ${grad(a)}, drinnen ${grad(b)}. Um wie viel Grad ist es draußen wärmer als drinnen?`,
   mal: (anzahl, je) =>
@@ -1164,7 +1164,7 @@ const kellertemperatur: GanzzahlKontext = {
       ? null
       : `Im Winter wird der Eiskeller mit Eisblöcken gefüllt. Die Temperatur darin sinkt ${anzahl} Tage lang um je ${-je} °C. Um wie viel Grad ändert sich die Temperatur insgesamt? Gib die Änderung mit Vorzeichen an.`,
   geteilt: (gesamt, anzahl) =>
-    gesamt === 0 || Math.abs(gesamt) > 20
+    gesamt === 0 || Math.abs(gesamt) > 12
       ? null
       : `In ${anzahl} Stunden hat sich die Temperatur im Eiskeller um ${vz(gesamt)} °C verändert, jede Stunde gleich viel. Um wie viel Grad hat sie sich in einer Stunde verändert? Gib die Änderung mit Vorzeichen an.`,
 };
@@ -1172,11 +1172,11 @@ const kellertemperatur: GanzzahlKontext = {
 /** Kreidevorrat im Materialraum der Schule (Spezialmission „Inventurchaos“): Zugänge plus, Abgänge minus. */
 const kreideInventur: GanzzahlKontext = {
   plus: (a, b) =>
-    b === 0 || a < 0 || a + b < 0
+    b === 0 || a < 2 || a + b < 0
       ? null
       : `Laut Inventurliste stehen ${a} Kartons Kreide im Materialraum. Dann wird eingetragen: ${b > 0 ? `Rückgabe + ${b}` : `Ausleihe ${vz(b)}`}. Wie viele Kartons stehen danach auf der Liste?`,
   minus: (a, b) =>
-    a < b || b < 0
+    a < 2 || a < b || b < 0
       ? null
       : `Im Regal stehen ${a} Kartons Kreide, laut Liste sollten es ${b} sein. Wie viele Kartons stehen mehr im Regal als auf der Liste?`,
   mal: (anzahl, je) =>
@@ -1188,11 +1188,11 @@ const kreideInventur: GanzzahlKontext = {
       ? `${gesamt} Schachteln Kreide werden gleichmäßig auf ${anzahl} Klassenzimmer verteilt. Wie viele Schachteln bekommt jedes Klassenzimmer?`
       : `In ${anzahl} Wochen hat sich der Kreidevorrat um ${vz(gesamt)} Schachteln verändert, jede Woche gleich viel. Um wie viele Schachteln hat er sich in einer Woche verändert? Gib die Änderung mit Vorzeichen an.`,
   startPlus: (start, anzahl, je) =>
-    start < 0 || start + anzahl * je < 0
+    start < 2 || start + anzahl * je < 0
       ? null
       : `Laut Liste stehen ${start} Kartons Kreide im Materialraum. ${je > 0 ? `${anzahl} Klassen geben je ${stk(je, 'Karton', 'Kartons')} zurück.` : `${anzahl} Klassen leihen sich je ${stk(-je, 'Karton', 'Kartons')} aus.`} Wie viele Kartons stehen danach auf der Liste?`,
   startMinus: (start, anzahl, je) =>
-    start < 0 || start - anzahl * je < 0
+    start < 2 || start - anzahl * je < 0
       ? null
       : `Laut Liste stehen ${start} Kartons Kreide im Materialraum. ${anzahl} Klassen leihen sich je ${stk(je, 'Karton', 'Kartons')} aus. Wie viele Kartons stehen danach auf der Liste?`,
 };
@@ -1200,11 +1200,11 @@ const kreideInventur: GanzzahlKontext = {
 /** Fahrgäste im Bus (Punkt vor Strich): Einsteigen plus, Aussteigen minus. */
 const fahrgaeste: GanzzahlKontext = {
   startPlus: (start, anzahl, je) =>
-    start < 0 || start > 80 || start + anzahl * je < 0 || start + anzahl * je > 80
+    start < 2 || start > 80 || start + anzahl * je < 0 || start + anzahl * je > 80
       ? null
       : `Im Bus der Linie 2 sitzen ${start} Fahrgäste. An den nächsten ${anzahl} Haltestellen ${je > 0 ? `${je === 1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${je} Fahrgäste`} ein` : `${je === -1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${-je} Fahrgäste`} aus`}; niemand steigt ${je > 0 ? 'aus' : 'ein'}. Wie viele Fahrgäste sitzen danach im Bus?`,
   startMinus: (start, anzahl, je) =>
-    start < 0 || start > 80 || start - anzahl * je < 0
+    start < 2 || start > 80 || start - anzahl * je < 0
       ? null
       : `Im Bus der Linie 2 sitzen ${start} Fahrgäste. An den nächsten ${anzahl} Haltestellen ${je === 1 ? 'steigt jeweils 1 Fahrgast' : `steigen jeweils ${je} Fahrgäste`} aus; niemand steigt ein. Wie viele Fahrgäste sitzen danach im Bus?`,
 };
@@ -1331,13 +1331,13 @@ const pfarrhaus: Szene = {
         summe: (a, b) => `Beim Pfarrfest bringt der Kuchenverkauf ${a} und der Brezenstand ${b}. Wie viel ist das zusammen?`,
         differenz: (a, b) => `Für das Pfarrfest sind ${a} eingeplant. ${b} sind schon für Becher und Servietten ausgegeben. Wie viel ist noch übrig?`,
         vielfaches: (a, f) => `Eine Biertischgarnitur für das Pfarrfest kostet ${a} Miete. Wie viel kosten ${f} Garnituren?`,
-        teilung: (a, d) => `Der Erlös des Pfarrfests von ${a} wird gleichmäßig auf ${d} Hilfsprojekte verteilt. Wie viel bekommt jedes Projekt?`,
+        teilung: (a, d) => `Der Erlös aus dem Losverkauf von ${a} wird gleichmäßig auf ${d} Hilfsprojekte verteilt. Wie viel bekommt jedes Projekt?`,
       },
       {
         einheiten: ['min', 'h'],
-        bereich: [5, 900, 'min'],
+        bereich: [5, 300, 'min'],
         summe: (a, b) => `Der Aufbau für das Pfarrfest dauert ${a}, der Abbau ${b}. Wie lange dauert beides zusammen?`,
-        differenz: (a, b) => `Das Pfarrfest dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
+        differenz: (a, b) => `Die Tombola dauert ${a}. ${b} sind schon vorbei. Wie lange dauert es noch?`,
         vielfaches: (a, f) => `Jede Führung durch den Pfarrgarten dauert ${a}. Wie lange dauern ${f} Führungen zusammen?`,
         teilung: (a, d) => `Das Programm auf der Bühne dauert ${a} und hat ${d} gleich lange Teile. Wie lange dauert ein Teil?`,
       },
@@ -1352,7 +1352,7 @@ const pfarrhaus: Szene = {
       { einheiten: ['s', 'min', 'h'], bereich: [10, 180, 'min'], satz: (a) => `Laut Pfarrbrief dauert der Seniorennachmittag ${a}.` },
       { einheiten: ['d', 'h'], bereich: [1, 14, 'd'], satz: (a) => `Die Gemeindefahrt aus dem Pfarrbrief dauert ${a}.` },
       { einheiten: ['kg', 'g'], bereich: [500, 20000, 'g'], satz: (a) => `Ein Stapel Pfarrbriefe wiegt ${a}.` },
-      { einheiten: ['€', 'ct'], bereich: [50, 5000, 'ct'], satz: (a) => `Die Fahrt kostet laut Pfarrbrief ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [50, 5000, 'ct'], satz: (a) => `Eine Familie spendet laut Pfarrbrief ${a} für die Orgel.` },
       { einheiten: ['m', 'dm', 'cm'], bereich: [200, 2000, 'cm'], satz: (a) => `Der Gemeindesaal ist ${a} breit.` },
     ]),
   },
@@ -1383,9 +1383,9 @@ const post: Szene = {
       {
         einheiten: ['g'],
         bereich: [1, 1000, 'g'],
-        summe: (a, b) => `Frau Marke wiegt einen Brief mit ${a} und eine Postkarte mit ${b}. Wie viel wiegen beide zusammen?`,
-        differenz: (a, b) => `Ein Standardbrief darf höchstens ${a} wiegen. Der Umschlag allein wiegt ${b}. Wie viel darf der Inhalt noch wiegen?`,
-        vielfaches: (a, f) => `Eine Postkarte wiegt ${a}. Wie viel wiegen ${f} gleiche Postkarten?`,
+        summe: (a, b) => `Frau Marke wiegt zwei Briefe: Einer wiegt ${a}, der andere ${b}. Wie viel wiegen beide zusammen?`,
+        differenz: (a, b) => `Eine Sendung wiegt mit Verpackung ${a}. Die Verpackung allein wiegt ${b}. Wie viel wiegt der Inhalt?`,
+        vielfaches: (a, f) => `Ein Brief wiegt ${a}. Wie viel wiegen ${f} gleiche Briefe?`,
         teilung: (a, d) => `${d} gleiche Briefe wiegen zusammen ${a}. Wie viel wiegt ein Brief?`,
       },
       {
@@ -1457,7 +1457,7 @@ const getraenkemarkt: Szene = {
       { einheiten: ['hℓ', 'ℓ'], bereich: [100, 10000, 'ℓ'], satz: (a) => `Im Lager stehen ${a} Mineralwasser.` },
       { einheiten: ['kg', 'g'], bereich: [5000, 25000, 'g'], satz: (a) => `Eine volle Getränkekiste wiegt ${a}.` },
       { einheiten: ['t', 'kg'], bereich: [500, 10000, 'kg'], satz: (a) => `Die Lieferung von heute wiegt ${a}.` },
-      { einheiten: ['€', 'ct'], bereich: [8, 3000, 'ct'], satz: (a) => `Das Pfand für eine Kiste beträgt ${a}.` },
+      { einheiten: ['€', 'ct'], bereich: [150, 600, 'ct'], satz: (a) => `Das Pfand für eine Kiste beträgt ${a}.` },
     ]),
     'M06-PROP-02': dreisatz([
       preis('Flasche Apfelschorle', 'Flaschen Apfelschorle', 'eine Flasche Apfelschorle', 'eine Flasche Apfelschorle', [0.5, 2]),
@@ -1496,7 +1496,7 @@ const fahrradladen: Szene = {
       { einheiten: ['km', 'm'], bereich: [1, 100, 'km'], satz: (a) => `Die Radtour am Sonntag ist ${a} lang.` },
       { einheiten: ['m', 'dm', 'cm'], bereich: [100, 250, 'cm'], satz: (a) => `Eine Fahrradkette ist ${a} lang.` },
       { einheiten: ['cm', 'mm'], bereich: [20, 800, 'mm'], satz: (a) => `Eine Speiche ist ${a} lang.` },
-      { einheiten: ['kg', 'g'], bereich: [5000, 25000, 'g'], satz: (a) => `Ein Fahrrad wiegt ${a}.` },
+      { einheiten: ['kg', 'g'], bereich: [8000, 25000, 'g'], satz: (a) => `Ein Fahrrad wiegt ${a}.` },
       { einheiten: ['s', 'min', 'h'], bereich: [5, 300, 'min'], satz: (a) => `Die Reparatur dauert ${a}.` },
     ]),
     'M05-GRO-04': massstab({
@@ -1602,9 +1602,9 @@ const kletterhalle: Szene = {
       {
         einheiten: ['€'],
         bereich: [5, 1000, '€'],
-        summe: (a, b) => `Ein Klettergurt kostet ${a}, ein Helm ${b}. Wie viel kostet beides zusammen?`,
+        summe: (a, b) => `Eine Kundin kauft in der Kletterhalle Ausrüstung für ${a} und Zubehör für ${b}. Wie viel kostet beides zusammen?`,
         differenz: (a, b) => `Eine Familie zahlt mit ${a}. Der Eintritt kostet ${b}. Wie viel Wechselgeld bekommt sie?`,
-        vielfaches: (a, f) => `Eine Tageskarte kostet ${a}. Wie viel kosten ${f} Tageskarten?`,
+        vielfaches: (a, f) => `Ein Kletterkurs kostet ${a}. Wie viel kosten ${f} solche Kurse?`,
         teilung: (a, d) => `${d} gleiche Karabiner kosten zusammen ${a}. Wie viel kostet ein Karabiner?`,
       },
       {
@@ -1612,7 +1612,7 @@ const kletterhalle: Szene = {
         bereich: [1, 900, 'min'],
         summe: (a, b) => `Eine Kletterin klettert ${a} an der Wand und macht dann ${b} Pause. Wie lange ist das zusammen?`,
         differenz: (a, b) => `Der Kletterkurs dauert ${a}. ${b} sind schon vorbei. Wie lange dauert er noch?`,
-        vielfaches: (a, f) => `Jede Route dauert ${a}. Wie lange dauern ${f} Routen zusammen?`,
+        vielfaches: (a, f) => `Jede Übungseinheit dauert ${a}. Wie lange dauern ${f} Übungseinheiten zusammen?`,
         teilung: (a, d) => `Ein Kurs von ${a} wird in ${d} gleich lange Teile geteilt. Wie lange dauert ein Teil?`,
       },
     ]),
@@ -1649,7 +1649,7 @@ const busdepot: Szene = {
   name: 'Busdepot',
   einkleider: {
     'M05-GRO-02': umrechnen([
-      { einheiten: ['s', 'min', 'h'], bereich: [1, 300, 'min'], satz: (a) => `Eine Rundfahrt der Linie 2 dauert ${a}.` },
+      { einheiten: ['s', 'min', 'h'], bereich: [20, 120, 'min'], satz: (a) => `Eine Rundfahrt der Linie 2 dauert ${a}.` },
       { einheiten: ['km', 'm'], bereich: [500, 50000, 'm'], satz: (a) => `Die Strecke der Linie 2 ist ${a} lang.` },
       { einheiten: ['t', 'kg'], bereich: [8000, 20000, 'kg'], satz: (a) => `Ein Linienbus wiegt ${a}.` },
       { einheiten: ['€', 'ct'], bereich: [50, 3000, 'ct'], satz: (a) => `Eine Fahrkarte kostet ${a}.` },
@@ -1679,10 +1679,10 @@ const solarfirma: Szene = {
     }, [2, 20]),
     'M06-PROP-03': prozent({
       '€': {
-        prozentwert: (gw, p) => `Eine Solaranlage kostet ${gw}. Die Stadt bezahlt ${p} % davon als Zuschuss. Wie viel Euro bezahlt die Stadt?`,
-        grundwert: (pw, p) => `Für eine Solaranlage gibt es ${pw} Zuschuss; das sind ${p} % des Preises. Wie viel Euro kostet die Anlage?`,
-        prozentzahl: (gw, pw) => `Eine Solaranlage kostet ${gw}. Die Stadt gibt ${pw} dazu. Wie viel Prozent des Preises sind das?`,
-        aussage: (gw, pw, p) => `Ein Speicher für die Solaranlage kostet ${gw}. Im Angebot ist er ${pw} günstiger; das sind ${p} % des Preises.`,
+        prozentwert: (gw, p) => `Ein Auftrag der Solarfirma kostet ${gw}. Die Stadt bezahlt ${p} % davon als Zuschuss. Wie viel Euro bezahlt die Stadt?`,
+        grundwert: (pw, p) => `Für einen Auftrag der Solarfirma gibt es ${pw} Zuschuss; das sind ${p} % des Preises. Wie viel Euro kostet der Auftrag?`,
+        prozentzahl: (gw, pw) => `Ein Auftrag der Solarfirma kostet ${gw}. Die Stadt gibt ${pw} dazu. Wie viel Prozent des Preises sind das?`,
+        aussage: (gw, pw, p) => `Zubehör für eine Solaranlage kostet ${gw}. Im Angebot ist es ${pw} günstiger; das sind ${p} % des Preises.`,
       },
     }),
     'M06-PROP-02': dreisatz([
@@ -1740,7 +1740,7 @@ const stall: Szene = {
       {
         einheiten: ['ℓ'],
         bereich: [1, 200, 'ℓ'],
-        summe: (a, b) => `Eine Kuh trinkt morgens ${a} Wasser und abends ${b}. Wie viel trinkt sie zusammen?`,
+        summe: (a, b) => `Frau Hafer füllt morgens ${a} Wasser und abends ${b} in die Tränke. Wie viel ist das zusammen?`,
         differenz: (a, b) => `In der Tränke sind ${a} Wasser. Die Kühe trinken ${b}. Wie viel Wasser ist noch in der Tränke?`,
         vielfaches: (a, f) => `Ein Kalb trinkt jeden Tag ${a} Milch. Wie viel Milch trinkt es in ${f} Tagen?`,
         teilung: (a, d) => `${a} Wasser werden auf ${d} Tränken gleich verteilt. Wie viel kommt in jede Tränke?`,
@@ -1767,18 +1767,18 @@ const anglerhuette: Szene = {
       {
         einheiten: ['kg'],
         bereich: [1, 100, 'kg'],
-        summe: (a, b) => `Herr Köder fängt einen Karpfen mit ${a} und einen Hecht mit ${b}. Wie viel wiegen beide zusammen?`,
-        differenz: (a, b) => `Laut Fangbuch wog der größte Karpfen ${a}, der zweitgrößte ${b}. Wie viel schwerer war der größte?`,
-        vielfaches: (a, f) => `Jeder Karpfen im Fangbuch wiegt ${a}. Wie viel wiegen ${f} solche Karpfen zusammen?`,
+        summe: (a, b) => `Der Fang vom Samstag wiegt ${a}, der Fang vom Sonntag ${b}. Wie viel wiegen beide zusammen?`,
+        differenz: (a, b) => `Laut Fangbuch wog der Fang im Mai ${a}, der Fang im April ${b}. Wie viel schwerer war der Fang im Mai?`,
+        vielfaches: (a, f) => `Eine volle Kühlbox wiegt ${a}. Wie viel wiegen ${f} gleich schwere Kühlboxen zusammen?`,
         teilung: (a, d) => `Der Fang des Tages wiegt ${a} und wird gleichmäßig auf ${d} Kühlboxen verteilt. Wie viel kommt in jede Kühlbox?`,
       },
       {
         einheiten: ['g'],
         bereich: [1, 1000, 'g'],
-        summe: (a, b) => `Herr Köder hängt ein Blei mit ${a} und eines mit ${b} an die Schnur. Wie schwer sind beide zusammen?`,
-        differenz: (a, b) => `Ein Blei wiegt ${a}, ein kleineres ${b}. Wie viel schwerer ist das große Blei?`,
-        vielfaches: (a, f) => `Ein Köder wiegt ${a}. Wie viel wiegen ${f} gleiche Köder?`,
-        teilung: (a, d) => `${d} gleiche Bleie wiegen zusammen ${a}. Wie viel wiegt ein Blei?`,
+        summe: (a, b) => `Herr Köder wiegt zwei Beutel mit Fischfutter: Einer wiegt ${a}, der andere ${b}. Wie schwer sind beide zusammen?`,
+        differenz: (a, b) => `In einem Beutel sind ${a} Fischfutter. ${b} werden verbraucht. Wie viel ist noch im Beutel?`,
+        vielfaches: (a, f) => `Ein Beutel Fischfutter wiegt ${a}. Wie viel wiegen ${f} gleiche Beutel?`,
+        teilung: (a, d) => `${d} gleiche Gewichte für die Angel wiegen zusammen ${a}. Wie viel wiegt eines davon?`,
       },
       {
         einheiten: ['m'],
@@ -1933,7 +1933,7 @@ const weidezaun: Szene = {
         bereich: [1, 1000, 'kg'],
         summe: (a, b) => `Die Zaunrollen wiegen ${a}, die Pfosten ${b}. Wie viel wiegt die Lieferung zusammen?`,
         differenz: (a, b) => `Die Lieferung wiegt ${a}. Die Pfosten davon wiegen ${b}. Wie viel wiegen die Zaunrollen?`,
-        vielfaches: (a, f) => `Eine Rolle Weidezaun wiegt ${a}. Wie viel wiegen ${f} Rollen?`,
+        vielfaches: (a, f) => `Eine Rolle Weidezaun wiegt ${a}. Wie viel wiegen ${f} gleich schwere Rollen?`,
         teilung: (a, d) => `${d} gleiche Zaunrollen wiegen zusammen ${a}. Wie viel wiegt eine Rolle?`,
       },
     ]),

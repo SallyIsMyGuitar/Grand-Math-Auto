@@ -1,6 +1,7 @@
 // BU-2: Terme aus Mustern und Texten für Zahlenheim (Jgst. 6) und Termstadt (Jgst. 7). Fachlich abgenommen (BU-F1).
+// Änderungen und Ergänzungen der Qualitätsdurchsicht M07 bis M09 sind fachlich freigegeben (QM-F1).
 import type { GeoPunkt, GeoSkizzeFigure, SkizzenPolygon } from '../../types';
-import { familie, summe, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
+import { familie, summe, waehle, waehleFormel, z, zahl, ziehe, punkt, skizze } from '../grundwissen/bau';
 
 const lin = (a: number, b: number): string => summe([a, 'x'], [b, '']);
 
@@ -36,33 +37,52 @@ function folge(figur: (n: number) => readonly Teil[]): GeoSkizzeFigure {
 const reihe = <T>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));
 
 interface Holzfolge {
-  readonly was: string;
-  /** Hölzer je weiterem Teil; das erste Teil braucht eines mehr. */
+  readonly id: string;
+  /** Einleitender Satz: woraus die Figuren bestehen. */
+  readonly satz: string;
+  readonly teil: 'Stäbchen' | 'Platten';
+  /** Teile, die von Figur zu Figur dazukommen. */
   readonly je: number;
+  /** Teile, die in jeder Figur nur einmal vorkommen: Figur x hat je · x + fest Teile. */
+  readonly fest: number;
   readonly bild: (n: number) => readonly Teil[];
 }
 const HOEHE = Math.sqrt(3) / 2;
-/** Figuren aus Holzstäbchen: Die erste Figur hat je + 1 Stäbchen, jede weitere je Stäbchen mehr. */
+const gelegt = (was: string): string => `Aus gleich langen Stäbchen werden ${was} aneinandergelegt.`;
+const PLATTENSATZ = 'Aus quadratischen Platten werden Figuren gelegt.';
 const HOLZ: readonly Holzfolge[] = [
-  { was: 'Quadrate', je: 3, bild: (n) => reihe(n, (i) => quadrat(i, 0)) },
-  { was: 'Dreiecke', je: 2, bild: (n) => reihe(n, (i) => ({ ecken: i % 2 === 0 ? [[i / 2, 0], [i / 2 + 1, 0], [i / 2 + 0.5, HOEHE]] : [[i / 2, HOEHE], [i / 2 + 1, HOEHE], [i / 2 + 0.5, 0]], gefaerbt: false })) },
-  { was: 'Häuser', je: 5, bild: (n) => reihe(n, (i) => [quadrat(i, 0), { ecken: [[i, 1], [i + 1, 1], [i + 0.5, 1.6]], gefaerbt: false } satisfies Teil]).flat() },
+  { id: 'quadrate', satz: gelegt('Quadrate'), teil: 'Stäbchen', je: 3, fest: 1, bild: (n) => reihe(n, (i) => quadrat(i, 0)) },
+  { id: 'dreiecke', satz: gelegt('Dreiecke'), teil: 'Stäbchen', je: 2, fest: 1, bild: (n) => reihe(n, (i) => ({ ecken: i % 2 === 0 ? [[i / 2, 0], [i / 2 + 1, 0], [i / 2 + 0.5, HOEHE]] : [[i / 2, HOEHE], [i / 2 + 1, HOEHE], [i / 2 + 0.5, 0]], gefaerbt: false })) },
+  { id: 'haeuser', satz: gelegt('Häuser'), teil: 'Stäbchen', je: 5, fest: 1, bild: (n) => reihe(n, (i) => [quadrat(i, 0), { ecken: [[i, 1], [i + 1, 1], [i + 0.5, 1.6]], gefaerbt: false } satisfies Teil]).flat() },
+  { id: 'sechsecke', satz: gelegt('Sechsecke'), teil: 'Stäbchen', je: 5, fest: 1, bild: (n) => reihe(n, (i) => ({ ecken: ([[0, 0.5], [HOEHE, 0], [2 * HOEHE, 0.5], [2 * HOEHE, 1.5], [HOEHE, 2], [0, 1.5]] as const).map(([x, y]) => [x + 2 * HOEHE * i, y] as const), gefaerbt: false })) },
+  { id: 'zwei-reihen', satz: gelegt('Quadrate in zwei Reihen'), teil: 'Stäbchen', je: 5, fest: 2, bild: (n) => reihe(n, (i) => [quadrat(i, 0), quadrat(i, 1)]).flat() },
+  { id: 'drei-reihen', satz: gelegt('Quadrate in drei Reihen'), teil: 'Stäbchen', je: 7, fest: 3, bild: (n) => reihe(n, (i) => [quadrat(i, 0), quadrat(i, 1), quadrat(i, 2)]).flat() },
+  { id: 'l-form', satz: PLATTENSATZ, teil: 'Platten', je: 2, fest: 1, bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1)]).flat()] },
+  { id: 't-form', satz: PLATTENSATZ, teil: 'Platten', je: 3, fest: 1, bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, -i - 1)]).flat()] },
+  { id: 'kreuz', satz: PLATTENSATZ, teil: 'Platten', je: 4, fest: 1, bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1)]).flat()] },
+  { id: 'u-form', satz: PLATTENSATZ, teil: 'Platten', je: 2, fest: 3, bild: (n) => [quadrat(0, 0), quadrat(1, 0), quadrat(2, 0), ...reihe(n, (i) => [quadrat(0, i + 1), quadrat(2, i + 1)]).flat()] },
 ];
-const holzText = (h: Holzfolge): string => `Aus gleich langen Stäbchen werden ${h.was} aneinandergelegt. Du siehst die Figuren 1, 2 und 3.`;
+const holzText = (h: Holzfolge): string => `${h.satz} Du siehst die Figuren 1, 2 und 3.`;
+/** Drei falsche Terme zu je · x + fest; jeder beruht auf einem typischen Zählfehler. */
+const holzAblenker = (h: Holzfolge): string[] => {
+  const richtig = lin(h.je, h.fest);
+  return [lin(h.je + h.fest, 0), lin(h.fest, h.je), lin(h.je, 0), lin(h.je, h.fest + 1), lin(h.je + 1, h.fest), lin(h.je, -1)].filter((t, i, alle) => t !== richtig && alle.indexOf(t) === i);
+};
 
 export const m06mus01 = familie('M06-MUS-01', 'RS-M6-LB5', 6, [
   {
     'figur-fortsetzen': (r) => {
       const h = r.pick(HOLZ);
       const n = r.int(5, 9);
-      const wert = h.je * n + 1;
+      const eins = h.je + h.fest;
+      const wert = h.je * n + h.fest;
       return {
-        params: { was: h.was, je: h.je, n },
-        text: `${holzText(h)} Wie viele Stäbchen brauchst du für Figur ${n}?`,
+        params: { was: h.id, je: h.je, fest: h.fest, n },
+        text: `${holzText(h)} Wie viele ${h.teil} brauchst du für Figur ${n}?`,
         figur: folge(h.bild),
         antwort: zahl(wert),
-        tipps: ['Zähle die Stäbchen der ersten drei Figuren. Wie viele kommen von Figur zu Figur dazu?', `Figur 1 hat ${h.je + 1} Stäbchen. Bis Figur ${n} kommen ${n - 1}-mal ${h.je} Stäbchen dazu.`],
-        loesung: [`Figur 1 hat ${h.je + 1} Stäbchen, in jeder weiteren Figur kommen ${h.je} dazu.`, [`Figur ${n}:`, `${h.je + 1} + ${n - 1} \\cdot ${h.je} = ${wert}`]],
+        tipps: [`Zähle die ${h.teil} der ersten drei Figuren. Wie viele kommen von Figur zu Figur dazu?`, `Figur 1 hat ${eins} ${h.teil}. Bis Figur ${n} kommen ${n - 1}-mal ${h.je} ${h.teil} dazu.`],
+        loesung: [`Figur 1 hat ${eins} ${h.teil}, in jeder weiteren Figur kommen ${h.je} dazu.`, [`Figur ${n}:`, `${eins} + ${n - 1} \\cdot ${h.je} = ${wert}`]],
       };
     },
     'term-zum-tarif': (r) => {
@@ -85,27 +105,27 @@ export const m06mus01 = familie('M06-MUS-01', 'RS-M6-LB5', 6, [
   {
     'term-zur-figurenfolge': (r) => {
       const h = r.pick(HOLZ);
-      const richtig = lin(h.je, 1);
+      const richtig = lin(h.je, h.fest);
       return {
-        params: { was: h.was, je: h.je },
-        text: `${holzText(h)} Welcher Term gibt die Anzahl der Stäbchen in Figur x an?`,
+        params: { was: h.id, je: h.je, fest: h.fest },
+        text: `${holzText(h)} Welcher Term gibt die Anzahl der ${h.teil} in Figur x an?`,
         figur: folge(h.bild),
-        antwort: waehleFormel(richtig, r.pick([[lin(h.je + 1, 0), lin(1, h.je), lin(h.je, 0)], [lin(h.je + 1, 0), lin(h.je, -1), lin(1, h.je)], [lin(h.je, 0), lin(h.je, 2), lin(h.je + 1, 1)]])),
-        tipps: ['Zähle die Stäbchen der ersten drei Figuren. Wie viele kommen jedes Mal dazu?', 'Setze x = 1, x = 2 und x = 3 in die Terme ein und vergleiche mit deinen Anzahlen.'],
-        loesung: [['Anzahlen in den Figuren 1, 2 und 3:', `${h.je + 1};\\ ${2 * h.je + 1};\\ ${3 * h.je + 1}`], `Jede Figur hat ${h.je} Stäbchen mehr als die vorherige. Ein Stäbchen kommt am Anfang dazu.`, ['Term:', richtig]],
+        antwort: waehleFormel(richtig, waehle(r, holzAblenker(h), 3)),
+        tipps: [`Zähle die ${h.teil} der ersten drei Figuren. Wie viele kommen jedes Mal dazu?`, 'Setze x = 1, x = 2 und x = 3 in die Terme ein und vergleiche mit deinen Anzahlen.'],
+        loesung: [['Anzahlen in den Figuren 1, 2 und 3:', [1, 2, 3].map((x) => h.je * x + h.fest).join(';\\ ')], `Jede Figur hat ${h.je} ${h.teil} mehr als die vorherige. In jeder Figur ${h.fest === 1 ? `kommt ${h.teil === 'Platten' ? 'eine Platte' : 'ein Stäbchen'}` : `kommen ${h.fest} ${h.teil}`} dazu.`, ['Term:', richtig]],
       };
     },
     'nummer-der-figur': (r) => {
       const h = r.pick(HOLZ);
       const n = r.int(7, 20);
-      const s = h.je * n + 1;
+      const s = h.je * n + h.fest;
       return {
-        params: { was: h.was, je: h.je, n },
-        text: `${holzText(h)} Eine Figur der Folge besteht aus genau ${s} Stäbchen. Welche Nummer hat sie?`,
+        params: { was: h.id, je: h.je, fest: h.fest, n },
+        text: `${holzText(h)} Eine Figur der Folge besteht aus genau ${s} ${h.teil}. Welche Nummer hat sie?`,
         figur: folge(h.bild),
         antwort: zahl(n),
-        tipps: [`Von Figur zu Figur kommen ${h.je} Stäbchen dazu. Stelle einen Term für Figur x auf.`, ['Löse die Gleichung:', `${lin(h.je, 1)} = ${s}`]],
-        loesung: [['Gleichung:', `${lin(h.je, 1)} = ${s}`], ['1 subtrahieren:', `${lin(h.je, 0)} = ${s - 1}`], ['Lösung:', `x = ${n}`], `Es ist Figur ${n}.`],
+        tipps: [`Von Figur zu Figur kommen ${h.je} ${h.teil} dazu. Stelle einen Term für Figur x auf.`, ['Löse die Gleichung:', `${lin(h.je, h.fest)} = ${s}`]],
+        loesung: [['Gleichung:', `${lin(h.je, h.fest)} = ${s}`], [`${h.fest} subtrahieren:`, `${lin(h.je, 0)} = ${s - h.fest}`], ['Lösung:', `x = ${n}`], `Es ist Figur ${n}.`],
       };
     },
   },
@@ -164,6 +184,12 @@ const PLATTEN: readonly Plattenfolge[] = [
   { id: 'kreuz', je: 4, fest: 1, satz: 'Um die Platte in der Mitte liegen vier Arme mit je x Platten.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1)]).flat()] },
   { id: 't-form', je: 3, fest: 1, satz: 'An die Platte in der Mitte schließen drei Arme mit je x Platten an.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(-i - 1, 0), quadrat(0, -i - 1)]).flat()] },
   { id: 'rahmen', je: 4, fest: 4, satz: 'An jeder der vier Seiten liegen x Platten, dazu kommen vier Eckplatten.', bild: (n) => reihe(n + 2, (i) => reihe(n + 2, (j) => [i, j] as const)).flat().filter(([i, j]) => i === 0 || j === 0 || i === n + 1 || j === n + 1).map(([i, j]) => quadrat(i, j)) },
+  { id: 'winkel', je: 2, fest: 1, satz: 'An die Eckplatte schließen zwei Arme mit je x Platten an.', bild: (n) => [quadrat(0, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1)]).flat()] },
+  { id: 'u-form', je: 3, fest: 2, satz: 'Zwischen und über den beiden Eckplatten liegen drei Stücke mit je x Platten.', bild: (n) => [quadrat(0, 0), quadrat(n + 1, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1), quadrat(n + 1, i + 1)]).flat()] },
+  { id: 'z-form', je: 3, fest: 2, satz: 'An den beiden Knickstellen liegt je eine Platte. Dazu kommen drei Stücke mit je x Platten.', bild: (n) => [quadrat(0, 0), quadrat(0, n + 1), ...reihe(n, (i) => [quadrat(0, i + 1), quadrat(-i - 1, 0), quadrat(i + 1, n + 1)]).flat()] },
+  { id: 'doppelreihe', je: 2, fest: 3, satz: 'Zwei Reihen mit je x Platten liegen übereinander. Am rechten Ende steht ein Stapel aus drei Platten.', bild: (n) => [...reihe(n, (i) => [quadrat(i, 0), quadrat(i, 1)]).flat(), quadrat(n, 0), quadrat(n, 1), quadrat(n, 2)] },
+  { id: 'h-form', je: 5, fest: 2, satz: 'Zwei Platten sitzen an den Enden des Querbalkens. An ihnen hängen vier Arme mit je x Platten, der Querbalken hat ebenfalls x Platten.', bild: (n) => [quadrat(0, 0), quadrat(n + 1, 0), ...reihe(n, (i) => [quadrat(i + 1, 0), quadrat(0, i + 1), quadrat(0, -i - 1), quadrat(n + 1, i + 1), quadrat(n + 1, -i - 1)]).flat()] },
+  { id: 'balken', je: 3, fest: 3, satz: 'Drei Reihen mit je x Platten liegen übereinander, dazu kommt am Ende ein Stapel aus drei Platten.', bild: (n) => reihe(n + 1, (i) => reihe(3, (j) => quadrat(i, j))).flat() },
 ];
 
 export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
@@ -171,10 +197,11 @@ export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
     'ungleichung-zum-text': (r) => {
       const hoechstens = r.bool();
       const [g, k] = ziehe(r, (t) => [t.int(4, 15), t.int(2, 9)] as const, ([p, q]) => p !== q);
-      const b = g + k * r.int(4, 9) + r.int(0, k - 1);
+      // Der Randwert wird von einer ganzen Zahl x genau erreicht: Nur so unterscheiden sich „≤“ und „<“ in den Lösungen.
+      const b = g + k * r.int(4, 9);
       const [rel, um, streng] = hoechstens ? ['\\leq', '\\geq', '<'] : ['\\geq', '\\leq', '>'];
       const text = hoechstens
-        ? `Sara nimmt ${b} € mit auf die Kirmes. Der Eintritt kostet ${g} €, jede Fahrt ${k} €. Sie fährt x-mal und kann dabei nicht mehr ausgeben, als sie mitgenommen hat.`
+        ? `Sara nimmt ${b} € mit auf das Volksfest. Der Eintritt kostet ${g} €, jede Fahrt ${k} €. Sie fährt x-mal und kann dabei nicht mehr ausgeben, als sie mitgenommen hat.`
         : `Die Klasse 7a braucht für einen Ausflug mindestens ${b} €. In der Kasse sind schon ${g} €. Mit jedem verkauften Kuchen kommen ${k} € dazu. Sie verkauft x Kuchen.`;
       return {
         params: { hoechstens, g, k, b },
@@ -200,7 +227,12 @@ export const m07mus01 = familie('M07-MUS-01', 'RS-M7-LB4', 7, [
     'term-zum-plattenmuster': (r) => {
       const p = r.pick(PLATTEN);
       const richtig = p.fest === p.je && r.bool() ? `${p.je}(x + 1)` : lin(p.je, p.fest);
-      const falsch = p.id === 'rahmen' ? [lin(4, 0), lin(4, 8), lin(1, 7)] : r.bool() ? [lin(p.je + 1, 0), lin(1, p.je), lin(p.je, 0)] : [`${p.je}(x + 1)`, lin(p.je + 1, 0), lin(p.je, -1)];
+      // Jede falsche Antwort weicht spätestens in Figur 3 von der richtigen Anzahl ab; umgeformte richtige Terme sind ausgeschlossen.
+      const anzahl = (je: number, fest: number): string => [1, 2, 3].map((x) => je * x + fest).join();
+      const kandidaten: readonly (readonly [string, number, number])[] = [
+        [lin(p.je, 0), p.je, 0], [lin(p.je + 1, 0), p.je + 1, 0], [lin(1, p.je + p.fest - 1), 1, p.je + p.fest - 1], [`${p.je}(x + 1)`, p.je, p.je], [lin(p.je, p.fest + p.je), p.je, p.fest + p.je], [lin(p.je, -1), p.je, -1],
+      ];
+      const falsch = waehle(r, kandidaten.filter(([, a, b]) => anzahl(a, b) !== anzahl(p.je, p.fest)), 3).map(([t]) => t);
       return {
         params: { muster: p.id, je: p.je, fest: p.fest },
         text: 'Du siehst die Figuren 1, 2 und 3 eines Plattenmusters. Welcher Term gibt die Anzahl der Platten in Figur x an?',

@@ -14,6 +14,11 @@ const PFEILE_WAHR: readonly Aussage[] = [
   ['Ein einziger Verschiebungspfeil legt die Parallelverschiebung fest.', 'Aus einem Pfeil sind Länge, Richtung und Orientierung aller Pfeile bekannt.'],
   ['Jeder Pfeil zeigt vom Urpunkt zum Bildpunkt.', 'Der Fuß liegt im Urpunkt, die Spitze im Bildpunkt.'],
   ['Die Menge aller zugehörigen Pfeile heißt Vektor.', 'Ein Vektor umfasst alle Pfeile gleicher Länge, Richtung und Orientierung.'],
+  ['Der Verschiebungspfeil eines Punktes hängt nicht von der Lage des Punktes ab.', 'Alle Punkte werden gleich weit in dieselbe Richtung verschoben.'],
+  ['Zum Umkehren der Verschiebung braucht man gleich lange, entgegengesetzt orientierte Pfeile.', 'Das sind die Pfeile des Gegenvektors.'],
+  ['Zu einem Vektor gehören unendlich viele Pfeile.', 'Jeder Punkt der Ebene hat einen eigenen Pfeil.'],
+  ['Aus einem Punkt und seinem Bildpunkt erhält man den Verschiebungspfeil.', 'Er beginnt im Urpunkt und endet im Bildpunkt.'],
+  ['Zwei verschieden lange Pfeile gehören nie zur selben Parallelverschiebung.', 'Alle Pfeile einer Parallelverschiebung sind gleich lang.'],
 ];
 const PFEILE_FALSCH: readonly Aussage[] = [
   ['Punkte, die weiter weg liegen, haben längere Verschiebungspfeile.', 'Alle Pfeile sind gleich lang.'],
@@ -30,9 +35,12 @@ const ABB_WAHR: readonly Aussage[] = [
   ['Eine Gerade und ihre Bildgerade sind parallel.', 'Alle Punkte der Geraden werden gleich verschoben.'],
   ['Das Bild eines Kreises ist ein Kreis mit gleichem Radius.', 'Die Parallelverschiebung ist kreistreu und längentreu.'],
   ['Urfigur und Bildfigur sind kongruent.', 'Die Parallelverschiebung ist eine Kongruenzabbildung.'],
-  ['Es gibt keinen Fixpunkt, wenn wirklich verschoben wird.', 'Jeder Punkt ändert seine Lage.'],
+  ['Es gibt keinen Fixpunkt.', 'Jeder Punkt ändert seine Lage.'],
   ['Geraden, die parallel zu den Verschiebungspfeilen sind, sind Fixgeraden.', 'Ihre Punkte werden entlang der Geraden verschoben.'],
   ['Die Parallelverschiebung lässt sich mit einer zweiten Parallelverschiebung umkehren.', 'Dazu verschiebt man mit dem Gegenvektor.'],
+  ['Urfigur und Bildfigur haben den gleichen Flächeninhalt.', 'Die beiden Figuren sind kongruent.'],
+  ['Der Umlaufsinn eines Dreiecks bleibt erhalten.', 'Die Figur wird nicht umgeklappt.'],
+  ['Zueinander senkrechte Geraden sind auch nach der Verschiebung zueinander senkrecht.', 'Die Parallelverschiebung ist winkeltreu.'],
 ];
 const ABB_FALSCH: readonly Aussage[] = [
   ['Die Bildfigur ist größer als die Urfigur.', 'Die Parallelverschiebung ist längentreu.'],
@@ -42,12 +50,16 @@ const ABB_FALSCH: readonly Aussage[] = [
   ['Die Bildgerade steht senkrecht auf der Geraden.', 'Gerade und Bildgerade sind parallel.'],
   ['Parallele Geraden schneiden sich nach der Verschiebung.', 'Die Parallelverschiebung ist parallelentreu.'],
   ['Bildwinkel sind doppelt so groß wie die ursprünglichen Winkel.', 'Die Parallelverschiebung ist winkeltreu.'],
+  ['Der Umfang der Bildfigur ist kleiner als der Umfang der Urfigur.', 'Alle Strecken bleiben gleich lang.'],
+  ['Aus einem Rechteck kann ein Parallelogramm ohne rechte Winkel werden.', 'Rechte Winkel bleiben rechte Winkel.'],
+  ['Verschiedene Punkte können denselben Bildpunkt haben.', 'Alle Punkte werden gleich verschoben, verschiedene Punkte bleiben also verschieden.'],
+  ['Eine Strecke steht nach der Verschiebung immer senkrecht zu ihren Pfeilen.', 'Der Winkel zwischen Strecke und Pfeilen kann beliebig sein.'],
 ];
 
 const pfeilAussage = (rand: RandomSource): ZwDraft =>
   aussagen(rand, {
     variant: 'aussage-pfeile',
-    thema: 'Es geht um die Pfeile einer Parallelverschiebung.',
+    thema: 'Es geht um die Pfeile einer Parallelverschiebung. Sie sind länger als 0 cm.',
     wahr: PFEILE_WAHR,
     falsch: PFEILE_FALSCH,
     gesucht: 'wahr',
@@ -58,7 +70,7 @@ const pfeilAussage = (rand: RandomSource): ZwDraft =>
 const abbildungsAussage = (gesucht: 'wahr' | 'falsch') => (rand: RandomSource): ZwDraft =>
   aussagen(rand, {
     variant: gesucht === 'wahr' ? 'aussage-abbildung' : 'aussage-falsch',
-    thema: 'Eine Figur wird durch eine Parallelverschiebung abgebildet.',
+    thema: 'Eine Figur wird durch eine Parallelverschiebung abgebildet. Die Verschiebungspfeile sind länger als 0 cm.',
     wahr: ABB_WAHR,
     falsch: ABB_FALSCH,
     gesucht,
@@ -106,7 +118,7 @@ function bildrechteck(rand: RandomSource): ZwDraft {
   return {
     variant: 'bildrechteck',
     params: { a, b, c, flaeche, einheit: flaeche ? 'cm²' : 'cm' },
-    prompt: `Das Rechteck ABCD ist ${a} cm lang und ${b} cm breit. Es wird durch eine Parallelverschiebung mit ${c} cm langen Pfeilen auf das Rechteck A′B′C′D′ abgebildet. Berechne den ${flaeche ? 'Flächeninhalt' : 'Umfang'} des Bildrechtecks.`,
+    prompt: `Das Rechteck ABCD ist ${a} cm lang und ${b} cm breit. Es wird durch eine Parallelverschiebung mit ${c} cm langen Pfeilen auf das Rechteck A′B′C′D′ abgebildet. Berechne den ${flaeche ? 'Flächeninhalt' : 'Umfang'} des Bildrechtecks in ${flaeche ? 'cm²' : 'cm'}.`,
     antwort: { art: 'zahl', wert },
     hint1: tip('Die Parallelverschiebung ist längentreu. Wie lang und wie breit ist das Bildrechteck?'),
     hint2: tip('Die Pfeillänge verändert die Figur nicht. Du brauchst sie nicht.'),
@@ -124,7 +136,7 @@ function parallelogramm(rand: RandomSource): ZwDraft {
   return {
     variant: 'parallelogramm-umfang',
     params: { a, b, einheit: 'cm' },
-    prompt: `Die Strecke [AB] ist ${a} cm lang. Sie wird durch eine Parallelverschiebung mit ${b} cm langen Pfeilen auf die Strecke [A′B′] abgebildet; die Pfeile sind nicht parallel zu [AB]. Berechne den Umfang des Vierecks ABB′A′.`,
+    prompt: `Die Strecke [AB] ist ${a} cm lang. Sie wird durch eine Parallelverschiebung mit ${b} cm langen Pfeilen auf die Strecke [A′B′] abgebildet; die Pfeile sind nicht parallel zu [AB]. Berechne den Umfang des Vierecks ABB′A′ in cm.`,
     antwort: { art: 'zahl', wert: u },
     hint1: tip('Welche Seiten des Vierecks sind Pfeile? Welche Seite ist die Bildstrecke?'),
     hint2: tip('Das Viereck ABB′A′ ist ein Parallelogramm. Gegenüberliegende Seiten sind gleich lang.'),

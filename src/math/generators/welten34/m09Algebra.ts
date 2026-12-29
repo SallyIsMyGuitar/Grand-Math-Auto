@@ -1,6 +1,7 @@
 // Jahrgangsstufe 9, reelle Zahlen, lineare Funktionen, Gleichungssysteme und Wahrscheinlichkeit (GW9-01 bis GW9-05,
 // GW9-20 bis GW9-34, EZ9-05).
 import type { RandomSource } from '../../random';
+import { ziehe } from '../grundwissen/bau';
 import { bruchTex, bruchwert, familie, ggt, kl, L, LEER, PKT, summe, ungleichNull, waehleFormel, waehleText, z, zahl } from './bau';
 import { geradeBild, STEIGUNGEN } from './m08Funktionen';
 
@@ -299,9 +300,10 @@ export const m09lin01 = familie('M09-LIN-01', 'RS-M9-LB5', 9, [
   },
   {
     'tarife-vergleichen': (r) => {
-      const [n, a, diff] = [r.int(2, 8), r.int(2, 6), r.int(1, 4)];
+      // Übliche Leihpreise je Stunde.
+      const [was, von, bis] = r.pick([['ein Tretboot', 8, 14], ['ein Ruderboot', 8, 12], ['ein Mountainbike', 5, 9], ['ein E-Bike', 6, 12]] as const);
+      const [n, a, diff] = [r.int(2, 8), r.int(von, bis), r.int(1, 4)];
       const [g, b] = [n * diff, a + diff];
-      const was = r.pick(['ein Tretboot', 'ein Ruderboot', 'ein Mountainbike', 'ein E-Bike'] as const);
       return {
         params: { n, a, g, b, was },
         text: `Du leihst ${was}. Tarif A: ${g} € Grundgebühr und ${a} € pro Stunde. Tarif B: keine Grundgebühr, dafür ${b} € pro Stunde. Nach wie vielen Stunden kosten beide Tarife gleich viel?`,
@@ -695,10 +697,7 @@ export const m09wkt01 = familie('M09-WKT-01', 'RS-M9-LB7', 9, [
     },
     'bester-schaetzwert': (r) => {
       const N0 = [20, 100, 2000] as const;
-      const p = [r.int(2, 9) * 10, r.int(30, 60), r.int(41, 58)];
-      if (p[0] === p[2]) p[0] = 20;
-      if (p[1] === p[2]) p[1] = p[1]! + 5;
-      if (p[1] === p[0]) p[1] = p[1]! + 3;
+      const p = ziehe(r, (q) => [q.int(2, 9) * 10, q.int(30, 60), q.int(41, 58)], (w) => new Set(w).size === 3 && w[2] !== 50);
       const T = (q: number): string => `etwa ${q} %`;
       return {
         params: { p },

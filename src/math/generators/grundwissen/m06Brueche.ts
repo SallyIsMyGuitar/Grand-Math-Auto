@@ -361,8 +361,7 @@ export const M06_GW_03 = familie('M06-GW-03', LB1, 6, [
     },
     'sachaufgabe-gemischt': (r) => {
       const [a, n] = ziehe(r, (q) => [misch(q, q.pick([2, 3, 4, 5]), 3), q.int(3, 9)] as const, ([x, k]) => istGemischt([x[0] * k, x[1]]));
-      const [was, einheit] = r.pick([['einen Kuchen', 'Becher Mehl'], ['einen Topf Farbe', 'Liter Wasser'], ['ein Trikot', 'Meter Stoff']] as const);
-      const stueck = was.includes('Kuchen') ? 'Kuchen' : was.includes('Topf') ? 'Töpfe Farbe' : 'Trikots';
+      const [was, einheit, stueck] = r.pick([['einen Kuchen', 'Becher Mehl', 'Kuchen'], ['ein Hochbeet', 'Säcke Erde', 'gleiche Hochbeete'], ['ein Trikot', 'Meter Stoff', 'gleiche Trikots']] as const);
       const e: B = [a[0] * n, a[1]];
       return {
         params: { a: `${a[0]}:${a[1]}`, n },
@@ -387,12 +386,12 @@ export const M06_GW_04 = familie('M06-GW-04', LB1, 6, [
     'mehrere-ganze-verteilen': (r) => {
       const d = r.int(3, 12);
       const n = ziehe(r, (q) => q.int(2, d - 1), (x) => x < d);
-      const [was, einzahl] = r.pick([['Pizzen', 'einer Pizza'], ['Pfannkuchen', 'eines Pfannkuchens'], ['Melonen', 'einer Melone'], ['Tafeln Schokolade', 'einer Tafel']] as const);
+      const [was, einzahl, ein] = r.pick([['Pizzen', 'einer Pizza', 'eine einzige Pizza'], ['Pfannkuchen', 'eines Pfannkuchens', 'ein einziger Pfannkuchen'], ['Melonen', 'einer Melone', 'eine einzige Melone'], ['Tafeln Schokolade', 'einer Tafel', 'eine einzige Tafel']] as const);
       return {
         params: { n, d },
         text: `${n} ${was} werden gerecht an ${d} Personen verteilt. Welchen Bruchteil ${einzahl} bekommt jede Person? Gib den Bruch vollständig gekürzt an.`,
         antwort: gekuerzterBruch(n, d),
-        tipps: [`Überlege zuerst: Was bekommt jede Person, wenn nur ein Stück an ${d} Personen verteilt wird?`, 'Einen Quotienten kann man als Bruch schreiben.'],
+        tipps: [`Überlege zuerst: Was bekommt jede Person, wenn nur ${ein} an ${d} Personen verteilt wird?`, 'Einen Quotienten kann man als Bruch schreiben.'],
         loesung: [['Als Quotient und als Bruch schreiben:', kette(`${n} : ${d}`, fr(n, d), bruchTex(n, d))]],
       };
     },

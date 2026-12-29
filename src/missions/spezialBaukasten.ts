@@ -3,6 +3,7 @@ import { ENTERABLE_BUILDINGS } from '../interiors/catalog';
 import { ORTE_WELTEN } from '../interiors/orteWelten';
 import type { GeneratorId } from '../math/types';
 import { recipeEntries } from './definitions';
+import { kernEintraege } from './kernaufgaben';
 import type { SpezialSchritt } from './spezial';
 
 /** Baut einen Schritt; `name` ist der Anzeigename der Lehrkraft. */
@@ -17,21 +18,25 @@ const person = (id: string): { name: string; ort: string } => {
   if (!o) throw new Error(`Spezialmission: unbekannte Person ${id}`);
   return { name: o.person.name, ort: o.label };
 };
-const pool = (familien: string) => recipeEntries(familien.split(' ') as GeneratorId[], 1);
+/** Aufgaben eines Schritts: erzeugte Aufgaben zum Üben, danach die Kernaufgaben der Geschichte (QM-D1); zusammen `anzahl`. */
+const folge = (familien: string, kerne: readonly string[], anzahl: number) => ({
+  pool: [...(familien === '' ? [] : recipeEntries(familien.split(' ') as GeneratorId[], 1)), ...kernEintraege(kerne)],
+  anzahl,
+});
 
 /** Eine Person aufsuchen und anhören. */
 export const frag = (id: string, auftrag: string, text: string): SchrittBau => () => {
   const p = person(id);
   return { art: 'erkunden', auftrag, ziel: { npc: id }, zielName: `${p.name} (${p.ort})`, gespraech: { sprecher: p.name, text } };
 };
-/** Zwei Aufgaben bei einer Person lösen. */
-export const knobel = (id: string, familien: string, auftrag: string, text: string): SchrittBau => () => {
+/** Zwei Aufgaben bei einer Person lösen; `kerne` nennt Kernaufgaben der Geschichte (Kennungen aus `kernaufgaben`), die am Ende stehen. */
+export const knobel = (id: string, familien: string, auftrag: string, text: string, kerne: readonly string[] = [], anzahl = 2): SchrittBau => () => {
   const p = person(id);
-  return { art: 'raetsel', auftrag, ziel: { npc: id }, zielName: `${p.name} (${p.ort})`, gespraech: { sprecher: p.name, text }, aufgaben: { pool: pool(familien), anzahl: 2 } };
+  return { art: 'raetsel', auftrag, ziel: { npc: id }, zielName: `${p.name} (${p.ort})`, gespraech: { sprecher: p.name, text }, aufgaben: folge(familien, kerne, anzahl) };
 };
-/** Zwei Aufgaben zum Abschluss bei der Lehrkraft. */
-export const rechne = (familien: string, auftrag: string, text: string): SchrittBau => (name) => ({
-  art: 'mathematik', auftrag, ziel: { lehrkraft: true }, zielName: name, gespraech: { sprecher: name, text }, aufgaben: { pool: pool(familien), anzahl: 2 },
+/** Zwei Aufgaben zum Abschluss bei der Lehrkraft; die Kernaufgaben stehen am Ende, direkt vor der Auflösung. */
+export const rechne = (familien: string, auftrag: string, text: string, kerne: readonly string[] = [], anzahl = 2): SchrittBau => (name) => ({
+  art: 'mathematik', auftrag, ziel: { lehrkraft: true }, zielName: name, gespraech: { sprecher: name, text }, aufgaben: folge(familien, kerne, anzahl),
 });
 
 export interface Geschichte {

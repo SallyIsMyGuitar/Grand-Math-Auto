@@ -34,7 +34,7 @@ const ERWARTETE_VARIANTEN: Record<number, string[]> = {
 /** Basis-Fingerprints von Teil A (gegenüber Teil A unverändert lassen) und Teil B selbst. */
 const FINGERPRINT_BASIS_B: readonly (readonly [string, 1 | 2 | 3, string, string])[] = [
   ['M06-ALG-01', 1, 'a', 'B3F98E609BD10EFC'], // MB-5 (Q07): Grundmenge im Aufgabentext; vorher 18638A4145E1BD84; FA-1 (Schreibweisen): vorher AE6A33C9F97753E5
-  ['M06-ALG-01', 2, 'b', 'BDE234A75AE56452'], // AN-E5: Stückpreise mit 50 ct; vorher 811D9D42F0A75192; FA-1 (Schreibweisen): vorher 59D74B417E631020
+  ['M06-ALG-01', 2, 'b', '309A46F3B43E0475'], // Preise je Sachkontext und echte Dezimalzahlen; vorher BDE234A75AE56452; AN-E5: Stückpreise mit 50 ct; vorher 811D9D42F0A75192; FA-1 (Schreibweisen): vorher 59D74B417E631020
   ['M06-ALG-01', 3, 'c', 'FCB2C6C3C61D5A98'], // FA-1 (Schreibweisen): vorher C1B8299AC056D277
   ['M06-ALG-02', 1, 'd', 'C5BAA606A554011E'],
   ['M06-ALG-02', 2, 'e', 'C5B99A446CDD90D1'], // FA-1 (Schreibweisen): vorher 82E0E23D6046AB91

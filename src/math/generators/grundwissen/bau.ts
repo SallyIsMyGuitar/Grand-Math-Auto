@@ -29,11 +29,13 @@ export function klartext(tex: string): string {
       .replace(/\\square/g, '▢')
       .replace(/\\%/g, '%')
       .replace(/\{,\}/g, ',')
+      .replace(/\\overline\{([A-Z]+)\}/g, '$1')
       .replace(/\\overline\{([^{}]*)\}/g, ' (Periode $1)')
       .replace(/\\text\{([^{}]*)\}/g, '$1')
       .replace(/\\nparallel/g, '∦')
 
       .replace(/\\approx/g, '≈')
+      .replace(/\s*\^\\circ/g, '°')
       .replace(/\\ldots/g, '…'),
   );
 }
@@ -131,5 +133,14 @@ export const abs = (tex: string | number): string => `\\lvert ${tex} \\rvert`;
 export const einheitTex = (u: string): string => `\\ ${unitTex(u.replace(/[²³]/g, ''))}${u.endsWith('²') ? '^{2}' : u.endsWith('³') ? '^{3}' : ''}`;
 /** Größe als KaTeX, z. B. 12 cm³. */
 export const gr = (wert: number | string, u: string): string => `${wert}${einheitTex(u)}`;
-/** Schätzaufgabe: richtig ist jeder Wert von min bis max; die Musterlösung nennt den Bereich. */
-export const schaetzung = (beispiel: number, min: number, max: number): ZwAntwort => ({ art: 'schaetzung', beispiel: bruch(beispiel, 1), min: bruch(min, 1), max: bruch(max, 1) });
+/**
+ * Schätzaufgabe: richtig ist jeder Wert von min bis max; die Musterlösung nennt den Bereich. `zaehlt` (Mehrzahl, z. B. „Autos“)
+ * kennzeichnet eine Anzahl, bei der nur ganze Zahlen sinnvoll sind; null steht für eine gemessene Größe (QM-E1).
+ */
+export const schaetzung = (beispiel: number, min: number, max: number, zaehlt: string | null): ZwAntwort => ({
+  art: 'schaetzung',
+  beispiel: bruch(beispiel, 1),
+  min: bruch(min, 1),
+  max: bruch(max, 1),
+  groesse: zaehlt === null ? { art: 'kontinuierlich' } : { art: 'diskret', zaehlt },
+});

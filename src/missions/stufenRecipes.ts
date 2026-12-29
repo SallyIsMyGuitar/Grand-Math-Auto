@@ -228,8 +228,8 @@ const AUFTRAEGE: readonly Auftrag[] = [
       'M05-GW-09', 'M05-GW-10', 'M05-ALT-01',
     ],
     beschreibung: {
-      2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen. Dazu kommen Hohlmaße und Schätzaufgaben.',
-      3: 'Frau Maß verbindet alles: Vergleiche Größen in verschiedenen Einheiten, löse mehrschrittige Sachaufgaben und rechne mit Vergrößerungen und Karten. Dazu kommen Hohlmaße und Schätzaufgaben.',
+      2: 'Frau Maß will es genauer wissen: Schätze Größen, rechne in Kommaschreibweise um, rechne mit verschiedenen Einheiten und arbeite mit Karten und Modellen. Dazu kommen Hohlmaße, Fahrzeiten und Schätzaufgaben.',
+      3: 'Frau Maß verbindet alles: Vergleiche Größen in verschiedenen Einheiten, löse mehrschrittige Sachaufgaben und rechne mit Vergrößerungen und Karten. Dazu kommen Hohlmaße, Fahrzeiten und Schätzaufgaben.',
     },
   },
   {
@@ -267,8 +267,8 @@ const AUFTRAEGE: readonly Auftrag[] = [
       'M06-GW-17', 'M06-GW-18', 'M06-GW-19', 'M06-BEG-01', 'M06-MUS-01',
     ],
     beschreibung: {
-      2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen. Dazu kommen Wertetabellen und Lösungsmengen.',
-      3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, arbeite mit Wertetabellen und löse Gleichungen in Sachaufgaben. Dazu kommen Wertetabellen und Lösungsmengen.',
+      2: 'Herr Unbekannt legt nach: Termwerte mit Klammern und Dezimalzahlen, Terme umformen und Gleichungen mit Brüchen und Dezimalzahlen lösen. Dazu kommen Wertetabellen, Lösungsmengen und Muster.',
+      3: 'Herr Unbekannt hat echte Rätsel: Stelle Terme zu Sachsituationen auf, widerlege Behauptungen mit Gegenbeispielen und löse Gleichungen in Sachaufgaben. Dazu kommen Wertetabellen, Lösungsmengen und Muster.',
     },
   },
   {

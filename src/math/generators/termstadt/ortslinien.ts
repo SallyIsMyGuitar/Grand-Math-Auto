@@ -130,16 +130,23 @@ const MITTELPUNKTE: readonly (readonly [frage: string, antwort: string, grund: s
   ['Ein Zelt soll von drei Straßen, die ein Dreieck bilden, den gleichen Abstand haben. Mit welchen Linien findest du den Platz im Dreieck?', 'die Winkelhalbierenden an den Kreuzungen', 'Gesucht ist der Inkreismittelpunkt des Dreiecks aus den drei Straßen.'],
   ['Du willst einen möglichst großen Kreis aus einem dreieckigen Stück Stoff schneiden. Mit welchen Linien findest du den Mittelpunkt?', 'die Winkelhalbierenden der Innenwinkel', 'Der größte Kreis im Dreieck ist der Inkreis.'],
   ['Ein Kreis soll durch alle drei Eckpunkte eines Dreiecks gehen. Mit welchen Linien findest du den Mittelpunkt?', 'die Mittelsenkrechten der Seiten', 'Der Kreis durch alle Eckpunkte ist der Umkreis.'],
+  ['Ein runder Tisch soll in eine dreieckige Nische passen und dabei alle drei Wände berühren. Mit welchen Linien findest du den Platz für seine Mitte?', 'die Winkelhalbierenden der Innenwinkel', 'Der Kreis berührt alle drei Seiten. Er ist der Inkreis.'],
+  ['Drei Dörfer liegen nicht auf einer Geraden. Ein Rettungshubschrauber soll zu allen drei Dörfern gleich weit fliegen. Mit welchen Linien findest du den Standort?', 'die Mittelsenkrechten der Verbindungsstrecken', 'Gesucht ist der Umkreismittelpunkt des Dreiecks aus den drei Dörfern.'],
+  ['Von einem runden Teller ist eine Scherbe übrig. Du markierst drei Punkte auf dem alten Rand und suchst den Mittelpunkt des Tellers. Welche Linien helfen dir?', 'die Mittelsenkrechten der Verbindungsstrecken', 'Der Mittelpunkt des Tellers ist von allen drei Randpunkten gleich weit entfernt.'],
+  ['Ein Punkt im Dreieck hat von allen drei Seiten den gleichen Abstand. Auf welchen Linien liegt er?', 'auf den Winkelhalbierenden der Innenwinkel', 'Es ist der Inkreismittelpunkt.'],
+  ['Ein Punkt ist von allen drei Eckpunkten eines Dreiecks gleich weit entfernt. Auf welchen Linien liegt er?', 'auf den Mittelsenkrechten der Seiten', 'Es ist der Umkreismittelpunkt.'],
+  ['In ein dreieckiges Beet soll ein möglichst großes rundes Becken gebaut werden. Mit welchen Linien findest du die Mitte des Beckens?', 'die Winkelhalbierenden der Innenwinkel', 'Der größte Kreis im Dreieck ist der Inkreis.'],
 ];
 
 function mittelpunktWahl(rand: RandomSource): ZwDraft {
   const [frage, antwort, grund] = rand.pick(MITTELPUNKTE);
-  const andere = antwort.includes('Mittelsenkrechten') ? 'die Winkelhalbierenden der Innenwinkel' : 'die Mittelsenkrechten der Seiten';
+  const auf = antwort.startsWith('auf ');
+  const andere = [antwort.includes('Mittelsenkrechten') ? 'Winkelhalbierenden der Innenwinkel' : 'Mittelsenkrechten der Seiten', 'Höhen des Dreiecks', 'Parallelen zu den Seiten'].map((x) => `${auf ? 'auf den' : 'die'} ${x}`);
   return {
     variant: 'umkreis-inkreis',
     params: { frage },
     prompt: `${frage} Wähle aus.`,
-    antwort: { art: 'auswahl', optionen: optionen(antwort, [andere, 'die Höhen des Dreiecks', 'die Parallelen zu den Seiten']) },
+    antwort: { art: 'auswahl', optionen: optionen(antwort, andere) },
     hint1: tip('Überlege: Geht es um gleiche Entfernung zu Punkten oder um gleichen Abstand zu Geraden?'),
     hint2: tip('Gleich weit von zwei Punkten: Mittelsenkrechte. Gleicher Abstand von zwei Geraden: Winkelhalbierende.'),
     solution: [satz(grund), satz(`Richtig ist: ${antwort}.`)],
@@ -206,7 +213,7 @@ function tangente(rand: RandomSource): ZwDraft {
   return {
     variant: 'tangente-winkel',
     params: { mu, einheit: '°' },
-    prompt: 'Die Gerade PB berührt den Kreis um M im Punkt B. Berechne das Maß des Winkels ε bei P.',
+    prompt: 'Die Gerade t durch P und B berührt den Kreis um M im Punkt B. Berechne das Maß des Winkels ε bei P.',
     figure: skizze({
       punkte: [punkt('M', 0, 0), auf('B', mu, rr), punkt('P', p, 0)],
       kreise: [{ mittelpunkt: 'M', radius: rr, flaeche: false }],

@@ -28,7 +28,7 @@ export const KOENNEN_7_BIS_9: Partial<Record<GeneratorId, string>> = {
   'M08-BRG-01': 'Löse Bruchgleichungen und bestimme Definitionsmengen',
   'M08-FKT-01': 'Erkenne Funktionen und berechne Funktionswerte',
   'M08-GER-01': 'Bestimme Steigungen und Nullstellen von Geraden',
-  'M08-DAT-01': 'Ergänze Vierfeldertafeln',
+  'M08-DAT-01': 'Unterscheide Ergebnis und Ereignis und ergänze Vierfeldertafeln',
   'M08-HFK-01': 'Berechne relative Häufigkeiten',
   'M09-ZAH-01': 'Finde die kleinste passende Zahlenmenge',
   'M09-WUR-01': 'Berechne Quadratwurzeln und schätze sie ab',

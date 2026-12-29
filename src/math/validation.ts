@@ -474,9 +474,14 @@ function validateRuleAnswer(raw: string, eingabe: Extract<Eingabe, { art: 'berei
   }
   if (eingabe.art === 'bereich') {
     const kleinerGleich = (a: Rational, b: Rational): boolean => BigInt(a.n) * BigInt(b.d) <= BigInt(b.n) * BigInt(a.d);
-    return kleinerGleich(eingabe.min, x) && kleinerGleich(x, eingabe.max)
-      ? { state: 'correct', message: 'Richtig!' }
-      : { state: 'incorrect', message: 'Dein Schätzwert liegt zu weit weg. Vergleiche noch einmal mit der bekannten Größe.' };
+    if (!kleinerGleich(eingabe.min, x) || !kleinerGleich(x, eingabe.max)) {
+      return { state: 'incorrect', message: 'Dein Schätzwert liegt zu weit weg. Vergleiche noch einmal mit der bekannten Größe.' };
+    }
+    // Anzahl (QM-E1): Es zählt der Wert, nicht die Schreibweise. 750,0 ist ganzzahlig, 750,5 nicht; gerundet wird nie.
+    if (eingabe.groesse.art === 'diskret' && x.d !== 1) {
+      return { state: 'needs_form', message: `Hier wird eine Anzahl ganzer ${eingabe.groesse.zaehlt} gesucht. Gib eine ganze Zahl an.` };
+    }
+    return { state: 'correct', message: 'Richtig!' };
   }
   if ((eingabe.grundmenge === 'N' && (x.d !== 1 || x.n < 1)) || (eingabe.grundmenge === 'Z' && x.d !== 1)) {
     return { state: 'incorrect', message: 'Diese Zahl gehört nicht zur Grundmenge.' };

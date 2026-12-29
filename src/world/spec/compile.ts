@@ -515,6 +515,9 @@ function analyzeValidShape(spec: WorldSpecV2, options: CompileOptions): SpecAnal
   const figureBarriers = deriveTeacherBarriers(teachers.providers);
   const softVehicleRects = figureBarrierRects(figureBarriers, 'fahrzeug');
   const playerColliders = createColliderSet(playerRects);
+  // Poller sind hüfthoch: Sie versperren den Weg, aber kein Gespräch.
+  const poller = new Set(g.barriers.flatMap((b) => b.posts));
+  const sichtColliders = createColliderSet(playerRects.filter((r) => !poller.has(r)));
   const vehicleHard = createColliderSet(vehicleRects);
   const vehicleSoft = createColliderSet(softVehicleRects);
   const vehicleColliders = softVehicleRects.length > 0 ? createColliderSet([...vehicleRects, ...softVehicleRects]) : vehicleHard;
@@ -535,6 +538,7 @@ function analyzeValidShape(spec: WorldSpecV2, options: CompileOptions): SpecAnal
     data,
     colliders: g.shared,
     playerColliders,
+    sichtColliders,
     vehicleColliders,
     ...(softVehicleRects.length > 0 ? { vehicleHard, vehicleSoft, figureBarriers } : {}),
     renderModel: deriveRenderModel(spec, g),

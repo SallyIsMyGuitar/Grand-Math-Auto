@@ -319,8 +319,8 @@ describe('Workflow-Dateien (statische Prüfung; GitHub-Ausführung selbst nicht 
   };
 
   it('Browser-Teile (EF-1): je Projektgruppe decken die Ordner alle Testdateien genau einmal ab, alle Shards vorhanden', () => {
-    // dauer/ läuft nie in der CI; chromium/ gehört nicht zum WebKit-Projekt (playwright.config.ts).
-    const alle = readdirSync('tests/e2e', { recursive: true, encoding: 'utf8' }).map((f) => `tests/e2e/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.spec.ts') && !f.includes('/dauer/'));
+    // dauer/ und spieltest/ laufen nie in der CI; chromium/ gehört nicht zum WebKit-Projekt (playwright.config.ts).
+    const alle = readdirSync('tests/e2e', { recursive: true, encoding: 'utf8' }).map((f) => `tests/e2e/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('.spec.ts') && !f.includes('/dauer/') && !f.includes('/spieltest/'));
     for (const [text, dateien] of [
       [abschnitt('e2e-shard', 'e2e'), alle],
       [abschnitt('e2e-webkit-shard', 'e2e-webkit'), alle.filter((f) => !f.includes('/chromium/'))],
