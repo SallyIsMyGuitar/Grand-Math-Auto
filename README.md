@@ -198,7 +198,7 @@ Das Spiel ist für den **regulären Schuleinsatz noch nicht freigegeben**. Maßg
 | Spezialmissionen und Geschichten | alle 70 mit ihren 96 Kernaufgaben fachlich freigegeben (QM-F1, [Prüfvorlage](docs/pruefung/PRUEFVORLAGE_KERNAUFGABEN.md)) |
 | Gestaltung | Räume, Orte und Begrüßungen der Welten 2 bis 4 teilweise offen |
 | Technik | automatische Tests bei jeder Codeänderung; Nachprüfung durch Codex oder eine andere unabhängige Stelle offen |
-| iPad | Test am 24.12.2026 bestanden (IP-F1), ohne Protokoll; spätere Änderungen dort noch zu prüfen |
+| iPad | Test am 24.12.2026 bestanden (IP-F1); Version 2026.12.29 am 29.12.2026 getestet, keine Mängel gemeldet (QM-F3); jeweils ohne Protokoll |
 | Schuleinsatz | Erprobung mit Klassen, KDG-Freigabe, Impressum und Namensprüfung offen |
 
 Alle offenen Punkte: [`TASKS.md`](TASKS.md) und [Release-Checkliste](docs/betrieb/RELEASE_CHECKLISTE.md).
