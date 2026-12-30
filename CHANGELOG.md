@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Klicks bei Antworten mit Formeln (KW-5, 30.12.2026)
+- Bei Antworten mit Hochzahlen oder Brüchen konnte ein Tipp auf eine sehr schmale Stelle die benachbarte Antwort markieren, weil ein unsichtbarer Teil ihrer Formel darüber lag. Jetzt zählt immer die Schaltfläche, die man sieht. Das gilt auch für Bausteine und Schritte. Gefunden im Spieltest aller vier Welten.
+
 ## Unveröffentlicht – Dependabot auch für npm (RS-A1, 30.12.2026)
 - Dependabot prüft neben den GitHub Actions jetzt auch die npm-Pakete, wöchentlich montags, höchstens fünf offene Update-PRs. Neue Versionen kommen nur als Pull Request, ohne Auto-Merge. Am Spiel ändert sich nichts.
 
