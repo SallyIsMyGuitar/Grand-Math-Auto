@@ -17,7 +17,7 @@ import { buildWalkGraph } from '../traffic/walkGraph';
 import { TrafficSim, type TrafficObstacle } from '../traffic/simulation';
 import { circleOverlapsAny, segmentClear, type Colliders } from '../world/collision';
 import { SEILBAHN_TERRAIN, SeilbahnSim } from '../leben/seilbahn';
-import { WELT_IDS } from '../world/welten';
+import { WELT_IDS, type WeltId } from '../world/welten';
 import { flussbett, FlussSim } from '../leben/fluss';
 import { ZUGANGS_TUEREN, ortVonZugang, zugangsAnbieter } from '../missions/zugang';
 import { POSTEN_PREFIX, SPIELE_JE_WELT, type Pose } from '../belohnung/katalog';
@@ -150,7 +150,7 @@ export interface GameCoreOptions {
   leben?: boolean;
   /** BE-4: kleine Begebenheiten der Welt; Standard wie `leben`. */
   begebenheiten?: boolean;
-  /** TU-2: Mia am Marktbrunnen (nur Zahlenheim); Standard aus. */
+  /** Einführung am Spielanfang: Mia am Marktbrunnen (TU-2, nur Zahlenheim), Begrüßung in den übrigen Spielwelten (P2); Standard aus. */
   mia?: boolean;
   /** Streckenposten der Belohnungsspiele (BS-E1); Standard an, auf den Karten der vier Spielwelten. */
   belohnung?: boolean;
@@ -238,6 +238,8 @@ export class GameCore {
   readonly begebenheiten: Begebenheiten | null;
   /** TU-2: Mia führt durch die Einführung und gibt danach Tipps; null ohne Option. */
   readonly mia: Mia | null;
+  /** P2: Welt mit Begrüßung und erstem Ziel statt Mia; null in Zahlenheim, auf Testkarten oder ohne Option. */
+  readonly begruessung: WeltId | null;
   /** BS-E1: Streckenposten der Belohnungsspiele (Anbieterart `npc`), nicht in `providers`. Leer auf Testkarten. */
   readonly belohnungsPosten: readonly Provider[];
   /** BS-E1: Hörer nach jedem ausgeführten Simulationsschritt (Belohnungsspiele zählen in Simulationszeit). */
@@ -267,6 +269,7 @@ export class GameCore {
     const belebung = belebungsFaktor(map.data.width, map.data.height);
     if (this.mia) vendorRects.push({ x: MIA_PLATZ.x - r, y: MIA_PLATZ.y - r, w: 2 * r, h: 2 * r });
     const welt = WELT_IDS.find((w) => w === spec?.id);
+    this.begruessung = options.mia && welt && !this.mia ? welt : null;
     const lanes = spec && (options.traffic || options.pedestrians) ? buildLaneGraph(spec) : null;
     this.traffic = options.traffic && lanes ? new TrafficSim(lanes, options.trafficSeed, options.trafficCount ?? (welt ? VERKEHR_ANZAHL[welt] : TRAFFIC_CAR_COUNT), VERKEHRSMISCHUNG[welt ?? 'zahlenheim']) : null;
     const withPeople = options.pedestrians ?? options.traffic ?? false;

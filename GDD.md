@@ -25,7 +25,7 @@ Der Grundwissenskatalog steht in `docs/mathe/CURRICULUM.md`, das Qualitäts- und
 - Fachliche Korrektheit nach LehrplanPLUS und schulüblichen Schreibweisen [N75].
 - Wiederverwendbare Bausteine statt Einzellösungen: gemeinsame Gebäude, Fahrzeuge, Straßen, Mechaniken und Missionstypen [N09, N32, N94].
 - Kein Wirtschaftssystem, keine Shops, keine Währungen außer XP [N03, N66].
-- Direkter Einstieg ohne Einführungsmission oder verpflichtende Erklärungen; eine kurze Einführung mit der Figur Mia ist jederzeit überspringbar [N29, TU-E5].
+- Direkter Einstieg ohne Einführungsmission oder verpflichtende Erklärungen; eine kurze Einführung mit der Figur Mia ist jederzeit überspringbar; die Welten 2 bis 4 begrüßen mit zwei Sätzen und einem ersten Ziel [N29, TU-E5, P2].
 
 ## 3. Zentraler Spielkreislauf
 **Erkunden → Entdecken → Mathematik lösen → Belohnung erhalten → Fortschritt im Abenteuerbuch dokumentieren → weiter erkunden.**

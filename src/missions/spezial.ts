@@ -98,12 +98,15 @@ export interface Punkt {
  */
 export interface Zielpunkt extends Punkt {
   readonly raum?: string;
+  /** P2: Name des Gebäudes, z. B. „Umspannwerk“. */
+  readonly raumName?: string;
   readonly karte?: Punkt;
 }
 
 /** Was der Schrittmotor von einem Innenraum braucht (Ausschnitt aus `Interior`). */
 export interface RaumAusschnitt {
   readonly id: string;
+  readonly label?: string;
   readonly people: readonly { readonly provider: { readonly id: string; readonly x: number; readonly y: number } }[];
   readonly doors: readonly { readonly outside: Punkt }[];
 }
@@ -114,9 +117,19 @@ export function raumZielpunkt(raeume: readonly RaumAusschnitt[], npc: string): Z
     const p = r.people.find((q) => q.provider.id === npc)?.provider;
     if (!p) continue;
     const karte = r.doors[0]?.outside;
-    return { x: p.x, y: p.y, raum: r.id, ...(karte ? { karte: { x: karte.x, y: karte.y } } : {}) };
+    return { x: p.x, y: p.y, raum: r.id, ...(r.label ? { raumName: r.label } : {}), ...(karte ? { karte: { x: karte.x, y: karte.y } } : {}) };
   }
   return null;
+}
+
+/** Nennt der Text das Gebäude? Jedes Wort des Namens muss vorkommen, auch gebeugt („in der Alten Werkstatt“); „Stadionwartin“ zählt nicht als „Stadion“. */
+export function nenntGebaeude(text: string, gebaeude: string): boolean {
+  return gebaeude.split(/[^\p{L}\p{N}]+/u).filter(Boolean).every((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w}(?:s|es|n|en|r|m)?(?![\\p{L}\\p{N}])`, 'iu').test(text));
+}
+
+/** P2 (E2): Auftragstext mit dem Gebäude, in dem das Ziel liegt; nennt der Text es schon, bleibt er unverändert. */
+export function mitGebaeude(text: string, gebaeude: string | undefined): string {
+  return !gebaeude || nenntGebaeude(text, gebaeude) ? text : `${text} Ort: ${gebaeude}.`;
 }
 
 /** Löst eine Ortsangabe auf; null, wenn der Ort fehlt. */
@@ -435,8 +448,9 @@ export class SpezialMotor {
   }
 
   private auftragText(s: SpezialSchritt, abgeholt: boolean): string {
-    if (s.art === 'liefern' && abgeholt) return `Bring es jetzt zu: ${s.zielName}.`;
-    return s.auftrag;
+    const bringen = s.art === 'liefern' && abgeholt;
+    const ort = this.aufloesen(s.art === 'liefern' && !abgeholt ? (s.abholen ?? s.ziel) : s.ziel, this.lauf!.mission.lehrkraft);
+    return mitGebaeude(bringen ? `Bring es jetzt zu: ${s.zielName}.` : s.auftrag, ort?.raumName);
   }
 
   private zieleSetzen(): void {

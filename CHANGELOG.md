@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Einstieg und Führung (P2, 30.12.2026)
+- Termstadt, Achsenburg und Wurzelburg begrüßen neue Spielerinnen und Spieler mit zwei Sätzen und einem ersten Ziel. Das Fenster lässt sich sofort schließen und erscheint nur bei leerem Fortschritt der Welt; das Ziel bleibt in der Auftragsleiste und auf der Karte, bis eine Lehrkraft angesprochen ist. Zahlenheim behält Mia.
+- Liegt das Ziel einer Spezialmission oder Geschichte in einem Gebäude, nennt der Auftrag das Gebäude, zum Beispiel „Ort: Umspannwerk.“ Die Zielmarke in der Welt ist eine violette Stecknadel und nicht mehr mit den Pfeilen über Lehrkräften zu verwechseln.
+- Öffnet sich ein Gespräch beim Annähern, überspringt ein gleichzeitiger Druck auf E oder L den Text nicht mehr.
+- Stern, freigeschaltete Spezialmission und neuer Rang stehen direkt in „Mission geschafft!“ statt erst danach.
+
 ## Unveröffentlicht – Figur gleitet an Hindernissen vorbei (P1, 30.12.2026)
 - Die Spielfigur bleibt an Pollern, Bäumen, Bänken, Tischen, Ständen und Zelten nicht mehr hängen: Trifft sie seitlich versetzt auf, rückt sie zur näheren freien Seite und läuft vorbei. Genau frontal bleibt sie stehen. Das gilt in allen vier Welten, draußen und in Räumen, für Tastatur und Joystick.
 - Hauswände, Zäune und Einrichtung über 80 px Breite halten die Figur auf wie bisher; Türen öffnen weiter beim Draufgehen. Sie wird durch das Ausweichen nicht schneller. Fahrzeuge sind nicht betroffen.

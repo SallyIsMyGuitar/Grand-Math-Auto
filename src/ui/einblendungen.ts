@@ -75,6 +75,17 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
   return out;
 }
 
+/**
+ * P2 (E3): Stern, Freischaltung und Rang aus einem Auftrag, einer Spezialmission oder Geschichte stehen direkt in „Mission geschafft!“.
+ * Kommt der Rang aus einer Entdeckung, einem Tor oder einer Begebenheit, bleibt er eine Einblendung.
+ */
+const ERFOLG_ARTEN: ReadonlySet<ProgressEvent['kind']> = new Set(['star', 'special_unlocked', 'rank']);
+const OHNE_MISSION: ReadonlySet<ProgressEvent['kind']> = new Set(['place_found', 'teacher_found', 'tor', 'begebenheit', 'medaille']);
+export function ereignisseTeilen(events: readonly ProgressEvent[]): { erfolg: ProgressEvent[]; rest: ProgressEvent[] } {
+  if (events.some((e) => OHNE_MISSION.has(e.kind))) return { erfolg: [], rest: [...events] };
+  return { erfolg: events.filter((e) => ERFOLG_ARTEN.has(e.kind)), rest: events.filter((e) => !ERFOLG_ARTEN.has(e.kind)) };
+}
+
 export class Einblendungen {
   private readonly el: HTMLElement;
   private readonly textEl: HTMLElement;
@@ -115,6 +126,12 @@ export class Einblendungen {
       for (let k = this.warteschlange.length - 1; k >= 0; k--) if (this.warteschlange[k]!.gruppe === g) this.warteschlange.splice(k, 1);
     }
     this.warteschlange.push(...items);
+    this.weiter();
+  }
+
+  /** Meldungen vor allen wartenden zeigen (P2: Zeilen einer unterbrochenen Erfolgsanzeige). */
+  vorziehen(items: readonly Einblendung[]): void {
+    this.warteschlange.unshift(...items);
     this.weiter();
   }
 

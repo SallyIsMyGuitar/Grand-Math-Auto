@@ -111,6 +111,7 @@ test('L öffnet ein Gespräch und schließt es wieder, ohne es neu zu öffnen; b
     for (const b of document.querySelectorAll<HTMLButtonElement>('[data-testid="dialog"] button')) if (b.dataset['testid'] !== 'dialog-close') b.hidden = true;
     for (const g of document.querySelectorAll<HTMLElement>('[data-testid="dialog"] [role="radiogroup"]')) g.hidden = true;
   });
+  await page.waitForTimeout(600); // P2: Schutzzeit nach dem Öffnen
   await page.keyboard.press('KeyL');
   await expect(dialog).toBeHidden();
   await frames(page, 20);
