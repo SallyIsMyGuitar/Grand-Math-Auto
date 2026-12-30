@@ -51,6 +51,12 @@ export function gridSvg(figure: TeilflaechenFigure, id: string): string {
   );
 }
 
+/** Kleinste Schriftgröße eines SVG in Bildeinheiten, tiefgestellte Zeichen eingeschlossen; null ohne Text. */
+export function kleinsteSchrift(svg: SVGSVGElement): number | null {
+  const g = [...svg.querySelectorAll('[font-size]')].map((e) => Number(e.getAttribute('font-size'))).filter((x) => x > 0);
+  return g.length === 0 ? null : Math.min(...g);
+}
+
 /** Setzt die Abbildung einer Aufgabe in den Container. Nicht darstellbare Abbildungen werden sichtbar gekennzeichnet. */
 export function renderFigureInto(container: HTMLElement, figure: TaskFigure): void {
   const id = `gma-fig-${++figureSeq}`;

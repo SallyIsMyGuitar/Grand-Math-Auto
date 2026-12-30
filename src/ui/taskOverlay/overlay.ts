@@ -29,7 +29,7 @@ import {
   type KeyAction,
 } from './answer';
 import { el, focusableIn } from './dom';
-import { renderFigureInto } from './figure';
+import { kleinsteSchrift, renderFigureInto } from './figure';
 import { setMath } from './math';
 import { gitterLage } from '../../geometry/svgZusatz';
 import { eingabeVon } from '../../math/validation';
@@ -63,6 +63,9 @@ const ZAHLFORM = 'Ganze Zahl oder Dezimalzahl eingeben.';
 /** Eingabehinweis einer Zahlenaufgabe; bei geschätzten Anzahlen nur ganze Zahlen (QM-E1). */
 const zahlform = (task: MathTask): string =>
   task.eingabe?.art === 'bereich' && task.eingabe.groesse.art === 'diskret' ? `Gesucht ist eine Anzahl (${task.eingabe.groesse.zaehlt}): ganze Zahl eingeben.` : ZAHLFORM;
+
+/** Kleinste Schrift in einer verkleinerten Abbildung (BA-2). */
+const MIN_SCHRIFT = 14;
 
 export class TaskOverlay {
   private readonly parent: HTMLElement;
@@ -350,8 +353,11 @@ export class TaskOverlay {
     this.left.append(this.helpEl, dock);
     this.left.scrollTop = 0;
     this.mehrBeobachter?.disconnect();
-    this.mehrBeobachter = new ResizeObserver(() => this.mehrAktualisieren());
-    for (const e of [this.left, this.helpEl, dock]) this.mehrBeobachter.observe(e);
+    this.mehrBeobachter = new ResizeObserver(() => {
+      this.abbildungEinpassen();
+      this.mehrAktualisieren();
+    });
+    for (const e of [this.left, ...this.left.children]) if (!e.matches('.gma-ov-figure')) this.mehrBeobachter.observe(e);
     this.shownHelp = 0;
     this.body.setAttribute('data-answer', task.choices?.some((c) => c.figure) ? 'figure_choice' : task.answerType);
 
@@ -1048,6 +1054,23 @@ export class TaskOverlay {
         ? []
         : [el('span', { class: 'gma-ov-fb-icon', text: icon, attrs: { 'aria-hidden': 'true' } }), el('span', {}, el('strong', { text: `${label} ` }), text)]),
     );
+  }
+
+  /**
+   * KW-4-3: Verkleinert die Abbildung so weit, dass sie ohne Scrollen ganz zu sehen ist, höchstens bis ihre kleinste Schrift 14 px
+   * groß ist. Sobald Rückmeldung oder Hilfe erscheint, bleibt die Größe stehen, damit das Bild beim Bearbeiten nicht springt.
+   */
+  private abbildungEinpassen(): void {
+    const svg = this.left.querySelector<SVGSVGElement>('.gma-ov-figure svg');
+    const schrift = svg === null ? null : kleinsteSchrift(svg);
+    if (svg === null || schrift === null || this.feedbackEl.childElementCount > 0 || this.helpEl.childElementCount > 0) return;
+    svg.style.maxWidth = '';
+    const zuViel = this.left.scrollHeight - this.left.clientHeight;
+    if (zuViel <= 0) return;
+    const { width, height } = svg.getBoundingClientRect();
+    const mindestens = Math.ceil(svg.viewBox.baseVal.width * (MIN_SCHRIFT / schrift));
+    const passend = Math.floor(width * ((height - zuViel) / height));
+    svg.style.maxWidth = `${Math.min(width, Math.max(mindestens, passend))}px`;
   }
 
   /** Taste „Mehr anzeigen“ nur, solange ein merklicher Teil der Aufgabe unter dem Antwortbereich liegt. */

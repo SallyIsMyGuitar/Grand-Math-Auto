@@ -21,6 +21,38 @@ test('Strahlensatz-Skizzen sind bei 1180 × 820 ohne Scrollen vollständig sicht
   expect(befunde).toEqual([]);
 });
 
+test('Abbildungen aller Familien: ganz sichtbar oder bis 14 px Schrift verkleinert; bei Rückmeldung bleibt die Größe', async ({ page }) => {
+  test.slow();
+  const wahl = pickDistinct(pickAll((t) => t.figure !== null && t.answerType !== 'grid' && t.figure.kind !== 'tabelle', 6, 'p4b'), (p) => `${p.generator} ${p.task.figure!.kind}`, 2);
+  await openTestView(page, taskQuery(wahl[0]!.generator, wahl[0]!.level, wahl[0]!.seed));
+  await page.evaluate(() => document.fonts.ready);
+  const messen = () =>
+    ov(page, 'left').evaluate(async (l) => {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const svg = l.querySelector<SVGSVGElement>('[data-ov="figure"] svg')!;
+      const faktor = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      const schrift = [...svg.querySelectorAll('[font-size]')].map((e) => Number(e.getAttribute('font-size')) * faktor);
+      return { verdeckt: l.scrollHeight - l.clientHeight, schrift: schrift.length ? Math.min(...schrift) : null, verkleinert: svg.style.maxWidth !== '', breite: svg.getBoundingClientRect().width };
+    });
+  const befunde: string[] = [];
+  let verkleinert: (typeof wahl)[number] | undefined;
+  for (const p of wahl) {
+    await openTask(page, p.generator, p.level, p.seed);
+    const m = await messen();
+    if (m.schrift === null) continue;
+    if (m.verkleinert && p.task.answerType === 'number') verkleinert ??= p;
+    if (m.verkleinert && m.schrift < 13.95) befunde.push(`${p.generator} ${p.level} ${p.seed}: Schrift ${m.schrift}`);
+    if (m.verdeckt > 2 && m.schrift > 14.1) befunde.push(`${p.generator} ${p.level} ${p.seed}: ${m.verdeckt} px verdeckt bei Schrift ${m.schrift}`);
+  }
+  expect(befunde).toEqual([]);
+  await openTask(page, verkleinert!.generator, verkleinert!.level, verkleinert!.seed);
+  const vorher = await messen();
+  await page.keyboard.type('99999');
+  await page.keyboard.press('Enter');
+  await expect(ov(page, 'feedback')).toHaveAttribute('data-state', 'incorrect');
+  expect((await messen()).breite).toBe(vorher.breite);
+});
+
 test('nach der Musterlösung: richtige Antwort und eigene falsche Wahl mit Farbe, Symbol und Text', async ({ page }) => {
   const p = pickDistinct(pickAll((t) => t.variant === 'potenz-einer-klammer', 6, 'p4'), (x) => x.generator)[0]!;
   await openTestView(page, taskQuery(p.generator, p.level, p.seed));
