@@ -60,7 +60,7 @@ Der Workflow `pages.yml` erzwingt per Code: manuell ausgelöst, Ref = `refs/head
 2. **Settings → Environments → `github-pages`:** *Deployment branches and tags* = „Selected branches and tags“ → nur `main` (verhindert Deployments ungeprüfter Entwicklungsbranches zusätzlich auf Plattformebene); *Required reviewers* = Game Director (Freigabeklick vor jedem Deployment); „Allow administrators to bypass“ nach Bedarf ausschalten.
 3. **Ruleset „Protect main“:** Pull Request erforderlich; erforderliche Statusprüfung `CI-Ergebnis`.
 4. **Settings → Actions → General → Workflow permissions:** „Read repository contents“ als Standard (die Workflows fordern Zusatzrechte jobweise an).
-5. **Actions auf Commit-SHA gepinnt (DECISIONS.md T114).** Dependabot für `github-actions` ist in `.github/dependabot.yml` eingerichtet (wöchentlich montags, höchstens fünf offene Update-PRs). Kein Auto-Merge und keine automatische Freigabe.
+5. **Actions auf Commit-SHA gepinnt (DECISIONS.md T114).** Dependabot ist in `.github/dependabot.yml` für `github-actions` und `npm` eingerichtet (RS-A1; jeweils wöchentlich montags, höchstens fünf offene Update-PRs). Die npm-Pakete bleiben exakt gepinnt. Kein Auto-Merge und keine automatische Freigabe.
 
 ## CI: Änderungsklassifizierung, CI-Ergebnis, Concurrency
 Entscheidungen: DECISIONS.md, Abschnitte „CI/CD-Optimierung“ und „Review-Korrekturen B01–B04“. Der Dokumentations-Schnellpfad ist aktiv (`GMA_CI_DOCS_FAST: 'true'`). Ablauf von `ci.yml`:

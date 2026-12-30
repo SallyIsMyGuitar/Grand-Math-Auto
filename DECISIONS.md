@@ -889,3 +889,8 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | P5-E1 | **Von Claude entschieden:** Ein neuer Rang steht im gelben Schild mit Rangabzeichen, in „Mission geschafft!“ als erste Zeile (erweitert P2), sonst als Einblendung vor allen wartenden Meldungen und mindestens 5 s. Eine gerade sichtbare Meldung wird nicht abgebrochen. | `einreihen`, `RANG_DAUER_MS` |
 | P5-E2 | **Von Claude entschieden:** Auswahl der wichtigen Gebäude (12 bis 15 je Welt) nach Orientierung und Missionszielen. Nicht aufgenommen sind Räume, die erst nach einer Entdeckung offen sind, und Gebäude, die so heißen wie ein zu entdeckender Ort (Alte Werkstatt, Wasserturm, Spiegelkabinett …), auch nicht nach der Entdeckung. | `WICHTIGE_GEBAEUDE` |
 | P5-E3 | **Von Claude entschieden:** Vorrang bei wenig Platz: gefundene Lehrkräfte, Viertel, Gebäude. Passt ein Gebäudename nicht ohne Überdeckung, entfällt er. Sind alle Lehrkräfte gefunden, fehlen einzelne Gebäudenamen. | `namenSetzen` |
+
+## Repository absichern (RS, 30.12.2026, Game Director)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| RS-A1 | Auftrag des Game Directors vom 30.12.2026: Dependabot deckt zusätzlich npm ab, wöchentlich. **Ersetzt T115, soweit dort npm-Updates ausgeschlossen sind.** Die Pakete bleiben exakt gepinnt, kein Auto-Merge; jeder Update-PR braucht das Merge-Go. Tag, Zeitzone und Obergrenze (fünf offene PRs) sind wie bei den Actions gewählt. | `.github/dependabot.yml`, `TESTING.md` |

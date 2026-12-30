@@ -1,5 +1,8 @@
 # Changelog
 
+## Unveröffentlicht – Dependabot auch für npm (RS-A1, 30.12.2026)
+- Dependabot prüft neben den GitHub Actions jetzt auch die npm-Pakete, wöchentlich montags, höchstens fünf offene Update-PRs. Neue Versionen kommen nur als Pull Request, ohne Auto-Merge. Am Spiel ändert sich nichts.
+
 ## Unveröffentlicht – Denkanstöße, Strahlensatz-Skizzen, Musterlösung (KW-4, 30.12.2026)
 Aus dem Spieltest Wurzelburg. Texte und Skizzen sind noch nicht abgenommen (`DECISIONS.md` KW-4).
 - **Denkanstöße:** Genauere Meldungen, wenn das Minus vor einem Quadrat mitquadriert, eine negative Zahl falsch quadriert oder beim Potenzieren einer Potenz addiert statt multipliziert wurde, dazu bei „Der verbotene Gast“ zum Unterschied zwischen Gästen und allen Leuten im Haus. Auch eine falsche Auswahl kann jetzt eine genaue Meldung auslösen.
