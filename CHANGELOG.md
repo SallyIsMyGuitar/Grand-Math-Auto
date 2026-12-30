@@ -5,6 +5,10 @@
 - **Über Aufträge hinweg:** Das Spiel merkt sich die letzten 30 gestellten Aufgaben, auch aus Rätseln und Spezialmissionen, und stellt dieselbe Rechnung in dieser Zeit nicht noch einmal. In simulierten Sitzungen mit acht Aufträgen kam das vorher je nach Welt in 5 bis 15 % vor, jetzt in keiner von 2000. Der Spielstandscode ist unverändert; beim Wechsel der Welt beginnt das Gedächtnis neu.
 - Auf Stufe 3 können mehr als die vorgeschriebene Hälfte der Aufgaben vernetzend sein, wenn sonst ein Typ doppelt käme.
 
+## Unveröffentlicht – Figur gleitet an Hindernissen vorbei (P1, 30.12.2026)
+- Die Spielfigur bleibt an Pollern, Bäumen, Bänken, Tischen, Ständen und Zelten nicht mehr hängen: Trifft sie seitlich versetzt auf, rückt sie zur näheren freien Seite und läuft vorbei. Genau frontal bleibt sie stehen. Das gilt in allen vier Welten, draußen und in Räumen, für Tastatur und Joystick.
+- Hauswände, Zäune und Einrichtung über 80 px Breite halten die Figur auf wie bisher; Türen öffnen weiter beim Draufgehen. Sie wird durch das Ausweichen nicht schneller. Fahrzeuge sind nicht betroffen.
+
 ## Unveröffentlicht – Mathematische Qualitätssicherung und Missionen (QM-1, 28.12.2026)
 Bericht mit Messwerten und offenen Punkten: `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md`. Die neuen Inhalte sind geprüft und vom Game Director fachlich freigegeben (`DECISIONS.md` QM-F1, Auftragstexte QM-F2). Online seit 29.12.2026 als Version 2026.12.29.
 - **Schätzaufgaben:** Gesuchte Anzahlen (Autos, Personen, Schritte …) verlangen eine ganze Zahl; 750,5 Autos ergeben eine Rückmeldung zur Form, 750,0 gilt. Die Annahmen stehen in Hinweis und Lösung, der akzeptierte Bereich folgt aus ihnen.
