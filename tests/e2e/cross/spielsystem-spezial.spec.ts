@@ -249,6 +249,7 @@ test('Spezialmission in Innenräumen: Marke vor der Tür, Zwischendialog bei der
   await expect(page.getByTestId('spezial-gespraech-text')).toHaveText('Zweite Zeile im Testgespräch.');
   await expect(page.getByTestId('spezial-gespraech-portrait')).toBeVisible();
   expect((await spezial(page)).schritt).toBe(0);
+  await page.waitForTimeout(600); // P2: Schutzzeit nach dem Öffnen
   await page.keyboard.press('KeyE'); // TB-E1: E führt das Gespräch weiter wie „Weiter“
   await expect(page.getByTestId('spezial-gespraech')).toBeHidden();
   await expect.poll(async () => (await spezial(page)).schritt).toBe(1);

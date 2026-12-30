@@ -32,7 +32,7 @@ async function auftragLoesen(page: Page): Promise<void> {
   await expect(ov(page, 'summary')).toBeVisible();
 }
 
-test('Auftrag geschafft: Animation nach „Weiterspielen“ mit Titel und XP, Welt läuft weiter, Stern-Einblendung folgt danach', async ({ page }) => {
+test('Auftrag geschafft: Animation nach „Weiterspielen“ mit Titel und XP, Welt läuft weiter, Stern steht direkt in der Anzeige (P2)', async ({ page }) => {
   const errors = await openGame(page, '', null);
   await auftragLoesen(page);
   await expect(erfolg(page)).toBeHidden();
@@ -41,9 +41,12 @@ test('Auftrag geschafft: Animation nach „Weiterspielen“ mit Titel und XP, We
   await expect(page.getByTestId('einblendung')).toBeHidden();
   await expect(page.getByTestId('mission-erfolg-titel')).toHaveText('Bruchrechnung');
   await expect(page.getByTestId('mission-erfolg-xp')).toHaveText('+30 XP');
+  // P2 (E3): spätestens 2 s nach der Rückkehr in die Welt.
+  await expect(page.getByTestId('mission-erfolg-zeilen')).toContainText('Stern erhalten: Frau Bruchmann · Stufe 1', { timeout: 2_000 });
   expect(await snap(page)).toMatchObject({ paused: false, input: { locked: false } });
-  await expect(erfolg(page)).toBeHidden({ timeout: 10_000 });
-  await expect(page.getByTestId('einblendung-text')).toHaveText('Stern erhalten: Frau Bruchmann · Stufe 1', { timeout: 15_000 });
+  await expect(erfolg(page)).toBeHidden({ timeout: 15_000 });
+  await frames(page, 10);
+  await expect(page.getByTestId('einblendung').filter({ hasText: 'Stern erhalten' })).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -56,7 +59,8 @@ test('Menü beendet die Animation sofort und ohne Wiederholung', async ({ page }
   await expect(page.getByTestId('menu')).toBeVisible();
   await expect(erfolg(page)).toBeHidden();
   await page.getByTestId('menu-resume').click();
-  await expect(page.getByTestId('einblendung')).toBeVisible();
+  // P2: Der Stern geht beim Abbrechen der Anzeige nicht verloren, sondern folgt sofort als Einblendung.
+  await expect(page.getByTestId('einblendung-text')).toHaveText('Stern erhalten: Frau Bruchmann · Stufe 1', { timeout: 2_000 });
   await expect(erfolg(page)).toBeHidden();
 });
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht – Einstieg und Führung (P2, 30.12.2026)
+- Termstadt, Achsenburg und Wurzelburg begrüßen neue Spielerinnen und Spieler mit zwei Sätzen und einem ersten Ziel. Das Fenster lässt sich sofort schließen und erscheint nur bei leerem Fortschritt der Welt; das Ziel bleibt in der Auftragsleiste und auf der Karte, bis eine Lehrkraft angesprochen ist. Zahlenheim behält Mia.
+- Liegt das Ziel einer Spezialmission oder Geschichte in einem Gebäude, nennt der Auftrag das Gebäude, zum Beispiel „Ort: Umspannwerk.“ Die Zielmarke in der Welt ist eine violette Stecknadel und nicht mehr mit den Pfeilen über Lehrkräften zu verwechseln.
+- Öffnet sich ein Gespräch beim Annähern, überspringt ein gleichzeitiger Druck auf E oder L den Text nicht mehr.
+- Stern, freigeschaltete Spezialmission und neuer Rang stehen direkt in „Mission geschafft!“ statt erst danach.
+
 ## Unveröffentlicht – Weniger Wiederholungen bei Aufgaben (AM-1, 30.12.2026)
 - **Im Auftrag:** Aufgaben werden nach Aufgabentyp (Familie und Variante) gemischt. Ein Typ kommt erst doppelt, wenn der Vorrat des Auftrags aufgebraucht ist, dann mit anderen Zahlen und nicht direkt nacheinander. Vorher war eine Dopplung bei Aufträgen mit fünf Aufgaben vermeidbar in 12,7 % (Termstadt), 21,0 % (Achsenburg), 18,4 % (Wurzelburg) und 16,1 % (Personen und Markt), jetzt in 0 % (Simulation, 40 Durchläufe je Auftrag).
 - **Über Aufträge hinweg:** Das Spiel merkt sich die letzten 30 gestellten Aufgaben, auch aus Rätseln und Spezialmissionen, und stellt dieselbe Rechnung in dieser Zeit nicht noch einmal. In simulierten Sitzungen mit acht Aufträgen kam das vorher je nach Welt in 5 bis 15 % vor, jetzt in keiner von 2000. Der Spielstandscode ist unverändert; beim Wechsel der Welt beginnt das Gedächtnis neu.

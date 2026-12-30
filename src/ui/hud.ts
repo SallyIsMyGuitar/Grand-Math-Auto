@@ -20,9 +20,11 @@ import { FIGUR_EREIGNIS, kleidungName } from './figurenauswahl';
 import { neuFrei } from '../progress';
 import { stilWahl } from '../scenes/glatt/stil';
 import { spielNeuBeginnen } from './neuBeginnen';
-import { Einblendungen, einblendungenFuer, SICHERN_HINWEIS, type Einblendung } from './einblendungen';
-import { MissionErfolgAnzeige } from './missionErfolg';
-import { zieleVereinen } from '../missions/ziele';
+import { Einblendungen, einblendungenFuer, ereignisseTeilen, SICHERN_HINWEIS, type Einblendung } from './einblendungen';
+import { MissionErfolgAnzeige, type MissionErfolg } from './missionErfolg';
+import { erstesZielErreicht, weltNeu, WILLKOMMEN, type Willkommen } from '../tutorial/willkommen';
+import { begruesstLesen, begruesstSchreiben } from '../tutorial/merker';
+import { Missionsziele, zieleVereinen } from '../missions/ziele';
 import { Abenteuerbuch } from './abenteuerbuch';
 import { Entdeckerkarte } from './entdeckerkarte';
 import { missionsArt, type SpezialMeldung, type SpezialMotor, type Spezialmission } from '../missions/spezial';
@@ -39,6 +41,11 @@ import { SYMBOLE, aktionsSymbol, entfernungText, kmh, ortsteilAn, rangStand } fr
 
 /** Bezeichnungen der Auftragsgrößen (docs/mathe/MISSIONEN_ZAHLENHEIM.md 2.2; vom Game Director freigegeben, M-F2). */
 const SIZE_LABELS: Record<MissionSize, string> = { 3: 'Kurzauftrag', 5: 'Standardauftrag', 10: 'Großauftrag' };
+
+/** P2: So lange nach dem Öffnen eines Gesprächs blättern Tasten nicht weiter; ein gleichzeitiger Druck überspringt den Text sonst. */
+export const GESPRAECH_SCHUTZ_MS = 500;
+/** P2: So lange ist die Welt zu sehen, bevor die Begrüßung erscheint. */
+const WILLKOMMEN_NACH_MS = 400;
 
 /** TU-2: Vorgaben für den ersten Auftrag im Dialog einer Lehrkraft. */
 export interface ErsterAuftrag {
@@ -97,6 +104,15 @@ export class Hud {
   private einblendungen: Einblendungen | null = null;
   /** EA-1: große Erfolgsanimation nach einer abgeschlossenen Mission. */
   private erfolg: MissionErfolgAnzeige | null = null;
+  /** P2: Zeilen (Stern, Freischaltung, Rang), die die Erfolgsanzeige gleich übernimmt. */
+  private erfolgsZeilen: Einblendung[] = [];
+  /** P2: Zeitpunkt, zu dem das offene Overlay geöffnet wurde (Schutzzeit gegen versehentliches Weiterblättern). */
+  private overlaySeit = 0;
+  /** P2: Begrüßung mit erstem Ziel (Welten 2 bis 4); `willkommenOffen` = Fenster steht noch aus. */
+  private willkommen: Willkommen | null = null;
+  private willkommenOffen = false;
+  private willkommenAb = 0;
+  private readonly erstesZiel = new Missionsziele();
   /** Titel des zuletzt geöffneten Auftrags (für die Erfolgsanimation). */
   private auftragTitel = '';
   /** SP-4: Abenteuerbuch (nur mit Fortschritt). */
@@ -200,6 +216,13 @@ export class Hud {
           </div>
         </div>
       </div>
+      ${core.begruessung ? `<div class="menu-overlay dialog-overlay" data-testid="willkommen" hidden>
+        <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="willkommen-titel" aria-describedby="willkommen-text">
+          <h2 id="willkommen-titel" data-testid="willkommen-titel"></h2>
+          <p id="willkommen-text" data-testid="willkommen-text"></p>
+          <button type="button" class="menu-resume" data-testid="willkommen-los">Los geht’s</button>
+        </div>
+      </div>` : ''}
       ${spezial ? `<div class="menu-overlay dialog-overlay" data-testid="spezial-gespraech" hidden>
         <div class="menu-panel dialog-panel" role="dialog" aria-modal="true" aria-labelledby="spezial-gespraech-sprecher" aria-describedby="spezial-gespraech-text">
           <div class="dialog-head">
@@ -275,7 +298,7 @@ export class Hud {
     };
 
     // BE-4: Zielmarken der Spezialmission und der Begebenheiten gemeinsam.
-    const ziele = spezial || core.begebenheiten ? zieleVereinen(spezial?.ziele, core.begebenheiten?.ziele) : null;
+    const ziele = spezial || core.begebenheiten || core.begruessung ? zieleVereinen(spezial?.ziele, core.begebenheiten?.ziele, core.begruessung ? this.erstesZiel : null) : null;
     this.minimap = new Minimap(q<HTMLCanvasElement>('.minimap'), core, ziele);
     this.joystick = new VirtualJoystick(q('.joystick-base'), q('.joystick-knob'), input, q('.joystick-zone'));
     const b1 = q<HTMLButtonElement>('[data-slot="action1"]');
@@ -342,7 +365,16 @@ export class Hud {
       let kleidungStand = this.progress.state;
       this.cleanups.push(
         this.progress.onChange((s, events) => {
-          einblendungen.zeigen(einblendungenFuer(events, (id) => orte.get(id) ?? id, istSpielwelt(weltId) ? SPIELE_JE_WELT[weltId] : []));
+          const texte = (e: typeof events): Einblendung[] => einblendungenFuer(e, (id) => orte.get(id) ?? id, istSpielwelt(weltId) ? SPIELE_JE_WELT[weltId] : []);
+          const { erfolg: fuerErfolg, rest } = ereignisseTeilen(events);
+          einblendungen.zeigen(texte(rest));
+          // P2 (E3): Der Abschluss meldet sich im selben Ablauf direkt danach (`erfolgZeigen`); sonst werden es Einblendungen.
+          if (fuerErfolg.length) {
+            this.erfolgsZeilen.push(...texte(fuerErfolg));
+            queueMicrotask(() => {
+              if (!this.destroyed) einblendungen.zeigen(this.erfolgsZeilen.splice(0));
+            });
+          }
           // KS-1: freigespielte Kleidung; nicht beim Laden eines Codes (ohne Ereignisse) und nur, wo die Figur wählbar ist.
           if (events.length > 0 && stilWahl() === 'glatt') einblendungen.zeigen(neuFrei(kleidungStand, s).map((b) => ({ text: `Neu für deine Figur: ${kleidungName(b)}`, zusatz: 'Im Menü unter „Figur ändern“' })));
           kleidungStand = s;
@@ -351,14 +383,15 @@ export class Hud {
       );
       // EA-1: Aufträge melden den Abschluss noch in der Ergebnisübersicht; die Animation startet nach „Weiterspielen“.
       // Schritte einer Spezialmission und Zugangsrätsel zählen nicht (Spezialmission: siehe spezialMeldung).
-      const erfolg = new MissionErfolgAnzeige(root, () => this.einblendungenSperren());
+      const erfolg = new MissionErfolgAnzeige(root, () => this.einblendungenSperren(), (zeilen) => einblendungen.vorziehen(zeilen));
       this.erfolg = erfolg;
       this.cleanups.push(
         this.missions.onCompleted((e) => {
-          if (!e.mission.zweck) erfolg.zeigen({ titel: this.auftragTitel, xp: e.evaluation.xp });
+          if (!e.mission.zweck) this.erfolgZeigen({ titel: this.auftragTitel, xp: e.evaluation.xp });
         }),
         () => erfolg.destroy(),
       );
+      this.willkommenVorbereiten(this.progress);
     }
     this.listen(this.dialogClose, 'click', () => this.closeDialog());
     // SP-6: Spezialmissionen – Start und Abbruch im Dialog der Lehrkraft und im Menü, Meldungen als Einblendung.
@@ -414,7 +447,9 @@ export class Hud {
     // Sonst würde nach dem Schließen eines Overlays die Schaltfläche mit zurückgegebenem Fokus ausgelöst (R01).
     this.listen(window, 'keydown', (e) => {
       const ke = e as KeyboardEvent;
-      if (ke.repeat && (ke.code === 'Enter' || ke.code === 'NumpadEnter' || ke.code === 'Space') && ke.target instanceof Node && root.contains(ke.target)) {
+      // P2: Ebenso wenig gelten sie kurz nach dem Öffnen eines Gesprächs, das von selbst erscheint (Leertaste bremst auch).
+      const zuFrueh = (this.isGespraechOpen || this.isWillkommenOpen) && this.schutzzeitLaeuft;
+      if ((ke.repeat || zuFrueh) && (ke.code === 'Enter' || ke.code === 'NumpadEnter' || ke.code === 'Space') && ke.target instanceof Node && root.contains(ke.target)) {
         ke.preventDefault();
         ke.stopImmediatePropagation();
       }
@@ -438,10 +473,12 @@ export class Hud {
       // TB-E7: Die Aktionstaste blättert weiter: im Zwischendialog einer Spezialmission und bei Personen, die nur etwas erzählen.
       // Steht im Dialog etwas zur Wahl, wirkt sie nicht, damit niemand versehentlich annimmt oder abbricht. Das Ereignis endet hier,
       // sonst spräche dieselbe Betätigung die Person gleich noch einmal an.
-      else if (INTERACT_KEYS.includes(ke.code) && buchstabe && (this.isGespraechOpen || this.dialogOhneWahl)) {
+      else if (INTERACT_KEYS.includes(ke.code) && buchstabe && (this.isGespraechOpen || this.isWillkommenOpen || this.dialogOhneWahl)) {
         ke.preventDefault();
         ke.stopImmediatePropagation();
-        if (this.isGespraechOpen) this.gespraechWeiter();
+        if (this.schutzzeitLaeuft) return;
+        if (this.isWillkommenOpen) this.closeOverlay();
+        else if (this.isGespraechOpen) this.gespraechWeiter();
         else this.closeDialog();
       }
       // TB-E7: I wie Esc für das Menü (Esc beendet in manchen Browsern das Vollbild).
@@ -454,6 +491,56 @@ export class Hud {
       else if (ke.code === 'Tab' && this.paused) this.trapTab(ke);
     });
     this.listen(window, 'resize', () => this.minimap.resize());
+  }
+
+  /** P2: Begrüßung und erstes Ziel nur bei leerem Fortschritt der Welt; nach Neuladen im selben Tab bleibt nur das Ziel. */
+  private willkommenVorbereiten(progress: ProgressStore): void {
+    const welt = this.core.begruessung;
+    const w = welt ? WILLKOMMEN[welt] : undefined;
+    const p = this.core.providers.find((q) => q.id === w?.lehrkraft);
+    if (!welt || !w || !p) return;
+    const begruesst = begruesstLesen().has(welt);
+    if (erstesZielErreicht(progress.state, welt) || !(begruesst || weltNeu(progress.state, welt))) return;
+    this.willkommen = w;
+    this.willkommenOffen = !begruesst;
+    this.erstesZiel.setzen([{ id: 'erstes-ziel', art: 'erkunden', x: p.x, y: p.y, titel: p.displayName }]);
+    const el = (id: string): HTMLElement => this.root.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+    el('willkommen-titel').textContent = w.titel;
+    el('willkommen-text').textContent = w.text;
+    this.listen(el('willkommen-los'), 'click', () => {
+      if (this.isWillkommenOpen) this.closeOverlay();
+    });
+    this.cleanups.push(
+      progress.onChange((s) => {
+        if (!this.willkommen || !erstesZielErreicht(s, welt)) return;
+        this.willkommen = null;
+        this.erstesZiel.leeren();
+      }),
+    );
+  }
+
+  /** P2: Die Begrüßung öffnet sich, sobald die Welt kurz gelaufen ist. */
+  private willkommenZeigen(): void {
+    if (!this.willkommenOffen || this.paused || this.weltenauswahl) return;
+    this.willkommenAb ||= performance.now() + WILLKOMMEN_NACH_MS;
+    if (performance.now() < this.willkommenAb) return;
+    this.willkommenOffen = false;
+    begruesstSchreiben(this.core.begruessung!);
+    this.openOverlay(this.root.querySelector<HTMLElement>('[data-testid="willkommen"]')!, this.root.querySelector<HTMLElement>('[data-testid="willkommen-los"]')!);
+  }
+
+  /** P2: Begrüßung offen? */
+  get isWillkommenOpen(): boolean {
+    return this.activeOverlay?.dataset['testid'] === 'willkommen';
+  }
+
+  private get schutzzeitLaeuft(): boolean {
+    return performance.now() - this.overlaySeit < GESPRAECH_SCHUTZ_MS;
+  }
+
+  /** EA-1, P2: Erfolgsanzeige mit den eben verbuchten Zeilen (Stern, Freischaltung, Rang). */
+  private erfolgZeigen(erfolg: MissionErfolg): void {
+    if (this.erfolg) this.erfolg.zeigen({ ...erfolg, zeilen: this.erfolgsZeilen.splice(0) });
   }
 
   /** BE-4: Einblendungen von außerhalb des Fortschritts (Begebenheiten). */
@@ -526,7 +613,7 @@ export class Hud {
         this.einblendungen?.zeigen([{ text: m.text }]);
         break;
       case 'abgeschlossen':
-        this.erfolg?.zeigen({ titel: m.mission.titel, xp: m.mission.geschichte ? XP_REWARD.geschichte : XP_REWARD.specialMission });
+        this.erfolgZeigen({ titel: m.mission.titel, xp: m.mission.geschichte ? XP_REWARD.geschichte : XP_REWARD.specialMission });
         this.einblendungen?.zeigen([{ text: m.mission.abschluss, zusatz: SICHERN_HINWEIS }]);
         // GE-1: Hinweis auf die weitere Geschichte, die mit dem Abschluss der Spezialmission frei wird.
         if (!m.mission.geschichte && this.spezial?.dialogAngebot(m.mission.lehrkraft, true)?.geschichte)
@@ -1240,6 +1327,7 @@ export class Hud {
 
   private openOverlay(overlay: HTMLElement, focusTarget: HTMLElement): void {
     this.paused = true;
+    this.overlaySeit = performance.now();
     this.meldungenSperren(true);
     // Gesperrt + zurückgesetzt: Pause nimmt Tastatur, Touch und vorgemerkte Aktionen weg (in beide Richtungen).
     this.input.setLocked(true);
@@ -1306,6 +1394,7 @@ export class Hud {
   }
 
   update(): void {
+    this.willkommenZeigen();
     this.updateActions(this.core.getContextActions());
     this.auftragsleisteAktualisieren();
     this.updateBelohnungsAnzeige();
@@ -1403,13 +1492,18 @@ export class Hud {
     if (!sp) return;
     const m = sp.aktiv;
     const auftrag = sp.aktuellerAuftrag ?? '';
-    const key = m ? `${m.id}|${sp.schrittIndex}|${auftrag}` : '';
+    const erstes = m ? null : this.willkommen;
+    const key = m ? `${m.id}|${sp.schrittIndex}|${auftrag}` : (erstes?.ziel ?? '');
     if (key === this.auftragSchluessel) return;
     this.auftragSchluessel = key;
     const leiste = this.root.querySelector<HTMLElement>('[data-testid="auftrag-leiste"]');
     const block = this.root.querySelector<HTMLElement>('[data-testid="auftrag-block"]');
     if (!leiste || !block) return;
-    block.hidden = !m;
+    block.hidden = !m && !erstes;
+    if (erstes) {
+      leiste.querySelector('[data-testid="auftrag-kopf"]')!.textContent = 'Dein erstes Ziel';
+      leiste.querySelector('[data-testid="auftrag-text"]')!.textContent = erstes.ziel;
+    }
     if (!m) return;
     leiste.querySelector('[data-testid="auftrag-kopf"]')!.textContent = `${m.titel} · Schritt ${sp.schrittIndex + 1} von ${m.schritte.length}`;
     leiste.querySelector('[data-testid="auftrag-text"]')!.textContent = auftrag;

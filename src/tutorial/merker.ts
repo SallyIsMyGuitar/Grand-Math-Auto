@@ -8,6 +8,8 @@ export const TUTORIAL_SCHLUESSEL = 'gma.tutorial';
 export const HINWEISE_SCHLUESSEL = 'gma.tutorial.hinweise';
 /** TU-2: Mia hat das Abenteuerbuch schon verschenkt (oder die Einführung wurde übersprungen). */
 export const BUCH_SCHLUESSEL = 'gma.tutorial.buch';
+/** P2: Welten, die in diesem Tab schon begrüßt haben. */
+export const WILLKOMMEN_SCHLUESSEL = 'gma.tutorial.willkommen';
 
 function speicher(): Storage | null {
   try {
@@ -69,6 +71,22 @@ export function buchErhaltenSchreiben(): void {
   }
 }
 
+export function begruesstLesen(): Set<string> {
+  try {
+    return new Set((speicher()?.getItem(WILLKOMMEN_SCHLUESSEL) ?? '').split(',').filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
+export function begruesstSchreiben(welt: string): void {
+  try {
+    speicher()?.setItem(WILLKOMMEN_SCHLUESSEL, [...begruesstLesen().add(welt)].join(','));
+  } catch {
+    // wie oben
+  }
+}
+
 /** Neu beginnen (NB-1): Tutorialstand und gezeigte Ersthinweise vergessen; das Tutorial startet beim nächsten Spiel neu. */
 export function merkerLoeschen(): void {
   try {
@@ -76,6 +94,7 @@ export function merkerLoeschen(): void {
     s?.removeItem(TUTORIAL_SCHLUESSEL);
     s?.removeItem(HINWEISE_SCHLUESSEL);
     s?.removeItem(BUCH_SCHLUESSEL);
+    s?.removeItem(WILLKOMMEN_SCHLUESSEL);
   } catch {
     // wie oben
   }
