@@ -182,6 +182,45 @@
 .einblendung[hidden] {
   display: none;
 }
+/* P5: Rangaufstieg – größer, gelb und mit Rangabzeichen, damit er sich von den übrigen Meldungen abhebt. */
+.einblendung--rang {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+  width: max-content;
+  padding: 14px 24px;
+  text-align: left;
+  color: var(--kontur);
+  background: var(--taste-gelb);
+  border: 3px solid var(--kontur);
+  animation: einblendung-rang 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.einblendung-rang:empty {
+  display: none;
+}
+.einblendung-rang {
+  grid-row: span 2;
+}
+.einblendung--rang .rang-abzeichen {
+  width: 48px;
+  height: 48px;
+  font-size: 18px;
+  color: var(--taste-gelb);
+  background: var(--kontur);
+  box-shadow: none;
+}
+.einblendung--rang .einblendung-text {
+  font-size: clamp(20px, 2.4vw, 28px);
+}
+@keyframes einblendung-rang {
+  from { opacity: 0; transform: translateX(-50%) scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .einblendung--rang {
+    animation: none;
+  }
+}
 .einblendung-text {
   margin: 0;
   font-weight: 700;

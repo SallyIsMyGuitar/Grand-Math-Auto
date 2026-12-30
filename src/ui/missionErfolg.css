@@ -80,6 +80,32 @@
   font-size: clamp(15px, 1.5vw, 18px);
   font-weight: 400;
 }
+/* P5: Ein neuer Rang steht zuoberst in einem gelben Schild mit Rangabzeichen. */
+.mission-erfolg .mission-erfolg-rang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  padding: 8px 18px;
+  color: var(--kontur);
+  background: var(--taste-gelb);
+  border: 3px solid var(--kontur);
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mission-erfolg-rang .rang-abzeichen {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+  color: var(--taste-gelb);
+  background: var(--kontur);
+  box-shadow: none;
+}
 .mission-erfolg-ansage {
   width: 1px;
   height: 1px;

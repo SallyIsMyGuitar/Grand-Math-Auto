@@ -73,3 +73,19 @@ test('Abbruch: keine Erfolgsanimation', async ({ page }) => {
   await frames(page, 5);
   await expect(erfolg(page)).toBeHidden();
 });
+
+test('Neuer Rang steht als erste Zeile mit Rangabzeichen in „Mission geschafft!“ (P5)', async ({ page }) => {
+  await openGame(page, '', null);
+  await page.evaluate(() => {
+    type S = { xp: number };
+    const g = (window as unknown as { __gma: { fortschritt(): S; setzeFortschritt(s: S): void } }).__gma;
+    g.setzeFortschritt({ ...g.fortschritt(), xp: 390 });
+  });
+  await auftragLoesen(page);
+  await activate(page, 'continue');
+  const rang = page.getByTestId('mission-erfolg-rang');
+  await expect(rang).toContainText('Neuer Rang: Entdecker', { timeout: 2_000 });
+  await expect(rang.locator('.rang-abzeichen')).toHaveText('3');
+  expect(await page.getByTestId('mission-erfolg-zeilen').evaluate((el) => el.firstElementChild?.getAttribute('data-testid'))).toBe('mission-erfolg-rang');
+  await expect(page.getByTestId('mission-erfolg-ansage')).toContainText('Neuer Rang: Entdecker');
+});

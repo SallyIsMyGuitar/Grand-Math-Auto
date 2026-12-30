@@ -13,8 +13,8 @@ import { ALLE_BEGEBENHEITEN, BEGEBENHEIT_XP } from '../leben/begebenheiten';
 
 export const EINBLENDUNG_DAUER_MS = 3000;
 /** BA-4: Längere Texte bleiben länger stehen (Lesetempo jüngerer Kinder, rund 17 Zeichen je Sekunde), höchstens 8 Sekunden. */
-export function einblendungDauer(e: Pick<Einblendung, 'text' | 'zusatz'>): number {
-  return Math.min(8000, Math.max(EINBLENDUNG_DAUER_MS, 300 + (e.text.length + (e.zusatz?.length ?? 0)) * 60));
+export function einblendungDauer(e: Pick<Einblendung, 'text' | 'zusatz' | 'rang'>): number {
+  return Math.min(8000, Math.max(e.rang === undefined ? EINBLENDUNG_DAUER_MS : RANG_DAUER_MS, 300 + (e.text.length + (e.zusatz?.length ?? 0)) * 60));
 }
 export const SICHERN_HINWEIS = 'Spielstand im Menü sichern';
 
@@ -27,6 +27,26 @@ export interface Einblendung {
    * sich während der Aufgaben angesammelt haben).
    */
   readonly gruppe?: string;
+  /** P5: Nummer eines neu erreichten Rangs. Diese Meldung ist hervorgehoben und steht vor allen anderen wartenden. */
+  readonly rang?: number;
+}
+
+/** P5: Mindestdauer eines Rangaufstiegs. */
+export const RANG_DAUER_MS = 5000;
+
+/** P5: Reiht Meldungen ein (`vorn`: vor allen wartenden); ein neuer Rang kommt immer zuerst. Sonst bleibt die Reihenfolge. */
+export function einreihen(wartend: readonly Einblendung[], neu: readonly Einblendung[], vorn = false): Einblendung[] {
+  const alle = vorn ? [...neu, ...wartend] : [...wartend, ...neu];
+  return [...alle.filter((e) => e.rang !== undefined), ...alle.filter((e) => e.rang === undefined)];
+}
+
+/** P5: Rangabzeichen mit Nummer wie im Statusblock (nur Schmuck, der Text nennt den Rang). */
+export function rangAbzeichen(nummer: number): HTMLElement {
+  const el = document.createElement('span');
+  el.className = 'rang-abzeichen';
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = String(nummer);
+  return el;
 }
 
 const lehrkraft = (id: string): string => getTeacher(id)?.displayName ?? id;
@@ -49,7 +69,7 @@ export function einblendungenFuer(events: readonly ProgressEvent[], ortName: (id
         out.push({ text: `Spezialmission freigeschaltet: ${lehrkraft(e.teacherId)}` });
         break;
       case 'rank':
-        out.push({ text: `Neuer Rang: ${e.rank.titel}`, zusatz: SICHERN_HINWEIS });
+        out.push({ text: `Neuer Rang: ${e.rank.titel}`, zusatz: SICHERN_HINWEIS, rang: e.rank.nummer });
         break;
       case 'tor':
         out.push(e.erstes ? { text: 'Tor! Auszeichnung „Volltreffer“', zusatz: '+30 XP' } : { text: 'Tor!' });
@@ -88,12 +108,13 @@ export function ereignisseTeilen(events: readonly ProgressEvent[]): { erfolg: Pr
 
 export class Einblendungen {
   private readonly el: HTMLElement;
+  private readonly abzeichenEl: HTMLElement;
   private readonly textEl: HTMLElement;
   private readonly zusatzEl: HTMLElement;
-  private readonly warteschlange: Einblendung[] = [];
+  private warteschlange: Einblendung[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private gesperrt = false;
-  private aktuelleGruppe: string | undefined;
+  private aktuell: Einblendung | null = null;
 
   constructor(parent: HTMLElement) {
     this.el = document.createElement('div');
@@ -102,13 +123,15 @@ export class Einblendungen {
     this.el.setAttribute('role', 'status');
     this.el.setAttribute('aria-live', 'polite');
     this.el.hidden = true;
+    this.abzeichenEl = document.createElement('div');
+    this.abzeichenEl.className = 'einblendung-rang';
     this.textEl = document.createElement('p');
     this.textEl.className = 'einblendung-text';
     this.textEl.dataset['testid'] = 'einblendung-text';
     this.zusatzEl = document.createElement('p');
     this.zusatzEl.className = 'einblendung-zusatz';
     this.zusatzEl.dataset['testid'] = 'einblendung-zusatz';
-    this.el.append(this.textEl, this.zusatzEl);
+    this.el.append(this.abzeichenEl, this.textEl, this.zusatzEl);
     parent.append(this.el);
   }
 
@@ -125,13 +148,13 @@ export class Einblendungen {
     for (const g of new Set(items.map((i) => i.gruppe).filter((g): g is string => !!g))) {
       for (let k = this.warteschlange.length - 1; k >= 0; k--) if (this.warteschlange[k]!.gruppe === g) this.warteschlange.splice(k, 1);
     }
-    this.warteschlange.push(...items);
+    this.warteschlange = einreihen(this.warteschlange, items);
     this.weiter();
   }
 
   /** Meldungen vor allen wartenden zeigen (P2: Zeilen einer unterbrochenen Erfolgsanzeige). */
   vorziehen(items: readonly Einblendung[]): void {
-    this.warteschlange.unshift(...items);
+    this.warteschlange = einreihen(this.warteschlange, items, true);
     this.weiter();
   }
 
@@ -141,7 +164,7 @@ export class Einblendungen {
     if (gesperrt && this.timer !== null) {
       clearTimeout(this.timer);
       this.timer = null;
-      this.warteschlange.unshift({ text: this.textEl.textContent ?? '', ...(this.zusatzEl.textContent ? { zusatz: this.zusatzEl.textContent } : {}), ...(this.aktuelleGruppe ? { gruppe: this.aktuelleGruppe } : {}) });
+      if (this.aktuell) this.warteschlange = einreihen(this.warteschlange, [this.aktuell], true);
       this.el.hidden = true;
     }
     if (!gesperrt) this.weiter();
@@ -154,7 +177,9 @@ export class Einblendungen {
       this.el.hidden = true;
       return;
     }
-    this.aktuelleGruppe = next.gruppe;
+    this.aktuell = next;
+    this.el.classList.toggle('einblendung--rang', next.rang !== undefined);
+    this.abzeichenEl.replaceChildren(...(next.rang === undefined ? [] : [rangAbzeichen(next.rang)]));
     this.textEl.textContent = next.text;
     this.zusatzEl.textContent = next.zusatz ?? '';
     this.zusatzEl.hidden = !next.zusatz;

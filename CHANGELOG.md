@@ -7,6 +7,11 @@ Aus dem Spieltest Wurzelburg. Texte und Skizzen sind noch nicht abgenommen (`DEC
 - **Abbildungen:** Alle übrigen Abbildungen werden so weit verkleinert, dass sie möglichst ohne Scrollen ganz zu sehen sind; ihre Schrift bleibt mindestens 14 px groß. In einer Stichprobe bei 1180 × 820 sind noch 52 statt 171 von 486 Abbildungen teilweise verdeckt, dort hilft „Mehr anzeigen“.
 - **Musterlösung bei Auswahlaufgaben:** Die richtige Antwort ist grün mit Haken hervorgehoben, die eigene falsche Wahl rot gestrichelt mit Kreuz; beides wird vorgelesen.
 
+## Unveröffentlicht – Rangaufstieg und Namen auf der Karte (P5, 30.12.2026)
+- **Rangaufstieg:** Ein neuer Rang erscheint in einem gelben Schild mit Rangabzeichen: in „Mission geschafft!“ als erste Zeile, sonst (zum Beispiel nach einer Entdeckung) als große Einblendung vor allen wartenden Meldungen, mindestens 5 s.
+- **Große Karte:** Sie zeigt in allen vier Welten die Namen der Viertel und von 12 bis 15 wichtigen Gebäuden. Namen überdecken weder einander noch die Marken; das gilt jetzt auch für die Namen gefundener Lehrkräfte. Unentdeckte Orte bleiben verborgen. Straßennamen gibt es nicht.
+- Die Karte wird feiner gezeichnet und ist auf dem iPad schärfer.
+
 ## Unveröffentlicht – Einstieg und Führung (P2, 30.12.2026)
 - Termstadt, Achsenburg und Wurzelburg begrüßen neue Spielerinnen und Spieler mit zwei Sätzen und einem ersten Ziel. Das Fenster lässt sich sofort schließen und erscheint nur bei leerem Fortschritt der Welt; das Ziel bleibt in der Auftragsleiste und auf der Karte, bis eine Lehrkraft angesprochen ist. Zahlenheim behält Mia.
 - Liegt das Ziel einer Spezialmission oder Geschichte in einem Gebäude, nennt der Auftrag das Gebäude, zum Beispiel „Ort: Umspannwerk.“ Die Zielmarke in der Welt ist eine violette Stecknadel und nicht mehr mit den Pfeilen über Lehrkräften zu verwechseln.

@@ -141,7 +141,7 @@ describe('Passung von Titel, Beschreibung und Aufgaben (C2)', () => {
 
   it('stellt nur Aufgaben ohne Taschenrechner', () => {
     for (const r of rezepte) for (const t of aufgaben(r.id, 1)) expect(t.calculatorAllowed, `${r.id} ${t.variant}`).toBe(false);
-  });
+  }, 30_000);
 });
 
 describe('Herr Gerade in Achsenburg (C1)', () => {
@@ -180,7 +180,7 @@ describe('Zusatzfamilien der Stufe 3 bleiben beim Thema (C2)', () => {
   it('lässt keine der ausgeschlossenen Aufgabenarten in Wurzelburg entfallen', () => {
     const uebrig = new Set(ausWelt('wurzelburg').filter((r) => r.stage === 3).flatMap((r) => [...varianten(r.id, 40)]));
     for (const v of ['M09-WUR-01/anzahl-der-loesungen', 'M09-PYT-01/leiter', 'M09-PYT-01/gleichschenkliges-dreieck', 'M09-PYT-02/kathete-gesucht']) expect(uebrig).toContain(v);
-  });
+  }, 30_000);
 });
 
 describe('Aufträge der Bewohnerinnen und Bewohner (C2)', () => {

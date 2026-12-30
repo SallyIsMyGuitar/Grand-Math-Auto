@@ -854,6 +854,7 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | KW-4-1 | Technische Festlegung: Eine falsche Auswahl erhält nur dann eine Diagnose, wenn sie genau dem Ergebnis eines typischen Fehlers entspricht. Führen zwei verschiedene Fehler zum selben Wert (−x² mit negativem x), bleibt der allgemeine Denkanstoß (QM-E6 gilt weiter). | `FEHLWAHLEN` in `rueckmeldung.ts` |
 | KW-4-2 | Technische Festlegung: Nach der Musterlösung bleibt die eigene falsche Wahl erkennbar, aber deutlich anders als die richtige Antwort. | `overlay.ts`, `overlay.css` |
 | KW-4-3 | Entscheidungskarte vom 30.12.2026 „Dürfen andere Abbildungen verkleinert werden, damit sie ganz sichtbar sind?“: **„Ja, Schrift mindestens 14 px“** (Empfehlung). **Ändert BA-8.** Die Grenze gilt auch für tiefgestellte Zeichen und Achsenzahlen. Reicht das nicht, bleibt „Mehr anzeigen“. Die Größe ändert sich nicht mehr, sobald eine Rückmeldung oder Hilfe erscheint. | `abbildungEinpassen` in `overlay.ts`, `figure.ts` |
+| KW-4-F1 | Game Director am 30.12.2026, 14:02 UTC: „Beides Merge-Go“ zu PR #231 und PR #235. Das gibt den Merge bei grünem `CI-Ergebnis` frei, keine Veröffentlichung. Die Abnahme der Texte und Skizzen ist darin nicht genannt und bleibt offen. | `TASKS.md` |
 
 ## Aufgabenmischung (AM, 30.12.2026)
 | ID | Entscheidung | Folge |
@@ -880,3 +881,11 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | P2-E4 | **Von Claude entschieden:** Die Schutzzeit gilt für L, E, Enter und Leertaste. Esc und Tippen auf die Schaltfläche wirken sofort. | `GESPRAECH_SCHUTZ_MS` |
 | P2-E5 | **Von Claude entschieden:** Mit zusätzlichen Zeilen bleibt „Mission geschafft!“ länger stehen, höchstens 8 s. Bricht ein Fenster die Anzeige früh ab, kommen die Zeilen als Einblendung nach. Ränge aus Entdeckungen, freigeschaltete Belohnungsspiele und Kleidung bleiben Einblendungen. | `missionErfolg.ts`, `einblendungen.ts` |
 | P2-F1 | Game Director am 30.12.2026, 11:02 UTC: „Abnehmen und mergen“ auf der Entscheidungskarte zu PR #234. Abgenommen sind damit die drei Begrüßungen und die um den Ort ergänzten Auftragstexte; der Merge ist bei grünem `CI-Ergebnis` freigegeben, eine Veröffentlichung nicht. Der Blick auf dem iPad steht aus. | `docs/pruefung/PRUEFVORLAGE_EINSTIEG.md`, `TASKS.md` |
+
+## Rangaufstieg und Namen auf der Karte (P5, Spieltest Wurzelburg, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| P5-A1 | Auftrag des Game Directors vom 30.12.2026 (Korrekturen aus dem Spieltest Wurzelburg), Go zur Skizze am selben Tag (dort E7): Die große Karte zeigt Viertel und wichtige Gebäude, keine Straßennamen. Namen überdecken sich nicht und sind bei 1180×820 lesbar, unentdeckte Orte bleiben verborgen (N36). Der neue Rang geht nicht in der Warteschlange unter. | `src/ui/entdeckerkarte.ts`, `einblendungen.ts`, `missionErfolg.ts`, `tests/unit/kartennamen.test.ts` |
+| P5-E1 | **Von Claude entschieden:** Ein neuer Rang steht im gelben Schild mit Rangabzeichen, in „Mission geschafft!“ als erste Zeile (erweitert P2), sonst als Einblendung vor allen wartenden Meldungen und mindestens 5 s. Eine gerade sichtbare Meldung wird nicht abgebrochen. | `einreihen`, `RANG_DAUER_MS` |
+| P5-E2 | **Von Claude entschieden:** Auswahl der wichtigen Gebäude (12 bis 15 je Welt) nach Orientierung und Missionszielen. Nicht aufgenommen sind Räume, die erst nach einer Entdeckung offen sind, und Gebäude, die so heißen wie ein zu entdeckender Ort (Alte Werkstatt, Wasserturm, Spiegelkabinett …), auch nicht nach der Entdeckung. | `WICHTIGE_GEBAEUDE` |
+| P5-E3 | **Von Claude entschieden:** Vorrang bei wenig Platz: gefundene Lehrkräfte, Viertel, Gebäude. Passt ein Gebäudename nicht ohne Überdeckung, entfällt er. Sind alle Lehrkräfte gefunden, fehlen einzelne Gebäudenamen. | `namenSetzen` |
