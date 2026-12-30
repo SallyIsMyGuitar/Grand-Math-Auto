@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { borderRects, circleOverlapsAny, pushCircleOutOfRect, resolveCircle } from '../../src/world/collision';
+import { borderRects, circleOverlapsAny, pushCircleOutOfRect, resolveCircle, seitlichAusweichen } from '../../src/world/collision';
 
 const wall = { x: 100, y: 0, w: 20, h: 200 };
 
@@ -55,5 +55,30 @@ describe('borderRects', () => {
     expect(circleOverlapsAny(250, -5, 8, rects)).toBe(true);
     expect(circleOverlapsAny(250, 305, 8, rects)).toBe(true);
     expect(circleOverlapsAny(250, 150, 8, rects)).toBe(false);
+  });
+});
+
+describe('seitlichAusweichen (P1)', () => {
+  const bank = { x: 100, y: 100, w: 20, h: 40 };
+  const vorBank = 100 - 8;
+
+  it('rückt höchstens um den übrigen Weg zur näheren Seite', () => {
+    expect(seitlichAusweichen(vorBank, 130, 8, 1, 0, 1.5, [bank])).toEqual({ x: vorBank, y: 131.5 });
+    expect(seitlichAusweichen(vorBank, 110, 8, 1, 0, 1.5, [bank])).toEqual({ x: vorBank, y: 108.5 });
+  });
+
+  it('null: nichts im Weg, frontal, schräg gelenkt, zu breit oder beidseitig versperrt', () => {
+    expect(seitlichAusweichen(50, 130, 8, 1, 0, 1.5, [bank])).toBeNull();
+    expect(seitlichAusweichen(vorBank, 120, 8, 1, 0, 1.5, [bank])).toBeNull();
+    expect(seitlichAusweichen(vorBank, 130, 8, Math.SQRT1_2, Math.SQRT1_2, 1.5, [bank])).toBeNull();
+    expect(seitlichAusweichen(vorBank, 130, 8, 1, 0, 1.5, [{ ...bank, h: 81 }])).toBeNull();
+    const nische = [bank, { x: 60, y: 60, w: 60, h: 40 }, { x: 60, y: 140, w: 60, h: 40 }];
+    expect(seitlichAusweichen(vorBank, 130, 8, 1, 0, 1.5, nische)).toBeNull();
+  });
+
+  it('steht das Hindernis an der Wand, geht es zur freien Seite, aber nur auf kurzem Weg', () => {
+    const wand = { x: 0, y: 140, w: 300, h: 10 };
+    expect(seitlichAusweichen(vorBank, 115, 8, 1, 0, 1.5, [bank, wand])).toEqual({ x: vorBank, y: 113.5 });
+    expect(seitlichAusweichen(vorBank, 131, 8, 1, 0, 1.5, [bank, wand])).toBeNull();
   });
 });
