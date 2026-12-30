@@ -60,7 +60,7 @@ describe('Einblendungen', () => {
       { text: 'Neuer Ort entdeckt: Weiher am Hofweg', zusatz: '+20 XP' },
       { text: 'Stern erhalten: Frau Bruchmann · Stufe 1', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Spezialmission freigeschaltet: Frau Bruchmann' },
-      { text: 'Neuer Rang: Spurensucher', zusatz: 'Spielstand im Menü sichern' },
+      { text: 'Neuer Rang: Spurensucher', zusatz: 'Spielstand im Menü sichern', rang: 2 },
       { text: 'Meisterabzeichen Zahlenheim!', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Meisterabzeichen Wurzelburg!', zusatz: 'Spielstand im Menü sichern' },
       { text: 'Gesamtauszeichnung: alle vier Meisterabzeichen!', zusatz: 'Spielstand im Menü sichern' },

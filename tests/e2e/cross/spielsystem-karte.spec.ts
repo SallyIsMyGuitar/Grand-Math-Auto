@@ -70,6 +70,11 @@ test('Karte zeigt nur Entdecktes, Zielmarken erscheinen auf Minimap und Karte un
   expect(marken).toEqual(['frau-bruchmann', 'ort-besonderer-hinterhof', 'ort-entdeckung-marktbrunnen']);
   await expect(karte).toHaveAttribute('data-ziele', '1');
   await expect(page.getByTestId('buch-legende')).toContainText('Missionsziel');
+  // P5 (E7): Viertel und wichtige Gebäude mit Namen, dazu nur die gefundene Lehrkraft; Unentdecktes bleibt namenlos (N36).
+  const namen = ((await karte.getAttribute('data-namen')) ?? '').split('|');
+  expect(namen).toEqual(expect.arrayContaining(['Altstadt', 'Schulviertel', 'Gewerbegebiet', 'Sport und Freizeit', 'Grüner Ortsrand', 'Frau Bruchmann', 'Rathaus', 'Schule', 'Bauernhof']));
+  expect(namen.filter((n) => /^(Herr|Frau) /.test(n))).toEqual(['Frau Bruchmann']);
+  for (const geheim of ['Labor', 'Eiskeller', 'Alte Werkstatt', 'Weiher am Hofweg']) expect(namen).not.toContain(geheim);
   // Die Karte passt ohne waagrechtes Scrollen ins Buch.
   const kb = (await karte.boundingBox())!;
   expect(kb.x + kb.width).toBeLessThanOrEqual(page.viewportSize()!.width);

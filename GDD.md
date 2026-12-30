@@ -281,7 +281,7 @@ Das Abenteuerbuch ist das zentrale Fortschritts- und Sammelsystem für alle Welt
 - **Benachrichtigungen:** kurze Einblendungen bei neuen Entdeckungen und Auszeichnungen [N82]. Dazu gehört auch ein Rangaufstieg; die Einblendung widerspricht N27 nicht [D26].
 
 **Entdeckerkarte** (Bestandteil des Abenteuerbuchs, je Welt eine eigene Karte) [N16, N80]:
-- Straßen und Gebäude von Anfang an sichtbar.
+- Straßen und Gebäude von Anfang an sichtbar, dazu die Namen der Viertel und wichtiger Gebäude, keine Straßennamen [P5].
 - Eingetragen werden aktuelle Position, entdeckte Lehrkräfte, entdeckte besondere Orte und aktive Missionsziele.
 - Unentdeckte Standorte bleiben verborgen.
 

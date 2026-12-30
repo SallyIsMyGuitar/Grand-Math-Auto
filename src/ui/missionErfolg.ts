@@ -3,10 +3,11 @@
  * Erscheint groß im oberen Bilddrittel, sobald die Welt weiterläuft, etwa 4 s lang. Ohne Pause, ohne Fokus und ohne Bedienung:
  * Die Spielfigur bleibt steuerbar. Öffnet sich währenddessen ein Menü oder Dialog, endet die Animation sofort.
  * P2 (E3): Stern, freigeschaltete Spezialmission und neuer Rang stehen als Zeilen darunter. Wird die Anzeige unterbrochen, bevor
- * sie zu lesen waren, gibt `onVerpasst` sie zurück und sie erscheinen als Einblendungen.
+ * sie zu lesen waren, gibt `onVerpasst` sie zurück und sie erscheinen als Einblendungen. P5: Ein neuer Rang steht als erste Zeile,
+ * größer und mit Rangabzeichen.
  */
 import './missionErfolg.css';
-import type { Einblendung } from './einblendungen';
+import { einreihen, rangAbzeichen, type Einblendung } from './einblendungen';
 
 export const MISSION_ERFOLG_DAUER_MS = 4200;
 /** Beginn und Dauer des Hochzählens (nach dem Aufschlag des Titels). */
@@ -37,6 +38,14 @@ function zeileBauen(text: string, klasse = 'mission-erfolg-zeile'): HTMLElement 
   const p = document.createElement('p');
   p.className = klasse;
   p.textContent = text;
+  return p;
+}
+
+function meldungBauen(z: Einblendung): HTMLElement {
+  if (z.rang === undefined) return zeileBauen(z.text);
+  const p = zeileBauen('', 'mission-erfolg-rang');
+  p.dataset['testid'] = 'mission-erfolg-rang';
+  p.append(rangAbzeichen(z.rang), z.text);
   return p;
 }
 
@@ -112,10 +121,10 @@ export class MissionErfolgAnzeige {
     this.wartend = null;
     this.beenden();
     this.titelEl.textContent = erfolg.titel;
-    const zeilen = erfolg.zeilen ?? [];
+    const zeilen = einreihen([], erfolg.zeilen ?? []);
     this.gezeigt = zeilen;
     this.beginn = performance.now();
-    this.zeilenEl.replaceChildren(...zeilen.map((z) => zeileBauen(z.text)));
+    this.zeilenEl.replaceChildren(...zeilen.map(meldungBauen));
     const zusaetze = [...new Set(zeilen.map((z) => z.zusatz).filter((z): z is string => !!z))];
     this.zeilenEl.append(...zusaetze.map((z) => zeileBauen(z, 'mission-erfolg-zusatz')));
     const dauer = erfolgDauer(zeilen);

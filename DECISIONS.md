@@ -869,3 +869,11 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 | P2-E3 | **Von Claude entschieden:** Zielmarke als violette Stecknadel mit violettem Ring; Gelb und Weiß bleiben den Lehrkräften. Der Navi-Pfeil an der Figur bleibt orange. | `spezialMarke.ts` |
 | P2-E4 | **Von Claude entschieden:** Die Schutzzeit gilt für L, E, Enter und Leertaste. Esc und Tippen auf die Schaltfläche wirken sofort. | `GESPRAECH_SCHUTZ_MS` |
 | P2-E5 | **Von Claude entschieden:** Mit zusätzlichen Zeilen bleibt „Mission geschafft!“ länger stehen, höchstens 8 s. Bricht ein Fenster die Anzeige früh ab, kommen die Zeilen als Einblendung nach. Ränge aus Entdeckungen, freigeschaltete Belohnungsspiele und Kleidung bleiben Einblendungen. | `missionErfolg.ts`, `einblendungen.ts` |
+
+## Rangaufstieg und Namen auf der Karte (P5, Spieltest Wurzelburg, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| P5-A1 | Auftrag des Game Directors vom 30.12.2026 (Korrekturen aus dem Spieltest Wurzelburg), Go zur Skizze am selben Tag (dort E7): Die große Karte zeigt Viertel und wichtige Gebäude, keine Straßennamen. Namen überdecken sich nicht und sind bei 1180×820 lesbar, unentdeckte Orte bleiben verborgen (N36). Der neue Rang geht nicht in der Warteschlange unter. | `src/ui/entdeckerkarte.ts`, `einblendungen.ts`, `missionErfolg.ts`, `tests/unit/kartennamen.test.ts` |
+| P5-E1 | **Von Claude entschieden:** Ein neuer Rang steht im gelben Schild mit Rangabzeichen, in „Mission geschafft!“ als erste Zeile (erweitert P2), sonst als Einblendung vor allen wartenden Meldungen und mindestens 5 s. Eine gerade sichtbare Meldung wird nicht abgebrochen. | `einreihen`, `RANG_DAUER_MS` |
+| P5-E2 | **Von Claude entschieden:** Auswahl der wichtigen Gebäude (12 bis 15 je Welt) nach Orientierung und Missionszielen. Nicht aufgenommen sind Räume, die erst nach einer Entdeckung offen sind, und Gebäude, die so heißen wie ein zu entdeckender Ort (Alte Werkstatt, Wasserturm, Spiegelkabinett …), auch nicht nach der Entdeckung. | `WICHTIGE_GEBAEUDE` |
+| P5-E3 | **Von Claude entschieden:** Vorrang bei wenig Platz: gefundene Lehrkräfte, Viertel, Gebäude. Passt ein Gebäudename nicht ohne Überdeckung, entfällt er. Sind alle Lehrkräfte gefunden, fehlen einzelne Gebäudenamen. | `namenSetzen` |
