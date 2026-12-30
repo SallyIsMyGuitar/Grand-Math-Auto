@@ -1,6 +1,6 @@
 # Prüfvorlage Einstieg und Führung (P2)
 
-Stand: 30.12.2026 · Status: **Abnahme durch den Game Director offen**. Quellen: `src/tutorial/willkommen.ts`, `mitGebaeude` in `src/missions/spezial.ts`. Mathematische Inhalte sind nicht betroffen.
+Stand: 30.12.2026 · Status: **abgenommen durch den Game Director am 30.12.2026 (P2-F1)**. Quellen: `src/tutorial/willkommen.ts`, `mitGebaeude` in `src/missions/spezial.ts`. Mathematische Inhalte sind nicht betroffen.
 
 ## 1. Begrüßungen
 
