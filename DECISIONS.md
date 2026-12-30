@@ -846,7 +846,7 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 | QM-F3 | Game Director am 29.12.2026, 05:37 UTC: „ipad test erfolgt“, nach der Bitte, auf Version 2026.12.29 eine Spezialmission mit Skizze zu spielen. Der iPad-Test zu QM-1 gilt damit als durchgeführt; Mängel hat er nicht genannt. Umfang, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Andere offene iPad-Punkte in `TASKS.md` (Bildrate, neue Räume, Ladebildschirm) sind davon nicht berührt. | `TASKS.md`, `README.md` |
 
 ## Korrekturen aus dem Spieltest Wurzelburg: Rückmeldungen und Aufgabenfenster (KW-4, 30.12.2026)
-Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.2026 mit „go“ zugestimmt. Texte und Skizzen sind noch **nicht abgenommen**.
+Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.2026 mit „go“ zugestimmt. Texte und Skizzen sind abgenommen (KW-4-F2).
 
 | ID | Entscheidung | Folge |
 |---|---|---|
@@ -854,7 +854,8 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | KW-4-1 | Technische Festlegung: Eine falsche Auswahl erhält nur dann eine Diagnose, wenn sie genau dem Ergebnis eines typischen Fehlers entspricht. Führen zwei verschiedene Fehler zum selben Wert (−x² mit negativem x), bleibt der allgemeine Denkanstoß (QM-E6 gilt weiter). | `FEHLWAHLEN` in `rueckmeldung.ts` |
 | KW-4-2 | Technische Festlegung: Nach der Musterlösung bleibt die eigene falsche Wahl erkennbar, aber deutlich anders als die richtige Antwort. | `overlay.ts`, `overlay.css` |
 | KW-4-3 | Entscheidungskarte vom 30.12.2026 „Dürfen andere Abbildungen verkleinert werden, damit sie ganz sichtbar sind?“: **„Ja, Schrift mindestens 14 px“** (Empfehlung). **Ändert BA-8.** Die Grenze gilt auch für tiefgestellte Zeichen und Achsenzahlen. Reicht das nicht, bleibt „Mehr anzeigen“. Die Größe ändert sich nicht mehr, sobald eine Rückmeldung oder Hilfe erscheint. | `abbildungEinpassen` in `overlay.ts`, `figure.ts` |
-| KW-4-F1 | Game Director am 30.12.2026, 14:02 UTC: „Beides Merge-Go“ zu PR #231 und PR #235. Das gibt den Merge bei grünem `CI-Ergebnis` frei, keine Veröffentlichung. Die Abnahme der Texte und Skizzen ist darin nicht genannt und bleibt offen. | `TASKS.md` |
+| KW-4-F1 | Game Director am 30.12.2026, 14:02 UTC: „Beides Merge-Go“ zu PR #231 und PR #235. Das gibt den Merge bei grünem `CI-Ergebnis` frei, keine Veröffentlichung. Die Abnahme der Texte und Skizzen ist darin nicht genannt (siehe KW-4-F2). | `TASKS.md` |
+| KW-4-F2 | Game Director am 30.12.2026, 20:12 UTC: „abgenommen“, als Antwort auf die Bitte um fachliche Abnahme der vier Denkanstöße und der Strahlensatz-Skizzen (Prüfvorlage zu PR #231). Weitere Aufgaben oder Texte sind davon nicht berührt, ebenso wenig eine Veröffentlichung. Der Blick auf dem iPad steht aus. | `TASKS.md` |
 
 ## Klicks bei Antworten mit Formeln (KW-5, 30.12.2026)
 | ID | Entscheidung | Folge |
