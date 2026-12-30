@@ -22,7 +22,7 @@ Anforderungen erfüllt; automatisierte Tests bestanden; unabhängiges Review; ke
 - `GMA_DAUER_MIN=30 npm run test:dauer`: Dauertest in einem Tab über alle vier Welten (Orte abfahren, Aufträge lösen, Code kopieren), am Ende Neuladen und Laden in einem neuen Tab. Läuft im glatten Stil wie die ausgelieferte Fassung und vergleicht JS-Speicher, DOM-Knoten, Listener, Texturen und berechneten Texturspeicher mit Runde 2. Nicht in der CI; `GMA_DAUER_BERICHT=<Datei>` schreibt die Messwerte. Aussagekräftig für Lecks und Spielstandsverlust, nicht für Grafikspeicher oder Bildrate eines iPads.
 
 - `GMA_SPIELTEST_MIN=31 npm run test:spieltest`: automatisierter Spieltest über alle vier Welten mit den regulären Missionsinhalten (Lehrkräfte ansprechen, Aufträge, falsche Antworten, Hinweise, Musterlösung, Spezialmissionen, Abenteuerbuch, Spielstandscode, Weltenwechsel). Ergebnis mit Bildern und Protokoll in `GMA_SPIELTEST_AUSGABE`. Läuft nicht in der CI.
-- `node scripts/aufgabenvielfalt.mjs --seeds=100 [--rezept=<id>] [--teil=1/4] [--bericht=<datei>]`: misst Wiederholungen und Varianten je Auftrag.
+- `node scripts/aufgabenvielfalt.mjs --seeds=100 [--rezept=<id>] [--teil=1/4] [--bericht=<datei>]`: misst Wiederholungen, Varianten und doppelte Aufgabentypen je Auftrag. Mit `--sitzungen=500` stattdessen gleiche Rechnungen über Aufträge hinweg (AM-1).
 
 ## Builds und Browser-Projekte (bitte nicht vermischen)
 | Variante | Befehl / Projekt | Inhalt | Wofür |

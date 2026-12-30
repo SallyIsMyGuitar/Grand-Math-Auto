@@ -25,6 +25,7 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Nachgeprüft durch eine zweite Claude-Sitzung (ST-6); eine Nachprüfung durch Codex oder eine andere unabhängige Stelle steht aus | `DECISIONS.md`, MB-A1 |
+| Aufgabengedächtnis beim Weltwechsel (AM-1) | Beim Betreten einer anderen Welt beginnt das Gedächtnis der letzten 30 Aufgaben neu, weil der `MissionController` neu entsteht. Bei Bedarf in `app.ts` über Welten hinweg weitergeben | `DECISIONS.md` AM-E2 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |

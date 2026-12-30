@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht – Weniger Wiederholungen bei Aufgaben (AM-1, 30.12.2026)
+- **Im Auftrag:** Aufgaben werden nach Aufgabentyp (Familie und Variante) gemischt. Ein Typ kommt erst doppelt, wenn der Vorrat des Auftrags aufgebraucht ist, dann mit anderen Zahlen und nicht direkt nacheinander. Vorher war eine Dopplung bei Aufträgen mit fünf Aufgaben vermeidbar in 12,7 % (Termstadt), 21,0 % (Achsenburg), 18,4 % (Wurzelburg) und 16,1 % (Personen und Markt), jetzt in 0 % (Simulation, 40 Durchläufe je Auftrag).
+- **Über Aufträge hinweg:** Das Spiel merkt sich die letzten 30 gestellten Aufgaben, auch aus Rätseln und Spezialmissionen, und stellt dieselbe Rechnung in dieser Zeit nicht noch einmal. In simulierten Sitzungen mit acht Aufträgen kam das vorher je nach Welt in 5 bis 15 % vor, jetzt in keiner von 2000. Der Spielstandscode ist unverändert; beim Wechsel der Welt beginnt das Gedächtnis neu.
+- Auf Stufe 3 können mehr als die vorgeschriebene Hälfte der Aufgaben vernetzend sein, wenn sonst ein Typ doppelt käme.
+
 ## Unveröffentlicht – Figur gleitet an Hindernissen vorbei (P1, 30.12.2026)
 - Die Spielfigur bleibt an Pollern, Bäumen, Bänken, Tischen, Ständen und Zelten nicht mehr hängen: Trifft sie seitlich versetzt auf, rückt sie zur näheren freien Seite und läuft vorbei. Genau frontal bleibt sie stehen. Das gilt in allen vier Welten, draußen und in Räumen, für Tastatur und Joystick.
 - Hauswände, Zäune und Einrichtung über 80 px Breite halten die Figur auf wie bisher; Türen öffnen weiter beim Draufgehen. Sie wird durch das Ausweichen nicht schneller. Fahrzeuge sind nicht betroffen.

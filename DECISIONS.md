@@ -845,6 +845,14 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 | QM-F2 | Game Director am 29.12.2026, 05:30 UTC: „passt“, als Antwort auf den Hinweis zu den Auftragstexten. Damit sind auch die 102 angepassten Beschreibungen der Lehrkraft-Aufträge abgenommen (in QM-F1 nicht einzeln genannt). | `docs/pruefung/UEBERSICHT_LEHRKRAEFTE.md`, `TASKS.md` |
 | QM-F3 | Game Director am 29.12.2026, 05:37 UTC: „ipad test erfolgt“, nach der Bitte, auf Version 2026.12.29 eine Spezialmission mit Skizze zu spielen. Der iPad-Test zu QM-1 gilt damit als durchgeführt; Mängel hat er nicht genannt. Umfang, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Andere offene iPad-Punkte in `TASKS.md` (Bildrate, neue Räume, Ladebildschirm) sind davon nicht berührt. | `TASKS.md`, `README.md` |
 
+## Aufgabenmischung (AM, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AM-A1 | Game Director am 30.12.2026, 09:30 UTC: „go“ zur Skizze „Korrekturen aus dem Spieltest Wurzelburg“ mit den Empfehlungen E1 bis E7. Für Paket P3 gelten E4 (AM-E2) und E5 (AM-E3). | `CHANGELOG.md` AM-1 |
+| AM-E1 | Ausgeglichen werden Aufgabentypen (Familie und Variante) statt Pooleinträge; unter Einträgen mit einem noch freien Typ gewinnt der am wenigsten genutzte. **Von Claude entschieden:** Reichen die übrigen Typen nicht, werden auf Stufe 3 mehr als ⌈n/2⌉ Aufgaben vernetzend (die Quote AF03 ist ein Mindestwert). Ersetzt QM-E4 für die Auswahl. | `src/missions/generation.ts` |
+| AM-E2 | E4: Gemieden werden die Rechnungen der letzten 30 gestellten Aufgaben, über Aufträge, Rätsel und Spezialmissionen hinweg, nicht im Spielstandscode. **Von Claude entschieden:** Es zählen nur gezeigte Aufgaben, nicht der Rest eines abgebrochenen Auftrags. | `src/missions/controller.ts` |
+| AM-E3 | E5: Bei kleinem Vorrat darf sich ein Typ wiederholen, mit anderen Zahlen und nicht direkt nacheinander. Reicht auch das nicht, kommt die am längsten zurückliegende Aufgabe. Kernaufgaben (QM-D1) sind fest und davon ausgenommen. | `src/missions/generation.ts` |
+
 ## Bewegung an Hindernissen (P1, Spieltest Wurzelburg, 30.12.2026)
 | ID | Entscheidung | Folge |
 |---|---|---|
