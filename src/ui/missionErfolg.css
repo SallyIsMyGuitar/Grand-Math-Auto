@@ -9,7 +9,7 @@
   background: linear-gradient(transparent, rgba(22, 20, 27, 0.66) 26%, rgba(22, 20, 27, 0.66) 74%, transparent);
   text-align: center;
   pointer-events: none;
-  animation: mission-erfolg-ende 0.6s ease-in 3.6s both;
+  animation: mission-erfolg-ende 0.6s ease-in var(--erfolg-ende, 3.6s) both;
 }
 .mission-erfolg[hidden] {
   display: none;
@@ -54,6 +54,32 @@
   font-size: clamp(20px, 3vw, 36px);
   animation: mission-erfolg-zeile 0.3s ease-out 0.6s both;
 }
+/* P2: Stern, Freischaltung und Rang; alle Zeilen stehen spätestens nach gut einer Sekunde. */
+.mission-erfolg-zeilen:not(:empty) {
+  margin-top: 14px;
+  animation: mission-erfolg-zeile 0.3s ease-out 0.8s both;
+}
+.mission-erfolg .mission-erfolg-zeile,
+.mission-erfolg .mission-erfolg-zusatz {
+  color: #fff;
+  font-size: clamp(17px, 1.9vw, 23px);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+  text-shadow:
+    -1px -1px 0 var(--kontur),
+    1px -1px 0 var(--kontur),
+    -1px 1px 0 var(--kontur),
+    1px 1px 0 var(--kontur),
+    0 2px 0 var(--kontur);
+}
+.mission-erfolg .mission-erfolg-zeile {
+  color: var(--taste-gelb);
+}
+.mission-erfolg .mission-erfolg-zusatz {
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 400;
+}
 .mission-erfolg-ansage {
   width: 1px;
   height: 1px;
@@ -89,7 +115,8 @@
 @media (prefers-reduced-motion: reduce) {
   .mission-erfolg-kopf,
   .mission-erfolg .mission-erfolg-titel,
-  .mission-erfolg .mission-erfolg-xp {
+  .mission-erfolg .mission-erfolg-xp,
+  .mission-erfolg-zeilen:not(:empty) {
     animation: none;
   }
 }

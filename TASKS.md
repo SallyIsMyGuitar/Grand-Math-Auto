@@ -2,13 +2,15 @@
 
 Schlanke Liste dessen, was am tatsächlichen Stand des Spiels noch fehlt oder geprüft werden muss. Neue Arbeit entsteht aus Aufträgen des Game Directors; erledigte Punkte werden gestrichen, die Herleitung steht in `DECISIONS.md` und `CHANGELOG.md`.
 
-Stand: 28.12.2026
+Stand: 30.12.2026
 
 ## Prüfen und abnehmen
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Progression einzelner Aufträge (QM-1) | Entscheiden, ob einseitige Stufen (zum Beispiel Achsenburg Bruchmann, Komma, Zins, Pfeil, Zufall auf Stufe 3) weitere Aufgabenfamilien bekommen | `docs/pruefung/QUALITAETSBERICHT_2026-12-28.md` 9 |
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
+| Vorbeigleiten an Hindernissen (P1) | Auf dem iPad mit dem Joystick prüfen: Poller, Bänke, Marktstände, Zelte, Tische in Räumen, Türen | `DECISIONS.md` P1 |
+| Einstieg und Führung (P2) | Auf dem iPad ansehen (Texte abgenommen, P2-F1): Begrüßungsfenster, violette Zielmarke, „Mission geschafft!“ mit Stern | `docs/pruefung/PRUEFVORLAGE_EINSTIEG.md`, `DECISIONS.md` P2 |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `docs/mathe/CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
@@ -25,6 +27,7 @@ Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_
 | Punkt | Worum es geht | Verweis |
 |---|---|---|
 | Befunde des Codex-Reviews | Unabhängiger Abschlussreview vom 22.12.2026 (Stand `d0a83bf`) liegt vor: für den regulären Schuleinsatz noch nicht geeignet. Alle Befunde sind bearbeitet (T01, D01 bis D03: CR-1 bis CR-4; M01 bis M05: CR-M1 bis CR-M3, fachlich abgenommen mit CR-F1; S01, S02, B01, B02: `CHANGELOG.md`). Nachgeprüft durch eine zweite Claude-Sitzung (ST-6); eine Nachprüfung durch Codex oder eine andere unabhängige Stelle steht aus | `DECISIONS.md`, MB-A1 |
+| Aufgabengedächtnis beim Weltwechsel (AM-1) | Beim Betreten einer anderen Welt beginnt das Gedächtnis der letzten 30 Aufgaben neu, weil der `MissionController` neu entsteht. Bei Bedarf in `app.ts` über Welten hinweg weitergeben | `DECISIONS.md` AM-E2 |
 
 ## Welt und Gestaltung
 | Punkt | Worum es geht | Verweis |

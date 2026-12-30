@@ -12,7 +12,14 @@ const MARKE_DEPTH = 11;
 export const ABZEICHEN_HOEHE = PFEIL_OBERKANTE + 13;
 const GOLD = 0xffc93c;
 const GOLD_DUNKEL = 0x8a5a00;
-const ZIEL = 0xff8a1f;
+/**
+ * P2 (E2): Zielmarke als violette Stecknadel mit weißem Kopfpunkt. Gelbe Pfeile gehören den Lehrkräften, der orange Pfeil dem Navi.
+ * Ihre Spitze steht über dem Ziel; über einer Lehrkraft sitzt sie höher, damit sie deren Pfeil nicht verdeckt.
+ */
+const ZIEL = 0x9b3fd1;
+const ZIEL_DUNKEL = 0x3b1457;
+export const NADEL_HOEHE = 18;
+export const NADEL_LEHRKRAFT_HOEHE = PFEIL_OBERKANTE + 4;
 
 /** Fünfzackiger Stern um (cx, cy). */
 function stern(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number): Phaser.Math.Vector2[] {
@@ -30,11 +37,13 @@ function stern(g: Phaser.GameObjects.Graphics, cx: number, cy: number, r: number
 export class SpezialMarken {
   private readonly abzeichen: Phaser.GameObjects.Graphics;
   private readonly ziel: Phaser.GameObjects.Graphics;
+  private readonly nadel: Phaser.GameObjects.Graphics;
   private schluessel = '';
 
   constructor(scene: Phaser.Scene, private readonly lehrkraefte: readonly { readonly id: string; readonly x: number; readonly y: number }[]) {
     this.abzeichen = scene.add.graphics().setDepth(MARKE_DEPTH);
     this.ziel = scene.add.graphics().setDepth(MARKE_DEPTH - 8);
+    this.nadel = scene.add.graphics().setDepth(MARKE_DEPTH);
   }
 
   /**
@@ -66,18 +75,24 @@ export class SpezialMarken {
 
     const z = this.ziel;
     z.clear();
+    const n = this.nadel;
+    n.clear();
     for (const zielpunkt of zielpunkte) {
       const r = 14 + puls;
       z.lineStyle(3, ZIEL, 1 - puls / 10).strokeEllipse(zielpunkt.x, zielpunkt.y + 6, r * 2, r);
-      z.fillStyle(ZIEL, 1);
-      const ay = zielpunkt.y - 34 + hub;
-      z.fillTriangle(zielpunkt.x - 7, ay, zielpunkt.x + 7, ay, zielpunkt.x, ay + 9);
-      z.fillRect(zielpunkt.x - 3, ay - 8, 6, 8);
+      const beiLehrkraft = this.lehrkraefte.some((l) => l.x === zielpunkt.x && l.y === zielpunkt.y);
+      const x = zielpunkt.x;
+      const spitze = zielpunkt.y - (beiLehrkraft ? NADEL_LEHRKRAFT_HOEHE : NADEL_HOEHE) + hub;
+      const kopf = spitze - 19;
+      n.fillStyle(ZIEL_DUNKEL, 1).fillCircle(x, kopf, 11).fillTriangle(x - 10, kopf + 5, x + 10, kopf + 5, x, spitze + 2);
+      n.fillStyle(ZIEL, 1).fillCircle(x, kopf, 9).fillTriangle(x - 8, kopf + 4, x + 8, kopf + 4, x, spitze - 1);
+      n.fillStyle(0xffffff, 1).fillCircle(x, kopf, 4);
     }
   }
 
   destroy(): void {
     this.abzeichen.destroy();
     this.ziel.destroy();
+    this.nadel.destroy();
   }
 }

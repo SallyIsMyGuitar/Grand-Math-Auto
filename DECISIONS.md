@@ -854,3 +854,29 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | KW-4-1 | Technische Festlegung: Eine falsche Auswahl erhält nur dann eine Diagnose, wenn sie genau dem Ergebnis eines typischen Fehlers entspricht. Führen zwei verschiedene Fehler zum selben Wert (−x² mit negativem x), bleibt der allgemeine Denkanstoß (QM-E6 gilt weiter). | `FEHLWAHLEN` in `rueckmeldung.ts` |
 | KW-4-2 | Technische Festlegung: Nach der Musterlösung bleibt die eigene falsche Wahl erkennbar, aber deutlich anders als die richtige Antwort. | `overlay.ts`, `overlay.css` |
 | KW-4-3 | Entscheidungskarte vom 30.12.2026 „Dürfen andere Abbildungen verkleinert werden, damit sie ganz sichtbar sind?“: **„Ja, Schrift mindestens 14 px“** (Empfehlung). **Ändert BA-8.** Die Grenze gilt auch für tiefgestellte Zeichen und Achsenzahlen. Reicht das nicht, bleibt „Mehr anzeigen“. Die Größe ändert sich nicht mehr, sobald eine Rückmeldung oder Hilfe erscheint. | `abbildungEinpassen` in `overlay.ts`, `figure.ts` |
+
+## Aufgabenmischung (AM, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| AM-A1 | Game Director am 30.12.2026, 09:30 UTC: „go“ zur Skizze „Korrekturen aus dem Spieltest Wurzelburg“ mit den Empfehlungen E1 bis E7. Für Paket P3 gelten E4 (AM-E2) und E5 (AM-E3). | `CHANGELOG.md` AM-1 |
+| AM-E1 | Ausgeglichen werden Aufgabentypen (Familie und Variante) statt Pooleinträge; unter Einträgen mit einem noch freien Typ gewinnt der am wenigsten genutzte. **Von Claude entschieden:** Reichen die übrigen Typen nicht, werden auf Stufe 3 mehr als ⌈n/2⌉ Aufgaben vernetzend (die Quote AF03 ist ein Mindestwert). Ersetzt QM-E4 für die Auswahl. | `src/missions/generation.ts` |
+| AM-E2 | E4: Gemieden werden die Rechnungen der letzten 30 gestellten Aufgaben, über Aufträge, Rätsel und Spezialmissionen hinweg, nicht im Spielstandscode. **Von Claude entschieden:** Es zählen nur gezeigte Aufgaben, nicht der Rest eines abgebrochenen Auftrags. | `src/missions/controller.ts` |
+| AM-E3 | E5: Bei kleinem Vorrat darf sich ein Typ wiederholen, mit anderen Zahlen und nicht direkt nacheinander. Reicht auch das nicht, kommt die am längsten zurückliegende Aufgabe. Kernaufgaben (QM-D1) sind fest und davon ausgenommen. | `src/missions/generation.ts` |
+
+## Bewegung an Hindernissen (P1, Spieltest Wurzelburg, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| P1-A1 | Auftrag des Game Directors vom 30.12.2026 (Korrekturen aus dem Spieltest Wurzelburg), Go zur Skizze am selben Tag: Die Figur gleitet bei Versatz ab 35 % der Trefferbreite an freistehenden kleinen Hindernissen vorbei, genau frontal darf sie stehen bleiben, nie durch Hindernisse oder Wände, Türen öffnen weiter beim Draufgehen. Alle vier Welten, draußen und in Räumen, Tastatur und Joystick gleich. | `seitlichAusweichen` in `src/world/collision.ts`, `src/entities/player.ts`, `tests/unit/bewegung.test.ts` |
+| P1-E1 | **Von Claude entschieden:** „Klein“ heißt höchstens 80 px (etwa 4 m) quer zur Laufrichtung. Breitere Einrichtung (lange Theken, Regale), Container ab 84 px, Hauswände und die meisten Zäune halten die Figur wie bisher auf, damit sie dort nicht ungewollt weit zur Seite läuft. | `KLEIN_BREITE` |
+| P1-E2 | **Von Claude entschieden:** Als frontal gilt ein Versatz unter 15 % der halben Trefferbreite. Ist eine Seite versperrt (Tisch an der Wand), weicht die Figur zur freien Seite aus, wenn höchstens 30 px fehlen, dann auch bei frontalem Auftreffen. Lenkt der Joystick deutlich zu einer Seite, gilt diese. | `FRONTAL_ANTEIL`, `EINSEITIG_MAX`, `SEITE_GEWOLLT` |
+
+## Einstieg und Führung (P2, Spieltest Wurzelburg, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| P2-A1 | Auftrag des Game Directors vom 30.12.2026 (Korrekturen aus dem Spieltest Wurzelburg), Go zur Skizze am selben Tag (dort E1 bis E3): Begrüßung mit erstem Ziel in den Welten 2 bis 4, höchstens zwei Sätze, überspringbar, nur bei leerem Fortschritt der Welt, Zahlenheim behält Mia. Aufträge nennen das Gebäude, die Zielmarke hat eigene Form und Farbe. Stern, Freischaltung und Rang stehen direkt in „Mission geschafft!“ (erweitert EA-1). E wirkt erst etwa 0,5 s nach dem Öffnen eines Gesprächs. | `src/tutorial/willkommen.ts`, `src/ui/hud.ts`, `src/missions/spezial.ts`, `src/scenes/spezialMarke.ts` |
+| P2-E1 | **Von Claude entschieden:** Die Begrüßung ist ein Fenster ohne Figur. Erstes Ziel ist die nächste Lehrkraft am Startpunkt. Es steht in der Auftragsleiste und als Marke auf Minimap und Karte; ein Navi-Pfeil kommt nicht dazu, weil N28 ihn außerhalb von Spezialmission und Einführung ausschließt. | `willkommen.ts`, `hud.ts` |
+| P2-E2 | **Von Claude entschieden:** Das Spiel hängt „Ort: …“ an, wenn der Auftragstext das Gebäude nicht nennt. Die Auftragsdaten bleiben dadurch unverändert, und neue Missionen sind automatisch abgedeckt. | `mitGebaeude` |
+| P2-E3 | **Von Claude entschieden:** Zielmarke als violette Stecknadel mit violettem Ring; Gelb und Weiß bleiben den Lehrkräften. Der Navi-Pfeil an der Figur bleibt orange. | `spezialMarke.ts` |
+| P2-E4 | **Von Claude entschieden:** Die Schutzzeit gilt für L, E, Enter und Leertaste. Esc und Tippen auf die Schaltfläche wirken sofort. | `GESPRAECH_SCHUTZ_MS` |
+| P2-E5 | **Von Claude entschieden:** Mit zusätzlichen Zeilen bleibt „Mission geschafft!“ länger stehen, höchstens 8 s. Bricht ein Fenster die Anzeige früh ab, kommen die Zeilen als Einblendung nach. Ränge aus Entdeckungen, freigeschaltete Belohnungsspiele und Kleidung bleiben Einblendungen. | `missionErfolg.ts`, `einblendungen.ts` |
+| P2-F1 | Game Director am 30.12.2026, 11:02 UTC: „Abnehmen und mergen“ auf der Entscheidungskarte zu PR #234. Abgenommen sind damit die drei Begrüßungen und die um den Ort ergänzten Auftragstexte; der Merge ist bei grünem `CI-Ergebnis` freigegeben, eine Veröffentlichung nicht. Der Blick auf dem iPad steht aus. | `docs/pruefung/PRUEFVORLAGE_EINSTIEG.md`, `TASKS.md` |

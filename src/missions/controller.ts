@@ -4,7 +4,7 @@
 
 import type { MathTask } from '../math/types';
 import { DEFAULT_MISSION_SIZE, isMissionSize, missionDefinition, missionRecipes } from './definitions';
-import { generateMissionTasks, MissionGenerationError } from './generation';
+import { GEDAECHTNIS_AUFGABEN, generateMissionTasks, MissionGenerationError } from './generation';
 import { evaluateMission, type MissionEvaluation } from './evaluation';
 import { acceptMission, IDLE } from './state';
 import type { ActiveMission, MissionDefinition, MissionId, MissionRecipe, MissionSize, MissionState } from './types';
@@ -63,8 +63,8 @@ export type AcceptResult =
 
 export interface MissionControllerDeps {
   readonly createSeed?: () => string;
-  /** Nur für Tests austauschbar (Fehlerfälle). */
-  readonly generate?: (definition: MissionDefinition, seed: string) => MathTask[];
+  /** Nur für Tests austauschbar (Fehlerfälle). `zuletzt`: zuletzt gestellte Aufgaben, älteste zuerst (AM-E2). */
+  readonly generate?: (definition: MissionDefinition, seed: string, zuletzt: readonly MathTask[]) => MathTask[];
   /** Rezeptkatalog; Vorgabe ist der produktive Katalog. Der E2E-Build ergänzt die Diedorf-Testmissionen. */
   readonly recipes?: readonly MissionRecipe[];
 }
@@ -76,14 +76,19 @@ export class MissionController {
   private readonly completedListeners = new Set<(event: MissionCompletedEvent) => void>();
   /** Anbieter der laufenden Mission (für das Abschlussereignis). */
   private activeProviderId: string | null = null;
+  /**
+   * AM-E2: die zuletzt gestellten Aufgaben dieser Sitzung über Aufträge, Rätsel und Spezialmissionen hinweg, älteste zuerst.
+   * Nur im Arbeitsspeicher, nicht im Spielstandscode.
+   */
+  private zuletzt: readonly MathTask[] = [];
   private readonly createSeed: () => string;
-  private readonly generate: (definition: MissionDefinition, seed: string) => MathTask[];
+  private readonly generate: (definition: MissionDefinition, seed: string, zuletzt: readonly MathTask[]) => MathTask[];
   private readonly recipes: readonly MissionRecipe[];
 
   constructor(deps: MissionControllerDeps = {}) {
     this.recipes = deps.recipes ?? missionRecipes;
     this.createSeed = deps.createSeed ?? createMissionSeed;
-    this.generate = deps.generate ?? ((d, s) => generateMissionTasks(d, s));
+    this.generate = deps.generate ?? ((d, s, zuletzt) => generateMissionTasks(d, s, undefined, zuletzt));
   }
 
   /** Maßgeblicher Missionszustand (einzige Wahrheitsquelle). */
@@ -165,7 +170,7 @@ export class MissionController {
     try {
       // Seed-Erzeugung gehört zum Fehlerpfad: eine ausfallende Zufallsquelle darf keinen unbehandelten Fehler auslösen.
       seed = this.createSeed();
-      next = acceptMission(this.current, definition, this.generate(definition, seed));
+      next = acceptMission(this.current, definition, this.generate(definition, seed, this.zuletzt));
     } catch (error) {
       const detail = error instanceof MissionGenerationError ? `${error.reason}: ${error.message}` : error instanceof Error ? error.message : String(error);
       return { ok: false, reason: 'generation_failed', message: MISSION_START_FAILED_MESSAGE, detail };
@@ -174,6 +179,7 @@ export class MissionController {
       return { ok: false, reason: 'generation_failed', message: MISSION_START_FAILED_MESSAGE, detail: 'acceptMission lieferte keinen aktiven Zustand' };
     }
     this.current = next;
+    this.merken(next);
     this.activeProviderId = providerId;
     const event: MissionAcceptedEvent = { providerId, definition, seed, mission: next.mission };
     for (const listener of [...this.listeners]) listener(event);
@@ -191,11 +197,19 @@ export class MissionController {
     }
     const completedNow = this.current.status === 'active' && next.status === 'completed';
     this.current = next;
+    this.merken(next);
     for (const listener of [...this.changedListeners]) listener(next);
     if (completedNow && next.status === 'completed') {
       const event: MissionCompletedEvent = { providerId: this.activeProviderId ?? '', mission: next.mission, evaluation: evaluateMission(next.mission) };
       for (const listener of [...this.completedListeners]) listener(event);
     }
     if (next.status === 'idle') this.activeProviderId = null;
+  }
+
+  /** AM-E2: Merkt sich die sichtbare Aufgabe. Nicht gezeigte Aufgaben eines abgebrochenen Auftrags zählen nicht. */
+  private merken(state: MissionState): void {
+    if (state.status !== 'active') return;
+    const task = state.mission.tasks[state.mission.currentIndex]!.task;
+    if (this.zuletzt.at(-1) !== task) this.zuletzt = [...this.zuletzt, task].slice(-GEDAECHTNIS_AUFGABEN);
   }
 }

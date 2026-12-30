@@ -166,6 +166,60 @@ export function circleOverlapsAny(x: number, y: number, r: number, colliders: Co
   return candidateRects(colliders, x - r, y - r, x + r, y + r).some((rect) => pushCircleOutOfRect(x, y, r, rect) !== null);
 }
 
+/** P1: Bis zu dieser Breite quer zur Laufrichtung gilt ein Hindernis als klein (80 px ≈ 4 m); Hauswände und Zäune sind breiter. */
+export const KLEIN_BREITE = 80;
+/** So nah an der Mitte (Anteil der halben Trefferbreite) gilt das Auftreffen als frontal: Die Figur bleibt stehen. */
+export const FRONTAL_ANTEIL = 0.15;
+/** Ist eine Seite versperrt (etwa ein Tisch an der Wand), weicht die Figur zur freien Seite höchstens so weit aus (px). */
+const EINSEITIG_MAX = 30;
+/** Seitlicher Anteil der Steuerung, ab dem die Figur ohnehin von selbst entlanggleitet. */
+const GLEITET_SELBST = 0.35;
+/** Seitlicher Anteil, ab dem die Steuerung die Seite vorgibt statt des kürzeren Wegs. */
+const SEITE_GEWOLLT = 0.15;
+const TAST_SCHRITT = 2;
+/** Spiel beim Abtasten, damit bloße Berührung (Rundung) nicht als Überlappung zählt. */
+const TAST_SPIEL = 0.01;
+
+/**
+ * P1: Seitlicher Schritt an einem kleinen Hindernis vorbei. (x, y) ist die bereits aufgelöste Position, (dirX, dirY) die
+ * normierte Laufrichtung, `weg` der in diesem Schritt noch übrige Weg. Die Figur rückt quer zur Hauptachse der Steuerung zur
+ * näheren freien Seite, nie durch ein Hindernis. Null, wenn nichts Kleines im Weg ist, frontal oder ohne freie Seite.
+ */
+export function seitlichAusweichen(x: number, y: number, r: number, dirX: number, dirY: number, weg: number, colliders: Colliders): Vec2 | null {
+  const waagerecht = Math.abs(dirX) >= Math.abs(dirY);
+  const quer = waagerecht ? dirY : dirX;
+  if (weg <= 0 || Math.abs(quer) >= GLEITET_SELBST) return null;
+  const vor = Math.sign(waagerecht ? dirX : dirY);
+  /** Punkt `s` px zur Seite und `v` px voraus. */
+  const punkt = (s: number, v: number): Vec2 => (waagerecht ? { x: x + v * vor, y: y + s } : { x: x + s, y: y + v * vor });
+  const frei = (p: Vec2): boolean => !circleOverlapsAny(p.x, p.y, r - TAST_SPIEL, colliders);
+
+  const davor = punkt(0, 1);
+  const imWeg = candidateRects(colliders, davor.x - r, davor.y - r, davor.x + r, davor.y + r)
+    .filter((rect) => pushCircleOutOfRect(davor.x, davor.y, r - TAST_SPIEL, rect) !== null);
+  if (imWeg.length === 0 || imWeg.some((rect) => (waagerecht ? rect.h : rect.w) > KLEIN_BREITE)) return null;
+
+  /** Weg zur Seite, bis es geradeaus weitergeht; Infinity, wenn dort etwas steht oder das Hindernis zu breit ist. */
+  const abstand = (seite: 1 | -1): number => {
+    for (let s = TAST_SCHRITT; s <= KLEIN_BREITE + 2 * r; s += TAST_SCHRITT) {
+      if (!frei(punkt(seite * s, 0))) return Infinity;
+      if (frei(punkt(seite * s, r))) return s;
+    }
+    return Infinity;
+  };
+  const plus = abstand(1);
+  const minus = abstand(-1);
+  const beide = plus + minus;
+  let seite: 1 | -1 = plus <= minus ? 1 : -1;
+  if (beide < Infinity) {
+    if (Math.abs(quer) >= SEITE_GEWOLLT) seite = quer > 0 ? 1 : -1;
+    else if (Math.abs(plus - minus) < FRONTAL_ANTEIL * beide) return null;
+  } else if (Math.min(plus, minus) > EINSEITIG_MAX) return null;
+
+  const ziel = punkt(seite * Math.min(weg, seite === 1 ? plus : minus), 0);
+  return frei(ziel) ? ziel : null;
+}
+
 /** Vier Begrenzungsrechtecke um die Karte (liegen außen an der Karte, Innenkante = Kartenrand). */
 export function borderRects(width: number, height: number, thickness: number): Rect[] {
   return [

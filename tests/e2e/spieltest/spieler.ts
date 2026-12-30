@@ -253,7 +253,14 @@ export class Spieler {
       await expect.poll(() => this.laeuft(welt), { timeout: 90_000, message: `${welt} startet nach der Figurenauswahl` }).toBe(true);
     }
     await expect(this.t('world-label')).toContainText(WELT_NAMEN[welt]);
-    await this.schritte(5);
+    // P2: In den Welten 2 bis 4 erscheint kurz nach dem Start die Begrüßung und hält die Welt an.
+    const ab = (await this.lage()).schritte;
+    await expect.poll(async () => (await this.t('willkommen').isVisible()) || (await this.lage()).schritte >= ab + 60, { timeout: 30_000, intervals: [30], message: 'Simulation läuft' }).toBe(true);
+    if (await this.t('willkommen').isVisible()) {
+      await this.bild('willkommen');
+      await this.t('willkommen-los').click();
+      await expect(this.t('willkommen')).toBeHidden();
+    }
     if (await this.t('tutorial-ueberspringen').isVisible()) {
       await this.bild('einfuehrung');
       await this.t('tutorial-ueberspringen').click();
