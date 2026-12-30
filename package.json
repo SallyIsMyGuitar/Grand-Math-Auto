@@ -24,7 +24,7 @@
     "test:spieltest": "playwright test --config tests/e2e/spieltest/playwright.config.ts --trace off"
   },
   "dependencies": {
-    "katex": "0.19.1",
+    "katex": "0.19.4",
     "phaser": "3.90.0"
   },
   "devDependencies": {

@@ -707,6 +707,13 @@
   cursor: pointer;
 }
 
+/* Unsichtbare Teile von Hochzahlen und Brüchen ragen über die Schaltfläche hinaus; Klicks nimmt nur die Schaltfläche selbst an (KW-5). */
+.gma-ov-choice > *,
+.gma-ov-gapcard > *,
+.gma-ov-gap > * {
+  pointer-events: none;
+}
+
 .gma-ov-choice.selected {
   background: #e8f0fe;
   border-color: var(--ov-focus);

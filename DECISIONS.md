@@ -856,6 +856,11 @@ Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.
 | KW-4-3 | Entscheidungskarte vom 30.12.2026 „Dürfen andere Abbildungen verkleinert werden, damit sie ganz sichtbar sind?“: **„Ja, Schrift mindestens 14 px“** (Empfehlung). **Ändert BA-8.** Die Grenze gilt auch für tiefgestellte Zeichen und Achsenzahlen. Reicht das nicht, bleibt „Mehr anzeigen“. Die Größe ändert sich nicht mehr, sobald eine Rückmeldung oder Hilfe erscheint. | `abbildungEinpassen` in `overlay.ts`, `figure.ts` |
 | KW-4-F1 | Game Director am 30.12.2026, 14:02 UTC: „Beides Merge-Go“ zu PR #231 und PR #235. Das gibt den Merge bei grünem `CI-Ergebnis` frei, keine Veröffentlichung. Die Abnahme der Texte und Skizzen ist darin nicht genannt und bleibt offen. | `TASKS.md` |
 
+## Klicks bei Antworten mit Formeln (KW-5, 30.12.2026)
+| ID | Entscheidung | Folge |
+|---|---|---|
+| KW-5-A1 | Game Director am 30.12.2026, 15:03 UTC, Entscheidungskarte „Soll ich den neuen Klickfehler bei Antworten mit Hochzahlen beheben?“: „Ja, als eigenen Draft-PR“. Klicks nimmt nur die Schaltfläche selbst an, nicht die Teile ihrer Formel. Aufgaben und Texte sind unverändert. | `overlay.css`, `tests/e2e/overlay/antwort-treffer.spec.ts` |
+
 ## Aufgabenmischung (AM, 30.12.2026)
 | ID | Entscheidung | Folge |
 |---|---|---|
