@@ -11,6 +11,7 @@ Stand: 30.12.2026
 | Geräteprofil erfassen | Gerät, iPadOS- und Safari-Version des iPad-Tests vom 24.12.2026 (IP-F1) nachtragen | `TESTING.md` |
 | Vorbeigleiten an Hindernissen (P1) | Auf dem iPad mit dem Joystick prüfen: Poller, Bänke, Marktstände, Zelte, Tische in Räumen, Türen | `DECISIONS.md` P1 |
 | Einstieg und Führung (P2) | Auf dem iPad ansehen (Texte abgenommen, P2-F1): Begrüßungsfenster, violette Zielmarke, „Mission geschafft!“ mit Stern | `docs/pruefung/PRUEFVORLAGE_EINSTIEG.md`, `DECISIONS.md` P2 |
+| Rangaufstieg und Kartennamen (P5) | Auswahl der Gebäude ansehen; auf dem iPad prüfen: Namen auf der großen Karte lesbar, gelbes Schild beim neuen Rang | `DECISIONS.md` P5 |
 | Quellenabgleich O14 | Amtliche PDF-Sichtprüfung der Grundlegenden Inhalte 5 und 6 | `docs/mathe/CURRICULUM_SOURCES.md` |
 | Sternregel, XP und Freischaltgrenzen (SR-E1, SR-E2) | Praktische Erprobung mit Schülerinnen und Schülern; Beobachtungsbogen liegt vor (Kürzel statt Namen) | `GDD.md` 16, `docs/spiel/SPIELSYSTEM.md` |
 | Quelltext-Kommentare zu NG-F1 | Hinweise „vorläufig“ und „nicht freigegeben“ in `orteWelten.ts`, `orteTermstadt.ts`, `szenen/katalog*.ts`, `geschichten.ts` und `welten34/bau.ts` bei der nächsten Codeänderung anpassen (keine Wirkung im Spiel) | `DECISIONS.md` NG-F1 |
