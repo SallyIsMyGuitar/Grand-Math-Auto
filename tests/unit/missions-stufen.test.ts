@@ -7,6 +7,7 @@ import type { MathTask } from '../../src/math/types';
 import {
   checkTaskSequence,
   generateMissionTasks,
+  aufgabentyp,
   maxMissionSeedLength,
   minVernetzend,
   missionDefinition,
@@ -42,13 +43,13 @@ describe('Variantenfilter (E-01a)', () => {
     2,
   );
 
-  it('liefert nur Varianten aus dem Filter, ausgeglichen, ohne Dubletten (3/5/10, je 300 Seeds)', () => {
+  it('liefert nur Varianten aus dem Filter, nach Aufgabentyp ausgeglichen (AM-E1), ohne Dubletten (3/5/10, je 300 Seeds)', () => {
     for (const n of [3, 5, 10]) {
       for (let s = 0; s < 300; s++) {
         const tasks = generateMissionTasks(missionDefinition(r, n), `vf${s}`);
-        const a = tasks.filter((t) => t.variant === 'karte-mehrschrittig').length;
+        const je = ['karte-mehrschrittig', 'massstab-vergroesserung', 'vergroesserung'].map((v) => tasks.filter((t) => t.variant === v).length);
         expect(tasks.every((t) => ['karte-mehrschrittig', 'massstab-vergroesserung', 'vergroesserung'].includes(t.variant))).toBe(true);
-        expect(Math.abs(a - (n - a))).toBeLessThanOrEqual(1);
+        expect(Math.max(...je) - Math.min(...je)).toBeLessThanOrEqual(1);
       }
     }
   });
@@ -86,7 +87,7 @@ describe('Vernetzungsquote (E-01b)', () => {
     expect([3, 5, 10].map(minVernetzend)).toEqual([2, 3, 5]);
   });
 
-  it('genau ⌈n/2⌉ vernetzende Aufgaben, übrige ausgeglichen, gemischte Reihenfolge, deterministisch (je 1000 Seeds)', { timeout: 60_000 }, () => {
+  it('mindestens ⌈n/2⌉ vernetzende Aufgaben, mehr nur bei aufgebrauchten Typen (AM-E1), gemischte Reihenfolge, deterministisch (je 1000 Seeds)', { timeout: 60_000 }, () => {
     const positionen = new Set<number>();
     for (const n of [3, 5, 10]) {
       const def = missionDefinition(r, n);
@@ -94,8 +95,13 @@ describe('Vernetzungsquote (E-01b)', () => {
         const tasks = generateMissionTasks(def, `vq${s}`);
         expect(checkTaskSequence(def, tasks)).toEqual([]);
         const v = tasks.filter((t) => t.generatorId === 'M05-INT-03').length;
-        expect(v).toBe(minVernetzend(n));
-        const a = tasks.filter((t) => t.generatorId === 'M05-INT-01').length;
+        expect(v).toBeGreaterThanOrEqual(minVernetzend(n));
+        if (n < 10) expect(v).toBe(minVernetzend(n));
+        const uebrige = tasks.filter((t) => t.generatorId !== 'M05-INT-03');
+        // Über alle Einträge hinweg kommt kein Typ mehr als einmal häufiger vor als ein anderer.
+        const je = [...new Set(tasks.map(aufgabentyp))].map((typ) => tasks.filter((t) => aufgabentyp(t) === typ).length);
+        expect(Math.max(...je) - Math.min(...je)).toBeLessThanOrEqual(1);
+        const a = uebrige.filter((t) => t.generatorId === 'M05-INT-01').length;
         expect(Math.abs(a - (n - v - a))).toBeLessThanOrEqual(1);
         if (n === 5) positionen.add(tasks.findIndex((t) => t.generatorId === 'M05-INT-03'));
       }
