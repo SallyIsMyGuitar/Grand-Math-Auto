@@ -93,14 +93,42 @@ export const m09str01 = familie('M09-STR-01', 'RS-M9-LB2', 9, [
   },
 ]);
 
-/** V- oder X-Figur mit Zentrum Z; `k` ist das (vorzeichenbehaftete) Verhältnis der Strahlabschnitte. */
-export function strahlenfigur(k: number, a: number, b: number): GeoSkizzeFigure {
-  const w1 = (18 * Math.PI) / 180;
-  const w2 = (62 * Math.PI) / 180;
-  const A = [a * Math.cos(w1), a * Math.sin(w1)] as const;
-  const B = [b * Math.cos(w2), b * Math.sin(w2)] as const;
+/** Zeichenfläche der Strahlensatz-Skizzen in Einheiten des Renderers (40 px): so flach, dass sie bei 820 px Bildhöhe ganz sichtbar sind. */
+const STRAHL_BREITE = 8.3;
+const STRAHL_HOEHE = 3.1;
+type XY = readonly [number, number];
+/** Maßstäblich auf die Zeichenfläche gebracht (ein Faktor für alle Punkte). */
+function aufFlaeche(p: readonly XY[]): XY[] {
+  const [xs, ys] = [p.map((q) => q[0]), p.map((q) => q[1])];
+  const m = Math.min(STRAHL_BREITE / (Math.max(...xs) - Math.min(...xs)), STRAHL_HOEHE / (Math.max(...ys) - Math.min(...ys)));
+  return p.map(([x, y]) => [m * x + 0, m * y + 0]);
+}
+
+/**
+ * Maßstäbliche V- oder X-Figur mit Zentrum Z; `k` ist das (vorzeichenbehaftete) Verhältnis der Strahlabschnitte. Gegeben sind ZA und
+ * entweder ZB oder die Parallele AB; ihre Längen stimmen im Bild mit den Angaben überein. Frei bleiben ein Winkel und die Drehung: Genommen
+ * wird die Lage, in der die Punkte am weitesten auseinanderliegen.
+ */
+export function strahlenfigur(k: number, za: number, zweite: { readonly zb: number } | { readonly ab: number }): GeoSkizzeFigure {
+  const grad = Math.PI / 180;
+  let beste: readonly XY[] = [];
+  let guete = -1;
+  for (const winkel of [50, 60, 40, 70, 80, 90, 100, 110]) {
+    // Dreieck ZAB: Winkel bei Z (ZB gegeben) oder bei A (AB gegeben).
+    const zb = 'zb' in zweite ? zweite.zb : Math.sqrt(za * za + zweite.ab ** 2 - 2 * za * zweite.ab * Math.cos(winkel * grad));
+    const beiZ = 'zb' in zweite ? winkel * grad : Math.acos((za * za + zb * zb - zweite.ab ** 2) / (2 * za * zb));
+    for (const drehung of [0, 10, -10, 20, -20, 30, -30, -40, -50, -60]) {
+      const [w1, w2] = [drehung * grad, drehung * grad + beiZ];
+      const [A, B]: [XY, XY] = [[za * Math.cos(w1), za * Math.sin(w1)], [zb * Math.cos(w2), zb * Math.sin(w2)]];
+      const p = aufFlaeche([[0, 0], A, B, [k * A[0], k * A[1]], [k * B[0], k * B[1]]]);
+      const abstaende = p.flatMap((u, i) => p.slice(i + 1).map((v) => Math.hypot(u[0] - v[0], u[1] - v[1])));
+      // Ab etwa 40 px Abstand ist die Skizze gut lesbar; dann zählt nur noch die gewohnte Lage (Reihenfolge oben).
+      const g = Math.min(1, ...abstaende);
+      if (g > guete + 1e-6) [beste, guete] = [p, g];
+    }
+  }
   return skizze({
-    punkte: [punkt('Z', 0, 0), punkt('A', A[0], A[1]), punkt('B', B[0], B[1]), punkt('C', k * A[0], k * A[1]), punkt('D', k * B[0], k * B[1])],
+    punkte: ['Z', 'A', 'B', 'C', 'D'].map((name, i) => punkt(name, ...beste[i]!)),
     linien: [
       { von: k > 0 ? 'Z' : 'C', bis: k > 0 ? 'C' : 'A', art: 'strecke', name: null, stil: 'normal' },
       { von: k > 0 ? 'Z' : 'D', bis: k > 0 ? 'D' : 'B', art: 'strecke', name: null, stil: 'normal' },
@@ -109,10 +137,15 @@ export function strahlenfigur(k: number, a: number, b: number): GeoSkizzeFigure 
     ],
   });
 }
-/** Peilfigur zur Flussbreite: ZC senkrecht zu den parallelen Messstrecken, denn nur dann ist ZA die Breite. */
-function flussfigur(k: number): GeoSkizzeFigure {
+/** Maßstäbliche Peilfigur zur Flussbreite: ZC senkrecht zu den parallelen Messstrecken, denn nur dann ist ZA die Breite. */
+function flussfigur(k: number, za: number, ab: number): GeoSkizzeFigure {
+  const flach: XY[] = [[0, 0], [za, 0], [za, ab], [k * za, 0], [k * za, k * ab]];
+  // Lange Messstrecken liegen waagrecht (Vierteldrehung), damit A und C weit genug auseinanderliegen.
+  const [quer, hoch] = [aufFlaeche(flach), aufFlaeche(flach.map(([x, y]) => [y, -x]))];
+  const abstand = (q: readonly XY[]): number => Math.min(Math.hypot(q[1]![0] - q[2]![0], q[1]![1] - q[2]![1]), Math.hypot(q[1]![0] - q[3]![0], q[1]![1] - q[3]![1]));
+  const p = abstand(hoch) > abstand(quer) ? hoch : quer;
   return skizze({
-    punkte: [punkt('Z', 0, 0), punkt('A', 4, 0), punkt('B', 4, 3), punkt('C', 4 * k, 0), punkt('D', 4 * k, 3 * k)],
+    punkte: ['Z', 'A', 'B', 'C', 'D'].map((name, i) => punkt(name, ...p[i]!)),
     linien: [
       { von: 'Z', bis: 'C', art: 'strecke', name: null, stil: 'normal' },
       { von: 'Z', bis: 'D', art: 'strecke', name: null, stil: 'normal' },
@@ -137,7 +170,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         params: { n, d, a, b },
         text: `${PAR} Berechne die Länge der Strecke ZD in Zentimetern.`,
         formel: `${btr('ZA')} = ${cm(a)}, \\quad ${btr('ZC')} = ${cm((a * n) / d)}, \\quad ${btr('ZB')} = ${cm(b)}`,
-        figur: strahlenfigur(n / d, 4, 4),
+        figur: strahlenfigur(n / d, a, { zb: b }),
         antwort: zahl((b * n) / d),
         tipps: ['Vergleiche die Abschnitte auf den beiden Strahlen.', ['Erster Strahlensatz:', `\\frac{${btr('ZD')}}{${btr('ZB')}} = \\frac{${btr('ZC')}}{${btr('ZA')}}`]],
         loesung: [['Verhältnis:', `${gekuerzt((a * n) / d, a)}`], ['Strecke ZD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
@@ -150,7 +183,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         params: { n, d, a, b },
         text: `${PAR} Die Strecken AC und BD schneiden sich in Z. Berechne die Länge der Strecke CD in Zentimetern.`,
         formel: `${btr('ZA')} = ${cm(a)}, \\quad ${btr('ZC')} = ${cm((a * n) / d)}, \\quad ${btr('AB')} = ${cm(b)}`,
-        figur: strahlenfigur(-n / d, 4, 4),
+        figur: strahlenfigur(-n / d, a, { ab: b }),
         antwort: zahl((b * n) / d),
         tipps: ['Hier brauchst du den Strahlensatz mit den parallelen Strecken.', ['Zweiter Strahlensatz:', `\\frac{${btr('CD')}}{${btr('AB')}} = \\frac{${btr('ZC')}}{${btr('ZA')}}`]],
         loesung: [['Verhältnis:', `${gekuerzt((a * n) / d, a)}`], ['Strecke CD:', `${bruchTex(n, d)} \\cdot ${cm(b)} = ${cm((b * n) / d)}`]],
@@ -165,7 +198,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         params: { n, d, a, b },
         text: `${PAR} Berechne die Länge der Strecke AB in Zentimetern.`,
         formel: `${btr('ZA')} = ${cm(a)}, \\quad ${btr('ZC')} = ${cm((a * n) / d)}, \\quad ${btr('CD')} = ${cm((b * n) / d)}`,
-        figur: strahlenfigur(n / d, 4, 4),
+        figur: strahlenfigur(n / d, a, { ab: b }),
         antwort: zahl(b),
         tipps: ['Stelle eine Verhältnisgleichung mit der gesuchten Strecke im Zähler auf.', ['Zweiter Strahlensatz:', `\\frac{${btr('AB')}}{${btr('CD')}} = \\frac{${btr('ZA')}}{${btr('ZC')}}`]],
         loesung: [['Verhältnis:', `${gekuerzt(a, (a * n) / d)}`], ['Strecke AB:', `${bruchTex(d, n)} \\cdot ${cm((b * n) / d)} = ${cm(b)}`]],
@@ -179,7 +212,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
         params: { n, d, a, b },
         text: `${PAR} Berechne die Länge der Strecke BD in Zentimetern.`,
         formel: `${btr('ZA')} = ${cm(a)}, \\quad ${btr('AC')} = ${cm((a * (n - d)) / d)}, \\quad ${btr('ZB')} = ${cm(b)}`,
-        figur: strahlenfigur(n / d, 4, 4),
+        figur: strahlenfigur(n / d, a, { zb: b }),
         antwort: zahl(e),
         tipps: ['AC und BD sind die Abschnitte zwischen den Parallelen.', ['Auch für diese Abschnitte gilt:', `\\frac{${btr('BD')}}{${btr('ZB')}} = \\frac{${btr('AC')}}{${btr('ZA')}}`]],
         loesung: [['Verhältnis:', `${gekuerzt((a * (n - d)) / d, a)}`], ['Strecke BD:', `${bruchTex(n - d, d)} \\cdot ${cm(b)} = ${cm(e)}`]],
@@ -210,7 +243,7 @@ export const m09str02 = familie('M09-STR-02', 'RS-M9-LB2', 9, [
       return {
         params: { n, d, q, u },
         text: `Zur Vermessung eines Flusses wird vom Baum Z am anderen Ufer aus gepeilt. Die Peillinie ZC verläuft senkrecht zum Ufer. Am eigenen Ufer liegt die Messstrecke AB mit ${p} m, ${e} m weiter landeinwärts die parallele Messstrecke CD mit ${n * u} m. Wie breit ist der Fluss (Strecke ZA)? Gib die Breite in Metern an.`,
-        figur: flussfigur(n / d),
+        figur: flussfigur(n / d, x, p),
         antwort: zahl(x),
         tipps: ['Nenne die Flussbreite x. Vom Baum bis C sind es dann x und die Strecke landeinwärts zusammen.', ['Zweiter Strahlensatz:', `\\frac{x + ${e}}{x} = \\frac{${n * u}}{${p}}`]],
         loesung: [['Über Kreuz multiplizieren:', `${p} \\cdot (x + ${e}) = ${n * u}x`], ['Ordnen:', `${p * e} = ${n * u - p}x`], ['Lösung:', `x = ${x}`], `Der Fluss ist ${x} m breit.`],

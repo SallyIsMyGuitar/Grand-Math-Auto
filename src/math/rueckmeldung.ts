@@ -45,6 +45,10 @@ export const DIAGNOSE = {
   zweiteAenderung: 'Die zweite Änderung bezieht sich auf den schon veränderten Preis.',
   laengeOderQuadrat: 'Hast du schon die Länge oder erst ihr Quadrat berechnet?',
   grundmenge: 'Gehört deine Zahl zur Grundmenge?',
+  minusVorQuadrat: 'Quadriere zuerst nur die Zahl für x: Gehört das Minuszeichen davor mit zum Quadrat?',
+  negativeQuadrieren: 'Setze negative Zahlen in Klammern ein: Welches Vorzeichen hat dann ihr Quadrat?',
+  potenzPotenzieren: 'Eine Potenz wird potenziert: Addierst oder multiplizierst du dann die Exponenten?',
+  gaesteOderLeute: 'Gesucht sind alle Leute im Haus. Hast du auch die mitgezählt, die dort arbeiten?',
 } as const;
 
 const ganz = (n: number): Rational => makeRational(n, 1);
@@ -166,6 +170,51 @@ const FEHLWERTE: Readonly<Record<string, Fehlwerte>> = {
   'M09-KRE-01:umfang-mit-pi': (p) => (p['dm'] === true ? [] : [[mul(wert(p, 'q'), wert(p, 'q')), DIAGNOSE.umfang]]),
   'M09-KRE-01:flaeche-mit-pi': (p) => [[mul(wert(p, 'q'), ganz(2)), DIAGNOSE.flaeche]],
   ...je(LAENGEN, QUADRAT),
+  // y = ax² + t: Bei a < 0 und x > 0 wurde das Minus mitquadriert, bei a > 0 und x < 0 das Quadrat negativ gerechnet. Sind beide
+  // negativ, führen beide Fehler zum selben Wert: keine Diagnose.
+  'M08-FKT-01:funktionswert': (p) => {
+    const [a, t, x] = zahlen(p, 'a', 't', 'x') as [number, number, number];
+    const w = ganz(-a * x * x + t);
+    return [...(a < 0 ? [[w, DIAGNOSE.minusVorQuadrat] as const] : []), ...(x < 0 ? [[w, DIAGNOSE.negativeQuadrieren] as const] : [])];
+  },
+  'M07-POT-02:potenz-potenzieren': (p) => {
+    const [m, n] = zahlen(p, 'm', 'n') as [number, number];
+    return [[ganz(m + n), DIAGNOSE.potenzPotenzieren]];
+  },
+  'M08-POT-01:exponent-gesucht': (p) => {
+    const [m, e, n] = zahlen(p, 'm', 'e', 'n') as [number, number, number];
+    return [[ganz(m + e - n), DIAGNOSE.potenzPotenzieren]];
+  },
+  // „Der verbotene Gast“: Anzahl der Gäste statt aller Leute im Haus.
+  [`M08-BRG-01:${GESCHICHTE}wb-bruchmann-gaeste`]: (p) => {
+    const [stuecke, jeGast] = zahlen(p, 'stuecke', 'jeGast') as [number, number];
+    return [[durch(stuecke, jeGast), DIAGNOSE.gaesteOderLeute]];
+  },
+};
+
+/** Falsche Antwortmöglichkeit als Klartext und die Diagnose dazu. */
+type Fehlwahl = readonly [string, string];
+const hoch = (v: string, n: number): string => (n === 1 ? v : `${v}${[...String(n)].map((z) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(z)]!).join('')}`);
+const wertemenge = (werte: readonly number[]): string => `W={${[...new Set(werte)].sort((a, b) => a - b).join(';')}}`;
+
+/** Typische falsche Antwortmöglichkeiten aus den Parametern, Schlüssel „Familie:Variante“. Verglichen wird ohne Leerzeichen und Malpunkte. */
+const FEHLWAHLEN: Readonly<Record<string, (p: TaskParams) => readonly Fehlwahl[]>> = {
+  'M08-POT-01:potenz-einer-klammer': (p) => {
+    const [a, m, e] = zahlen(p, 'a', 'm', 'e') as [number, number, number];
+    return [[`${a ** e}${hoch('x', m + e)}`, DIAGNOSE.potenzPotenzieren]];
+  },
+  'M08-POT-01:klammer-mal-potenz': (p) => {
+    const [a, m, pp, e, b, n, q] = zahlen(p, 'a', 'm', 'p', 'e', 'b', 'n', 'q') as [number, number, number, number, number, number, number];
+    return [[`${(-a) ** e * b}${hoch('x', m + e + n)}${hoch('y', pp + e + q)}`, DIAGNOSE.potenzPotenzieren]];
+  },
+  'M08-FKT-01:wertemenge': (p) => {
+    const [s, t] = zahlen(p, 's', 't') as [number, number];
+    const xs = p['xs'] as readonly number[];
+    return [
+      [wertemenge(xs.map((x) => s * x * Math.abs(x) + t)), DIAGNOSE.negativeQuadrieren],
+      ...(s < 0 ? [[wertemenge(xs.map((x) => x * x + t)), DIAGNOSE.minusVorQuadrat] as const] : []),
+    ];
+  },
 };
 
 /** Aufgaben, deren Ergebnis selbst der Wert einer Quadratwurzel ist. */
@@ -226,6 +275,19 @@ function speziell(task: MathTask, x: Rational): string | null {
     return eindeutig(f(task.params, task.expected).filter(([w]) => valueEq(w, x)).map(([, text]) => text));
   } catch {
     return null; // Parameter nicht exakt oder Wert außerhalb des Zahlbereichs: keine Diagnose
+  }
+}
+
+/** Diagnose zu einer falschen Antwortmöglichkeit; nur, wenn sie genau dem Ergebnis eines typischen Fehlers entspricht. */
+function wahlDiagnose(raw: string, task: MathTask): string | null {
+  const f = FEHLWAHLEN[`${task.generatorId}:${task.variant}`];
+  const wahl = task.choices?.find((c) => c.id === raw.trim());
+  if (f === undefined || wahl === undefined) return null;
+  const text = wahl.text.replace(/[\s·]/g, '').replaceAll('−', '-');
+  try {
+    return eindeutig(f(task.params).filter(([w]) => w === text).map(([, d]) => d));
+  } catch {
+    return null; // Parameter nicht exakt: keine Diagnose
   }
 }
 
@@ -308,6 +370,8 @@ function diagnose(raw: string, task: MathTask): string | null {
       const gesetzt = new Set(raw.trim().split(';'));
       return e.punkte.every((p) => gesetzt.has(`${p.y}|${p.x}`)) ? DIAGNOSE.koordinatenVertauscht : null;
     }
+    case 'single_choice':
+      return wahlDiagnose(raw, task);
     default:
       return null;
   }

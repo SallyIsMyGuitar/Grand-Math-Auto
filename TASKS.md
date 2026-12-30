@@ -16,6 +16,8 @@ Stand: 28.12.2026
 | Belohnungsspiele | Zeitmarken und Texte abnehmen (BS-E1) | `docs/spiel/BELOHNUNGSSPIELE.md` |
 | Gebäude mit Zweck | Namen und Begrüßungen der 16 neuen Gebäude und der drei zusätzlichen Personen in den Spezialräumen abnehmen; Räume ansehen (Aufträge abgenommen, LA-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitt GZ |
 | Neue Räume (HB-1, GO-1, GO-2) | Räume der 90 neuen Gebäude auf dem iPad ansehen (Texte und Aufträge abgenommen, AW-F1) | `docs/welten/GEBAEUDE_INNENRAEUME.md` Abschnitte HB-1 und GO |
+| Denkanstöße und Strahlensatz-Skizzen (KW-4) | Vier neue Meldungstexte und die neu gezeichneten Skizzen abnehmen; auf dem iPad ansehen | `DECISIONS.md` KW-4 |
+| Höhe anderer Abbildungen | Bei 1180 × 820 reichen in einer Stichprobe 171 von 486 Abbildungen außerhalb des Strahlensatzes unter das Antwortfeld („Mehr anzeigen“), vor allem in Zahlenheim. Entscheiden, ob sie bis zu einer Schriftgröße von 14 px verkleinert werden dürfen (ändert BA-8) | `DECISIONS.md` KW-4-3, BA-8 |
 
 ## Freigabe für den Schuleinsatz
 Alle offenen Schritte bis zur Freigabe stehen geordnet in `docs/betrieb/RELEASE_CHECKLISTE.md`.

@@ -479,7 +479,7 @@ export const m09feh01 = familie('M09-FEH-01', 'RS-M9-LB3', 9, [
       return rechnungPruefen(r, {
         params: { za, ac, ab, groesse: 'y', wert: cd, dim: 0 },
         text: `AB ist parallel zu CD. Die Strecke ZA ist ${za} cm lang, AC ist ${ac} cm und AB ist ${ab} cm lang. Mara berechnet die Länge y der Strecke CD in cm.`,
-        figur: strahlenfigur(n / d, 4, 4),
+        figur: strahlenfigur(n / d, za, { ab }),
         richtig: [`\\frac{y}{${ab}} = \\frac{${zc}}{${za}}`, `y = \\frac{${zc} \\cdot ${ab}}{${za}}`, `y = ${cd}`],
         fehlwege: [
           { zeile: 1, zeilen: [`\\frac{y}{${ab}} = \\frac{${ac}}{${za}}`, `y = \\frac{${ac} \\cdot ${ab}}{${za}}`, `y = ${bruchTex(ac * ab, za)}`], warum: `Beim zweiten Strahlensatz wird von Z aus gemessen. Gebraucht wird die ganze Strecke ZC mit ${zc} cm.` },

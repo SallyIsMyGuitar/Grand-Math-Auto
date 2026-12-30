@@ -199,6 +199,47 @@ describe('Diagnosen aus der Eingabe', () => {
     expect(meldung(mit('M09-PYT-01', 'hypotenuse', { a: 8, b: 15, c: 17 }, 17), '289')).toBe(DIAGNOSE.laengeOderQuadrat);
   });
 
+  it('Quadrat und Minus, Potenz einer Potenz, Gäste und Leute im Haus (Spieltest Wurzelburg, P4)', () => {
+    const fw = (a: number, t: number, x: number) => mit('M08-FKT-01', 'funktionswert', { a, t, x }, a * x * x + t);
+    expect(meldung(fw(-1, -8, 4), '8')).toBe(DIAGNOSE.minusVorQuadrat);
+    expect(meldung(fw(2, 5, -3), '-13')).toBe(DIAGNOSE.negativeQuadrieren);
+    // −x² mit negativem x: Beide Fehler führen zum selben Wert, also keine Diagnose.
+    expect(DIAGNOSEN.has(meldung(fw(-1, -8, -4), '8'))).toBe(false);
+    expect(meldung(mit('M07-POT-02', 'potenz-potenzieren', { basis: 2, m: 4, n: 3 }, 12), '7')).toBe(DIAGNOSE.potenzPotenzieren);
+    expect(meldung(mit('M08-POT-01', 'exponent-gesucht', { a: 2, m: 4, e: 3, n: 5 }, 7), '2')).toBe(DIAGNOSE.potenzPotenzieren);
+
+    const wahl = (id: string, variant: string, params: MathTask['params'], texte: readonly string[]): MathTask =>
+      ({ ...aufgabe(id, variant), params, choices: texte.map((text, i) => ({ id: 'ABCD'[i]!, text })), expectedChoiceId: 'A' });
+    const p = wahl('M08-POT-01', 'potenz-einer-klammer', { a: 3, m: 4, e: 3 }, ['27 · x¹²', '27 · x⁷', '9 · x¹²', '27 · x¹⁴']);
+    expect(meldung(p, 'B')).toBe(DIAGNOSE.potenzPotenzieren);
+    for (const id of ['C', 'D']) expect(meldung(p, id)).toBe(denkanstoss(p));
+    const w = wahl('M08-FKT-01', 'wertemenge', { xs: [-2, 0, 2], s: -1, t: -3 }, ['W = {−7; −3}', 'W = {−3; 1}', 'W = {−7; −3; 1}', 'W = {−2; 0; 2}']);
+    expect(['B', 'C', 'D'].map((id) => meldung(w, id))).toEqual([DIAGNOSE.minusVorQuadrat, DIAGNOSE.negativeQuadrieren, denkanstoss(w)]);
+
+    const gast = kernaufgabe('wb-bruchmann-gaeste', 'a');
+    expect(meldung(gast, '6')).toBe(DIAGNOSE.gaesteOderLeute);
+    expect(meldung(gast, '7')).not.toBe(DIAGNOSE.gaesteOderLeute);
+  });
+
+  it('Auswahlaufgaben: Diagnosen treffen echte Antwortmöglichkeiten und nie die richtige', () => {
+    const getroffen = new Map<string, number>();
+    for (const t of AUFGABEN) {
+      if (t.answerType !== 'single_choice') continue;
+      for (const c of t.choices!) {
+        const v = validateTaskAnswer(c.id, t);
+        const m = rueckmeldung(c.id, t, v);
+        if (c.id === t.expectedChoiceId) expect(m).toBeNull();
+        else if (m !== null && DIAGNOSEN.has(m)) getroffen.set(`${t.variant}: ${m}`, (getroffen.get(`${t.variant}: ${m}`) ?? 0) + 1);
+      }
+    }
+    expect([...getroffen.keys()].sort()).toEqual([
+      `klammer-mal-potenz: ${DIAGNOSE.potenzPotenzieren}`,
+      `potenz-einer-klammer: ${DIAGNOSE.potenzPotenzieren}`,
+      `wertemenge: ${DIAGNOSE.negativeQuadrieren}`,
+      `wertemenge: ${DIAGNOSE.minusVorQuadrat}`,
+    ].sort());
+  }, LANG);
+
   it('Felder und Lösungsmenge', () => {
     const f = aufgabe('M05-GW-12', 'werte-in-tabelle', (t) => typedRaw(t).split(';').length > 2);
     const w = typedRaw(f).split(';');
@@ -277,6 +318,16 @@ describe('Verträge über viele Aufgaben', () => {
           const r = t.choices!.find((c) => c.id === t.expectedChoiceId)!.text;
           if (r.length > 2 && m.toLowerCase().includes(r.toLowerCase())) verraten.add(`${wo} (${r})`);
         } else if (/\d/.test(ohneRegel(m))) verraten.add(wo);
+      }
+    }
+    // Diagnosen hängen an bestimmten Eingaben, die oben nicht alle vorkommen: Kein Text nennt eine Zahl als Ergebnis.
+    for (const m of DIAGNOSEN) if (/\d/.test(ohneRegel(m))) verraten.add(m);
+    for (const id of Object.keys(KERNAUFGABEN)) {
+      const t = kernaufgabe(id, 'a');
+      const richtig = t.answerType === 'single_choice' ? t.choices!.find((c) => c.id === t.expectedChoiceId)!.text : typedRaw(t);
+      for (const raw of [...falscheEingaben(t), ...(t.answerType === 'number' ? Array.from({ length: 40 }, (_, i) => String(i)) : [])]) {
+        const m = rueckmeldung(raw, t, validateTaskAnswer(raw, t));
+        if (m !== null && (/\d/.test(ohneRegel(m)) || (richtig.length > 2 && m.toLowerCase().includes(richtig.toLowerCase())))) verraten.add(`${id}: ${m}`);
       }
     }
     expect([...verraten]).toEqual([]);

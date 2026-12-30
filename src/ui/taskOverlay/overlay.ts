@@ -958,6 +958,7 @@ export class TaskOverlay {
       b.classList.toggle('selected', selected);
       b.disabled = !open;
       b.tabIndex = selected || (this.input.choice === null && b === this.choiceButtons[0]) ? 0 : -1;
+      this.markiereLoesung(b, selected);
     }
     this.checkButton.hidden = !open;
     this.checkButton.disabled = !open || serialize(this.input, type) === '' || !this.picksComplete;
@@ -968,6 +969,19 @@ export class TaskOverlay {
     this.helpButton.setAttribute('aria-label', HELP_NAMES[help] ?? '');
     this.renderFeedback();
     this.renderHelp();
+  }
+
+  /** Nach der Musterlösung: richtige Antwort und eigene falsche Wahl mit Farbe, Symbol und Text für Screenreader kennzeichnen. */
+  private markiereLoesung(b: HTMLButtonElement, selected: boolean): void {
+    if (this.current.progress.help < 3) return;
+    const richtig = b.dataset['choiceId'] === this.current.task.expectedChoiceId;
+    b.classList.toggle('richtig', richtig);
+    b.classList.toggle('falsch', selected && !richtig);
+    if (!richtig && !selected) return;
+    (b.querySelector('.gma-ov-choice-mark') as HTMLElement).textContent = richtig ? '\u2714' : '\u2716';
+    if (b.querySelector('[data-ov="loesung-text"]') === null) {
+      b.prepend(el('span', { class: 'gma-sr-only', text: richtig ? 'Richtige Antwort: ' : 'Deine Auswahl, nicht richtig: ', attrs: { 'data-ov': 'loesung-text' } }));
+    }
   }
 
   /** Reihenfolge und Gitterpunkte: erst prüfbar, wenn alle Schritte bzw. Punkte gesetzt sind. */
@@ -995,7 +1009,8 @@ export class TaskOverlay {
       state = 'solution';
       icon = '\u2139';
       label = 'Musterlösung angezeigt.';
-      text = 'Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.';
+      const { answerType, expectedChoiceId } = this.current.task;
+      text = `${answerType === 'single_choice' ? `Richtig ist Antwort ${expectedChoiceId}. ` : ''}Lies die Musterlösung in Ruhe. Tippe danach auf „Weiter“.`;
     } else if (this.eingabeFehlt && progress.result === 'open') {
       state = 'incomplete';
       icon = '\u270E';
