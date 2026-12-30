@@ -731,6 +731,40 @@
   background: radial-gradient(circle, var(--ov-focus) 0 45%, #fff 50%);
 }
 
+/* Nach der Musterlösung: Farbe, Symbol und Rahmenart unterscheiden richtige Antwort und eigene falsche Wahl. */
+.gma-ov-choice.richtig {
+  color: var(--ov-ok);
+  background: var(--ov-ok-bg);
+  border-color: var(--ov-ok);
+  box-shadow: 0 0 0 4px var(--ov-ok);
+}
+
+.gma-ov-choice.falsch {
+  color: var(--ov-bad);
+  background: #fff;
+  border-color: var(--ov-bad);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.gma-ov-choice.richtig .gma-ov-choice-mark,
+.gma-ov-choice.falsch .gma-ov-choice-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--ov-ok);
+  border-color: var(--ov-ok);
+}
+
+.gma-ov-choice.falsch .gma-ov-choice-mark {
+  background: var(--ov-bad);
+  border-color: var(--ov-bad);
+}
+
 .gma-ov-choice-id {
   flex: none;
   font-weight: 800;

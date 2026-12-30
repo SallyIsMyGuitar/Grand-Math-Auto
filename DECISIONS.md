@@ -544,7 +544,7 @@ Auftrag des Game Directors vom 23.12.2026: Version 1.0 vorbereiten und den Codex
 | BA-5 | „Bewegung reduzieren“ gilt auch für das HUD. | `hud-modern.css` |
 | BA-6 | Geänderte und neue Sätze von Mia, abgenommen mit BA-F1; sonst bleibt TU-F1 bestehen. | `texte.ts`, `PRUEFVORLAGE_TUTORIAL.md` |
 | BA-7 | In der Einführung wird nur hervorgehoben, wohin Mia führt; die Sprechblase verdeckt weder Einblendungen noch Menü- und Buchknopf. | `src/ui/tutorial.ts`, `tutorial.css`, `tests/e2e/touch/barrierearmut.spec.ts` |
-| BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt. | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |
+| BA-8 | Verdeckter Inhalt im Aufgabenfenster wird mit „Mehr anzeigen ▼“ angezeigt; Abbildungen werden nicht verkleinert, damit ihre Beschriftung lesbar bleibt (geändert durch KW-4-3: Verkleinern bis 14 px Schrift erlaubt). | `overlay.ts`, `overlay.css`, `tests/e2e/overlay/mehr-anzeigen.spec.ts` |
 | BA-F1 | Mias geänderte Sätze am 23.12.2026 vom Game Director abgenommen („Alles abgenommen, merge bei grüner CI“). Der Test auf einem echten iPad steht aus. | `PRUEFVORLAGE_TUTORIAL.md` |
 
 ## Lehrplanabgleich und Begründungsaufgaben (LA, 23.12.2026, Game Director)
@@ -844,6 +844,17 @@ Auftrag des Game Directors vom 25.12.2026; offene Entscheidungen hat er an Claud
 | QM-F1 | Game Director am 28.12.2026, 23:44 UTC: „freigegeben merge und deploye“, als Antwort auf die Übersicht der offenen Punkte zu PR #229. Fachlich freigegeben sind damit die 96 Kernaufgaben, die geänderten Aufgaben, Dialoge und Rückmeldungen aus QM-1; Merge und Veröffentlichung sind beauftragt. Zu den dort genannten Einzelpunkten (sechs neue Missionstitel, Handlung bei Chor und Schnitzeljagd, „Prozentpunkte“ in Jgst. 8, Dreiecksungleichung bei Frau Zirkel, Fehlersuche auf Stufe 1 bei Herrn Kathete) hat er nichts Abweichendes genannt; sie bleiben wie umgesetzt. Die Missionen bleiben angeboten. Nicht einzeln genannt waren die Beschreibungen der Lehrkraft-Aufträge. Neue Aufgabenfamilien für einseitige Stufen sind nicht Teil davon. Der Status der Kompetenzen in den Lehrplandateien ändert sich nicht. | `PRUEFVORLAGE_KERNAUFGABEN.md`, `TASKS.md` |
 | QM-F2 | Game Director am 29.12.2026, 05:30 UTC: „passt“, als Antwort auf den Hinweis zu den Auftragstexten. Damit sind auch die 102 angepassten Beschreibungen der Lehrkraft-Aufträge abgenommen (in QM-F1 nicht einzeln genannt). | `docs/pruefung/UEBERSICHT_LEHRKRAEFTE.md`, `TASKS.md` |
 | QM-F3 | Game Director am 29.12.2026, 05:37 UTC: „ipad test erfolgt“, nach der Bitte, auf Version 2026.12.29 eine Spezialmission mit Skizze zu spielen. Der iPad-Test zu QM-1 gilt damit als durchgeführt; Mängel hat er nicht genannt. Umfang, Gerät, iPadOS-Version und Messwerte sind nicht festgehalten. Andere offene iPad-Punkte in `TASKS.md` (Bildrate, neue Räume, Ladebildschirm) sind davon nicht berührt. | `TASKS.md`, `README.md` |
+
+## Korrekturen aus dem Spieltest Wurzelburg: Rückmeldungen und Aufgabenfenster (KW-4, 30.12.2026)
+Paket P4 des Auftrags vom 30.12.2026. Der Game Director hat der Skizze am 30.12.2026 mit „go“ zugestimmt. Texte und Skizzen sind noch **nicht abgenommen**.
+
+| ID | Entscheidung | Folge |
+|---|---|---|
+| KW-4-E6 | Game Director (Skizze, E6): Skizzen maßstäblich nach den Angaben; wo das nicht lesbar geht, steht „nicht maßstäblich“ dabei. Bei den Strahlensatz-Skizzen ist es für alle möglichen Zahlen lesbar, ein Hinweis kommt deshalb nicht vor. Winkel und Drehung sind nicht gegeben und werden so gewählt, dass die Punkte weit genug auseinanderliegen. | `strahlenfigur`, `flussfigur` in `m09Geometrie.ts`, `tests/unit/strahlensatz-skizzen.test.ts` |
+| KW-4-1 | Technische Festlegung: Eine falsche Auswahl erhält nur dann eine Diagnose, wenn sie genau dem Ergebnis eines typischen Fehlers entspricht. Führen zwei verschiedene Fehler zum selben Wert (−x² mit negativem x), bleibt der allgemeine Denkanstoß (QM-E6 gilt weiter). | `FEHLWAHLEN` in `rueckmeldung.ts` |
+| KW-4-2 | Technische Festlegung: Nach der Musterlösung bleibt die eigene falsche Wahl erkennbar, aber deutlich anders als die richtige Antwort. | `overlay.ts`, `overlay.css` |
+| KW-4-3 | Entscheidungskarte vom 30.12.2026 „Dürfen andere Abbildungen verkleinert werden, damit sie ganz sichtbar sind?“: **„Ja, Schrift mindestens 14 px“** (Empfehlung). **Ändert BA-8.** Die Grenze gilt auch für tiefgestellte Zeichen und Achsenzahlen. Reicht das nicht, bleibt „Mehr anzeigen“. Die Größe ändert sich nicht mehr, sobald eine Rückmeldung oder Hilfe erscheint. | `abbildungEinpassen` in `overlay.ts`, `figure.ts` |
+| KW-4-F1 | Game Director am 30.12.2026, 14:02 UTC: „Beides Merge-Go“ zu PR #231 und PR #235. Das gibt den Merge bei grünem `CI-Ergebnis` frei, keine Veröffentlichung. Die Abnahme der Texte und Skizzen ist darin nicht genannt und bleibt offen. | `TASKS.md` |
 
 ## Aufgabenmischung (AM, 30.12.2026)
 | ID | Entscheidung | Folge |

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – Denkanstöße, Strahlensatz-Skizzen, Musterlösung (KW-4, 30.12.2026)
+Aus dem Spieltest Wurzelburg. Texte und Skizzen sind noch nicht abgenommen (`DECISIONS.md` KW-4).
+- **Denkanstöße:** Genauere Meldungen, wenn das Minus vor einem Quadrat mitquadriert, eine negative Zahl falsch quadriert oder beim Potenzieren einer Potenz addiert statt multipliziert wurde, dazu bei „Der verbotene Gast“ zum Unterschied zwischen Gästen und allen Leuten im Haus. Auch eine falsche Auswahl kann jetzt eine genaue Meldung auslösen.
+- **Strahlensatz:** Alle Skizzen sind maßstäblich nach den Angaben gezeichnet und bei 1180 × 820 ohne Scrollen ganz zu sehen.
+- **Abbildungen:** Alle übrigen Abbildungen werden so weit verkleinert, dass sie möglichst ohne Scrollen ganz zu sehen sind; ihre Schrift bleibt mindestens 14 px groß. In einer Stichprobe bei 1180 × 820 sind noch 52 statt 171 von 486 Abbildungen teilweise verdeckt, dort hilft „Mehr anzeigen“.
+- **Musterlösung bei Auswahlaufgaben:** Die richtige Antwort ist grün mit Haken hervorgehoben, die eigene falsche Wahl rot gestrichelt mit Kreuz; beides wird vorgelesen.
+
 ## Unveröffentlicht – Rangaufstieg und Namen auf der Karte (P5, 30.12.2026)
 - **Rangaufstieg:** Ein neuer Rang erscheint in einem gelben Schild mit Rangabzeichen: in „Mission geschafft!“ als erste Zeile, sonst (zum Beispiel nach einer Entdeckung) als große Einblendung vor allen wartenden Meldungen, mindestens 5 s.
 - **Große Karte:** Sie zeigt in allen vier Welten die Namen der Viertel und von 12 bis 15 wichtigen Gebäuden. Namen überdecken weder einander noch die Marken; das gilt jetzt auch für die Namen gefundener Lehrkräfte. Unentdeckte Orte bleiben verborgen. Straßennamen gibt es nicht.
